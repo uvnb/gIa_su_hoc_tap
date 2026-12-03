@@ -28,7 +28,7 @@ from .models import (DeviceRegistration, FriendRequest, FriendResponse, MysteryB
                      ParentReport, ProblemBrief, ReportItem,
                      SelectRequest, SessionRef, StartResponse, TtsRequest, TurnRequest, TurnResponse)
 from . import timing, tts
-from .pipeline import friend, safety, solver, tutor
+from .pipeline import friend, guard, safety, solver, tutor
 from .providers import request_keys, router
 from .providers.base import ProviderError, ProviderRefusal
 
@@ -163,9 +163,25 @@ def _new_session(device_id: str, child_id: str, nickname: str, grade: int, subje
 
 
 def _activate(sess: dict, problem: dict) -> str:
+    """Vào bài NGAY: Cú nói luôn câu hướng dẫn đầu tiên (do AI giải bài soạn sẵn trong cùng lần gọi),
+    không bắt bé xác nhận đề hay kể lại đề trước. Câu hướng dẫn vẫn qua bộ chống lộ đáp án."""
     sess["problem"] = problem
-    sess["state"] = "confirming"
-    return f"Cú đọc được bài rồi: {problem['text']} Đúng bài này không?"
+    sess["state"] = "tutoring"
+    hint = str(problem.get("hint", "")).strip()
+    ok = False
+    if hint and safety.output_ok(hint):
+        try:
+            ok = not guard.is_leak(hint, problem, PROMPTS, sess.get("provider"), sess.get("tier"))
+        except Exception:  # noqa: BLE001
+            ok = False
+    if ok:
+        say = hint
+        sess["hint_level"] = max(sess.get("hint_level", 0), 1)
+        sess["max_hint_level"] = max(sess.get("max_hint_level", 0), 1)
+    else:
+        say = safety.opener(problem.get("mode", "exercise"))
+    sess.setdefault("history", []).append({"child": "", "owl": say})
+    return say
 
 
 # ------------------------------ endpoint chung ------------------------------
@@ -294,7 +310,7 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
         store.save(sid, sess)
         return StartResponse(session_id=sid, readable=True, problem_display=problems[0]["text"], problems_found=1,
                              problems=briefs, subject=subject, mode=problems[0]["mode"],
-                             owl=Owl(say=say, mood="asking"), state="confirming")
+                             owl=Owl(say=say, mood="asking"), state="tutoring")
     store.save(sid, sess)
     return StartResponse(session_id=sid, readable=True, problems_found=len(problems), problems=briefs,
                          needs_selection=True, subject=subject, state="selecting",
@@ -316,7 +332,7 @@ def select(body: SelectRequest):
     return StartResponse(session_id=body.session_id, readable=True, problem_display=prob["text"],
                          problems_found=len(sess["problems"]),
                          problems=[ProblemBrief(id=p["id"], text=p["text"]) for p in sess["problems"]],
-                         subject=sess["subject"], mode=prob["mode"], owl=Owl(say=say, mood="asking"), state="confirming")
+                         subject=sess["subject"], mode=prob["mode"], owl=Owl(say=say, mood="asking"), state="tutoring")
 
 
 @app.post("/v1/session/confirm", response_model=TurnResponse, dependencies=[Depends(require_app)])

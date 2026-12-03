@@ -189,7 +189,7 @@ class _RecordVoiceDialogState extends ConsumerState<RecordVoiceDialog> {
     setState(() => _error = '');
     try {
       if (!await ensurePermission(Permission.microphone)) {
-        setState(() => _error = 'Cần cho phép dùng micro: Cài đặt → Ứng dụng → Cú Tò Mò → Quyền → Micrô.');
+        setState(() => _error = 'Cần cho phép dùng micro: Cài đặt → Ứng dụng → Albert Einstein → Quyền → Micrô.');
         return;
       }
       await ref.read(ttsProvider).stop();

@@ -629,7 +629,7 @@ class _SafetyTab extends StatelessWidget {
       children: [
         item(
             '📌 Ghim màn hình',
-            'Cài đặt → Bảo mật → Ghim ứng dụng (Screen pinning) → Bật. Mở Cú Tò Mò, vào màn đa nhiệm, chạm biểu tượng ứng dụng → Ghim. '
+            'Cài đặt → Bảo mật → Ghim ứng dụng (Screen pinning) → Bật. Mở Albert Einstein, vào màn đa nhiệm, chạm biểu tượng ứng dụng → Ghim. '
                 'Bé sẽ chỉ dùng được ứng dụng này cho tới khi bố mẹ bỏ ghim. ⚠️ Tên menu có thể khác giữa Android 11 và 13.'),
         item('👪 Google Family Link',
             'Cài Family Link trên điện thoại bố mẹ để giới hạn thời gian dùng máy và chặn ứng dụng khác khi bé học.'),

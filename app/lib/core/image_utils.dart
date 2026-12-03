@@ -40,7 +40,8 @@ Uint8List cropAndShrink(CropRequest r) {
   final int h = ((r.bottom - r.top) * o.height).round().clamp(1, o.height - y).toInt();
   final cropped = img.copyCrop(o, x: x, y: y, width: w, height: h);
   // Thu nhỏ + nén một lần (trước đây nén JPEG 92% rồi giải nén lại – tốn vài giây trên máy yếu).
-  return _shrinkEncode(cropped);
+  // Vùng đã cắt chỉ còn đề bài → 1024 px, JPEG 75% là đủ rõ cho AI đọc, ảnh nhẹ hơn ~40% → gửi nhanh hơn.
+  return _shrinkEncode(cropped, maxSide: 1024, quality: 75);
 }
 
 /// Kết quả kiểm tra chất lượng ảnh (FR-11).

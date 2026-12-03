@@ -180,7 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
 }
 
-const _consentText = '''Cú Tò Mò là gia sư AI cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
+const _consentText = '''Albert Einstein là ứng dụng gia sư AI (bạn Cú) cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
 
 • Cú KHÔNG BAO GIỜ nói đáp án. Cú chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
 • Dữ liệu thu thập tối thiểu: biệt danh, lớp, lịch sử học. KHÔNG thu tên thật, ngày sinh, ảnh khuôn mặt, vị trí.

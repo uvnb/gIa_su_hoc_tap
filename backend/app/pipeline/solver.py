@@ -62,6 +62,7 @@ def normalize_problem(p: dict[str, Any], pid: int) -> dict[str, Any] | None:
         "key_numbers": keys,
         "common_mistakes": [str(s) for s in (p.get("common_mistakes") or [])][:5],
         "suggested_tool": tool,
+        "hint": str(p.get("hint", "")).strip()[:300],
     }
 
 

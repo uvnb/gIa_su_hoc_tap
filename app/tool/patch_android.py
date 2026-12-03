@@ -8,7 +8,7 @@ Chạy SAU khi đã tạo khung Android:
 Việc làm:
   1. minSdk = 30 (Android 11 – Masstel Tab 10 Edu bản cũ).
   2. AndroidManifest: quyền INTERNET, CAMERA, RECORD_AUDIO + <queries> cho nhận dạng giọng nói và TTS,
-     tên app "Cú Tò Mò".
+     tên app "Albert Einstein".
   3. Bản DEBUG cho phép HTTP (cleartext) để thử với backend trong mạng LAN; bản release chỉ HTTPS.
 Script chạy lại nhiều lần vẫn an toàn (idempotent).
 """
@@ -114,7 +114,7 @@ def patch_main_manifest() -> None:
             s = re.sub(r"\s*<queries>.*?</queries>\s*\n", "\n" + QUERIES, s, flags=re.S)
         else:
             s = s.replace("</manifest>", QUERIES + "</manifest>")
-    s = re.sub(r'android:label="[^"]*"', 'android:label="Cú Tò Mò"', s, count=1)
+    s = re.sub(r'android:label="[^"]*"', 'android:label="Albert Einstein"', s, count=1)
     f.write_text(s, encoding="utf-8")
     print(f"✔ {f.relative_to(ROOT)}: quyền + queries + tên app")
 

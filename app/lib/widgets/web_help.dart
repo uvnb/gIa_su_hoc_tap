@@ -68,7 +68,7 @@ Future<void> showWebPermissionHelp(BuildContext context) {
                   'Bấm nút "Sao chép đường dẫn cài đặt" bên dưới. Mở tab mới, chạm thanh địa chỉ → giữ ngón tay → Dán → Enter.'),
               step(
                   '2',
-                  'Quay lại tab Cú Tò Mò, bấm "Sao chép địa chỉ app". Sang lại tab cài đặt, ở mục được tô vàng '
+                  'Quay lại tab Albert Einstein, bấm "Sao chép địa chỉ app". Sang lại tab cài đặt, ở mục được tô vàng '
                       '"Insecure origins treated as secure": chạm ô chữ → giữ ngón tay → Dán.'),
               step('3', 'Đổi "Disabled" thành "Enabled", rồi bấm nút "Relaunch" ở dưới cùng.'),
               const SizedBox(height: 8),

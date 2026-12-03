@@ -9,6 +9,7 @@ Tên model đổi theo thời gian ⚠️ VERIFY: đặt DEEPSEEK_MODEL / GEMINI
 from __future__ import annotations
 
 import base64
+import contextvars
 import json
 import os
 import time
@@ -43,7 +44,7 @@ PRESETS: dict[str, Preset] = {
     "gemini": Preset("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",
                      "gemini-3.1-flash-lite", True, solver_model="gemini-2.5-flash", solver_reasoning="low",
                      backup_model="gemini-2.5-flash", backup_reasoning="none",
-                     solver_backup_model="gemini-2.5-flash", solver_backup_reasoning="low"),
+                     solver_backup_model="gemini-3.1-flash-lite", solver_backup_reasoning=""),
     "openrouter": Preset("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "google/gemma-4-31b-it:free", True),
 }
 
@@ -59,7 +60,9 @@ def model_for(name: str, role: str = "TUTOR") -> str:
 
 _POOL = ThreadPoolExecutor(max_workers=16, thread_name_prefix="ai")
 HEDGE_AFTER = float(os.getenv("AI_HEDGE_AFTER", "2.0"))          # Tutor / Checker / Guard / Friend
-HEDGE_AFTER_HEAVY = float(os.getenv("AI_HEDGE_AFTER_HEAVY", "7"))  # đọc ảnh, giải bài
+# Đọc đề / giải bài: gọi 2 model khác nhau CÙNG LÚC, lấy kết quả về trước (đo 12/2026: cùng model lúc 2 s
+# lúc 20 s; cả hai đều giải đúng). Gói miễn phí dư sức cho vài chục bài mỗi ngày.
+HEDGE_AFTER_HEAVY = float(os.getenv("AI_HEDGE_AFTER_HEAVY", "0"))
 
 
 class CompatProvider(LLMProvider):
@@ -111,12 +114,13 @@ class CompatProvider(LLMProvider):
         if os.getenv("AI_HEDGE", "1") != "1":
             return None
         p = self.preset
-        model = p.solver_backup_model if heavy else p.backup_model
-        if not model:
+        model, eff = (p.solver_backup_model, p.solver_backup_reasoning) if heavy else (p.backup_model, p.backup_reasoning)
+        if model == kwargs.get("model"):  # dự phòng phải là model KHÁC (khác hàng đợi) mới có ích
+            model, eff = (p.backup_model, p.backup_reasoning) if heavy else (p.solver_backup_model, p.solver_backup_reasoning)
+        if not model or model == kwargs.get("model"):
             return None
         b = dict(kwargs, model=model)
         b.pop("reasoning_effort", None)
-        eff = p.solver_backup_reasoning if heavy else p.backup_reasoning
         if eff:
             b["reasoning_effort"] = eff
         return b
@@ -125,7 +129,7 @@ class CompatProvider(LLMProvider):
         from .. import timing
 
         t0 = time.perf_counter()
-        f1 = _POOL.submit(self._call, primary)
+        f1 = _POOL.submit(contextvars.copy_context().run, self._call, primary)
         try:
             return f1.result(timeout=after)
         except FutTimeout:
@@ -140,7 +144,7 @@ class CompatProvider(LLMProvider):
                 raise
             except ProviderError:
                 raise e from None
-        f2 = _POOL.submit(self._call, backup)
+        f2 = _POOL.submit(contextvars.copy_context().run, self._call, backup)
         pending, first_err = {f1, f2}, None
         deadline = t0 + 22.0
         while pending:
@@ -157,6 +161,12 @@ class CompatProvider(LLMProvider):
         raise first_err or ProviderError(f"{self.name}: quá thời gian chờ")
 
     def _call(self, kwargs: dict[str, Any]) -> str:
+        from .. import timing
+
+        with timing.span("m", kwargs["model"]):
+            return self._call_inner(kwargs)
+
+    def _call_inner(self, kwargs: dict[str, Any]) -> str:
         model = kwargs["model"]
         o = self._openai
         try:

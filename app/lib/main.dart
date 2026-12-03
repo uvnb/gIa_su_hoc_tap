@@ -57,7 +57,7 @@ class CuToMoApp extends ConsumerWidget {
     ref.read(ttsProvider).cloud = (text, speed, pitch) => ref.read(apiProvider).tts(text, speed: speed, pitch: pitch);
     ref.read(warmerProvider); // giữ kết nối máy chủ luôn sẵn sàng
     return MaterialApp.router(
-      title: 'Cú Tò Mò',
+      title: 'Albert Einstein',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: router,

@@ -90,10 +90,19 @@ def needs_llm_check(candidate: str, problem: dict) -> bool:
     if vn.numeric_value(str(problem.get("answer", ""))) is None:
         return True  # đáp án dạng chữ → luôn hỏi AI giám khảo
     c = vn.words_to_digits(candidate)
-    if vn.extract_numbers(c, convert_words=False):
-        return True
-    # có các từ gợi ý nguy hiểm dù không có số
-    return bool(re.search(r"(đáp án|kết quả|bằng|chính là|đúng là|answer)", vn.norm(candidate)))
+    nums = vn.extract_numbers(c, convert_words=False)
+    if nums:
+        # Số có sẵn trong đề (vd "15 quả, cho 6 quả") không làm lộ gì; đáp án thì rule_leak đã chặn trước.
+        # Chỉ hỏi AI giám khảo khi câu có SỐ MỚI (có thể là kết quả trung gian).
+        given = set(vn.extract_numbers(str(problem.get("text", ""))))
+        given.update(str(k) for k in problem.get("key_numbers") or [])
+        if any(n not in given for n in nums):
+            return True
+        # Đáp án nằm sẵn trong đề (vd "So sánh 12 và 15") mà câu lại nhắc tới số đó → để AI giám khảo xét.
+        if vn.numeric_value(str(problem.get("answer", ""))) in nums:
+            return True
+    # có các từ gợi ý nguy hiểm
+    return bool(re.search(r"(đáp án|kết quả|chính là|đúng là|answer)", vn.norm(candidate)))
 
 
 def llm_leak(candidate: str, problem: dict, prompts: dict[str, str], provider_name: str | None,

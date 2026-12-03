@@ -32,6 +32,7 @@ PROBLEM = _obj({
     "key_numbers": _STR_LIST,
     "common_mistakes": _STR_LIST,
     "suggested_tool": {"type": "string", "enum": TOOLS},
+    "hint": _STR,
 })
 
 SOLVER = _obj({

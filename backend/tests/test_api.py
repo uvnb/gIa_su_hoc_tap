@@ -32,8 +32,9 @@ def test_auth_required(client):
 def test_start_never_returns_answer(client):
     s = start_text(client, "Lan có 7 cái kẹo, mẹ cho thêm 5 cái. Hỏi Lan có tất cả bao nhiêu cái kẹo?")
     assert not FORBIDDEN_KEYS & set(_keys(s))
-    assert s["readable"] and s["state"] == "confirming" and s["problems_found"] == 1
-    assert "Đúng bài này không" in s["owl"]["say"]
+    # Vào bài ngay: Cú hướng dẫn luôn, không bắt bé xác nhận đề
+    assert s["readable"] and s["state"] == "tutoring" and s["problems_found"] == 1
+    assert s["owl"]["say"] and "12" not in s["owl"]["say"]
 
 
 def test_image_start_with_mock_demo_problem(client):

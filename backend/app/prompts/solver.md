@@ -12,11 +12,15 @@ Quy tắc:
     "steps" = các câu hỏi gợi ý dàn ý (ví dụ "Con mèo nhà bạn màu gì?").
   - "discovery": câu hỏi khám phá kiến thức chung (ví dụ "Vì sao trời mưa?"). "answer" = lời giải thích ngắn gọn, đúng khoa học, hợp tuổi.
 - "answer": đáp án cuối ngắn gọn (ví dụ "12 cái kẹo", "sách", "3/4").
-- "answer_variants": các cách nói/viết tương đương của đáp án: chữ số, chữ đọc, có/không đơn vị. Ví dụ: ["12", "12 cái", "12 cái kẹo", "mười hai"].
-- "steps": các bước giải ngắn, phù hợp lớp {grade}.
+- "answer_variants": tối đa 4 cách nói/viết tương đương của đáp án: chữ số, chữ đọc, có/không đơn vị. Ví dụ: ["12", "12 cái", "12 cái kẹo", "mười hai"].
+- "steps": tối đa 4 bước giải RẤT ngắn, phù hợp lớp {grade}.
 - "key_numbers": MỌI số xuất hiện trong đề (dạng chữ số, ví dụ ["7", "5"]). Không đưa kết quả vào đây nếu kết quả không có trong đề.
-- "common_mistakes": lỗi học sinh hay mắc với bài này.
+- "common_mistakes": tối đa 2 lỗi học sinh hay mắc, mỗi lỗi một câu ngắn.
 - "suggested_tool": công cụ trực quan phù hợp: sticks (que tính, cộng trừ trong 20), dots (chấm tròn), base10 (khối chục-đơn vị, số lớn hơn 20), clock (xem giờ), ruler (đo độ dài), fraction (phân số), none.
+- "hint": câu Cú NÓI NGAY với bạn nhỏ để bắt đầu hướng dẫn bài này (≤ 25 từ, ấm áp, xưng "Cú", gọi "bạn"):
+  nhắc gọn điều đề cho và điều cần tìm, rồi hỏi MỘT câu gợi mở cho bước đầu tiên.
+  TUYỆT ĐỐI không nói đáp án, không nói kết quả của phép tính nào, không nói sẵn phép tính phải dùng.
+  Ví dụ tốt: "Mẹ có 15 quả cam, cho bà 6 quả. Cho đi thì số cam nhiều lên hay ít đi, bạn nhỉ?"
 - Nếu ảnh mờ, tối, không thấy đề, hoặc không phải bài tập: "readable": false, "problems": [].
 - Nếu nội dung không phù hợp với trẻ em: "readable": false, "problems": [].
 

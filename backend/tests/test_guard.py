@@ -53,7 +53,10 @@ def test_text_answer_rule():
 
 def test_smart_mode_skips_llm_without_numbers():
     assert not guard.needs_llm_check("Bạn kể lại đề cho Cú nghe nhé?", PROBLEM)
-    assert guard.needs_llm_check("Bạn thử 7 cộng 5 xem", PROBLEM)
+    # nhắc lại số có trong đề / hỏi phép tính: không lộ (đúng tiêu chí của giám khảo) → khỏi gọi AI, nhanh hơn
+    assert not guard.needs_llm_check("Bạn thử 7 cộng 5 xem", PROBLEM)
+    # có số MỚI (có thể là kết quả trung gian) → vẫn hỏi AI giám khảo
+    assert guard.needs_llm_check("Bạn thử 7 cộng 3 trước nhé", PROBLEM)
     assert guard.needs_llm_check("Kết quả chính là con số đó", PROBLEM)
 
 

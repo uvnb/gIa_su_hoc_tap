@@ -212,7 +212,8 @@ class TutorController extends StateNotifier<TutorState> {
         numberPad: false,
         bubbles: [Bubble(true, r.owl.say)],
         mood: 'asking',
-        phase: TutorPhase.confirming,
+        // máy chủ mới: chọn câu xong là Cú hướng dẫn luôn (không cần bấm "Đúng rồi")
+        phase: r.state == 'tutoring' ? TutorPhase.tutoring : TutorPhase.confirming,
         busy: false,
       );
       _say(r.owl.say);
