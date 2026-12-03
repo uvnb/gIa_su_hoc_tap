@@ -184,8 +184,8 @@ const _consentText = '''Cú Tò Mò là gia sư AI cho học sinh tiểu học. 
 
 • Cú KHÔNG BAO GIỜ nói đáp án. Cú chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
 • Dữ liệu thu thập tối thiểu: biệt danh, lớp, lịch sử học. KHÔNG thu tên thật, ngày sinh, ảnh khuôn mặt, vị trí.
-• Ảnh bài tập chỉ dùng để đọc đề: máy chủ của ứng dụng gửi ảnh tới nhà cung cấp AI (Anthropic Claude hoặc OpenAI ChatGPT) và KHÔNG lưu ảnh. Chữ của đề bài và lịch sử học được giữ tối đa 30 ngày để làm báo cáo cho bố mẹ.
-• Giọng nói của bé được nhận dạng ngay trên máy tính bảng; chỉ chữ đã nhận dạng được gửi đi.
+• Ảnh bài tập và câu bé hỏi được máy chủ của ứng dụng gửi tới AI Google Gemini (hoặc ChatGPT / Claude nếu bố mẹ tự nhập khóa riêng) để đọc đề và trò chuyện; KHÔNG lưu ảnh. Chữ của đề bài và lịch sử học được giữ tối đa 30 ngày để làm báo cáo cho bố mẹ. Nội dung Góc tâm sự KHÔNG được lưu.
+• Giọng nói của bé được nhận dạng ngay trên máy tính bảng; chỉ chữ đã nhận dạng được gửi đi. Câu Cú nói được máy chủ chuyển thành giọng đọc.
 • Không quảng cáo, không mua bán trong ứng dụng, không trò chuyện với người lạ, không mở trình duyệt.
 • Bố mẹ có thể xem báo cáo học, đặt giới hạn thời gian, giờ ngủ và xóa toàn bộ dữ liệu của bé bất cứ lúc nào trong Góc phụ huynh.
 • Việc xử lý dữ liệu cá nhân của trẻ em tuân theo quy định về bảo vệ dữ liệu cá nhân của Việt Nam (Nghị định 13/2023/NĐ-CP và văn bản cập nhật), cần sự đồng ý của cha mẹ hoặc người giám hộ.
