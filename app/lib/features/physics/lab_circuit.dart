@@ -55,6 +55,9 @@ class _CircuitLabState extends ConsumerState<CircuitLab> with SingleTickerProvid
       _t = d.inMilliseconds / 1000;
       scene.repaint();
     });
+    scene.camera
+      ..dist = 7.6
+      ..pitch = 0.6;
     startLab('Đây là phòng thí nghiệm điện.');
   }
 
@@ -151,7 +154,7 @@ class _CircuitLabState extends ConsumerState<CircuitLab> with SingleTickerProvid
   // ------------------------------------------------------------------ vẽ cảnh
   List<Mesh> _meshes() {
     final out = <Mesh>[
-      box(const V3(0, -0.15, 0), const V3(6.2, 0.3, 4.2), const Color(0xFFCFA46A)),
+      box(const V3(0, -0.15, 0), const V3(6.2, 0.3, 4.2), const Color(0xFFCFA46A)).layer(-2),
       shadow(const V3(0, -0.3, 0), 3.4, sz: 0.7, opacity: 0.12),
     ];
     // dây điện quanh mạch (màu đỏ / đen)
@@ -164,7 +167,7 @@ class _CircuitLabState extends ConsumerState<CircuitLab> with SingleTickerProvid
       final part = _slots[e.key];
       final c = e.value;
       if (part == null) {
-        out.add(cylinder(c, 0.5, 0.04, const Color(0xFFFFD54F), opacity: 0.55, seg: 18));
+        out.add(cylinder(c, 0.5, 0.04, const Color(0xFFFFD54F), opacity: 0.55, seg: 18).layer(-1));
         continue;
       }
       out.add(_partMesh(part, c));

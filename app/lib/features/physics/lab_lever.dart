@@ -141,7 +141,7 @@ class _LeverLabState extends ConsumerState<LeverLab> with SingleTickerProviderSt
 
   List<Mesh> _meshes() {
     final out = <Mesh>[
-      box(const V3(0, -0.1, 0), const V3(10, 0.2, 4), const Color(0xFF8BC34A)),
+      box(const V3(0, -0.1, 0), const V3(10, 0.2, 4), const Color(0xFF8BC34A)).layer(-2),
       cone(const V3(0, 0.65, 0), 0.75, 1.3, const Color(0xFFE53935), seg: 4),
       shadow(const V3(0, -0.0, 0), 1.1),
       box(_pivot + const V3(0, 0.08, 0), const V3(7.6, 0.16, 1.1), const Color(0xFFC8955C)).rotateZ(_angle, _pivot),

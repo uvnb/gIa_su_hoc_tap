@@ -50,11 +50,17 @@ class Face {
   final double glow; // 0..1: tự phát sáng (bóng đèn)
   final double opacity; // < 1: trong suốt (nước, kính, bóng đổ)
   final bool twoSided;
-  const Face(this.pts, this.color, {this.glow = 0, this.opacity = 1, this.twoSided = false});
 
-  Face map(V3 Function(V3) f) => Face(pts.map(f).toList(), color, glow: glow, opacity: opacity, twoSided: twoSided);
+  /// Lớp vẽ: -2 nền/bảng, -1 thứ nằm sát nền (bóng đổ, vạch), 0 vật thể, 1 kính trong suốt (vẽ sau cùng).
+  /// Trong cùng lớp: xa vẽ trước, gần vẽ sau.
+  final int layer;
+  const Face(this.pts, this.color, {this.glow = 0, this.opacity = 1, this.twoSided = false, this.layer = 0});
+
+  Face map(V3 Function(V3) f) =>
+      Face(pts.map(f).toList(), color, glow: glow, opacity: opacity, twoSided: twoSided, layer: layer);
   Face reversed() =>
-      Face(pts.reversed.toList(), color, glow: glow, opacity: opacity, twoSided: twoSided);
+      Face(pts.reversed.toList(), color, glow: glow, opacity: opacity, twoSided: twoSided, layer: layer);
+  Face onLayer(int l) => Face(pts, color, glow: glow, opacity: opacity, twoSided: twoSided, layer: l);
 
   V3 get centroid {
     var s = V3.zero;
@@ -78,6 +84,9 @@ class Mesh {
   Mesh rotateZ(double a, [V3 pivot = V3.zero]) => map((p) => (p - pivot).rotZ(a) + pivot);
   Mesh rotateX(double a, [V3 pivot = V3.zero]) => map((p) => (p - pivot).rotX(a) + pivot);
   Mesh operator +(Mesh o) => Mesh([...faces, ...o.faces]);
+
+  /// Đặt lớp vẽ cho cả khối (xem [Face.layer]).
+  Mesh layer(int l) => Mesh([for (final f in faces) f.onLayer(l)]);
 }
 
 /// Đảm bảo mặt hướng ra ngoài (cho khối lồi có tâm [center]).
@@ -165,7 +174,7 @@ Mesh shadow(V3 c, double r, {double opacity = 0.18, double sx = 1, double sz = 1
     for (var i = 0; i < seg; i++)
       V3(c.x + r * sx * math.cos(2 * math.pi * i / seg), c.y + 0.004, c.z + r * sz * math.sin(2 * math.pi * i / seg))
   ];
-  return Mesh([Face(pts, Colors.black, opacity: opacity, twoSided: true)]);
+  return Mesh([Face(pts, Colors.black, opacity: opacity, twoSided: true, layer: -1)]);
 }
 
 /// Máy quay xoay quanh [target]: [yaw] quanh trục đứng, [pitch] độ cao nhìn xuống.
@@ -222,7 +231,8 @@ class _Drawn {
   final Offset center;
   final double glow;
   final Color color;
-  _Drawn(this.path, this.fill, this.edge, this.depth, this.center, this.glow, this.color);
+  final int layer;
+  _Drawn(this.path, this.fill, this.edge, this.depth, this.center, this.glow, this.color, this.layer);
 }
 
 class _ScenePainter extends CustomPainter {
@@ -275,10 +285,10 @@ class _ScenePainter extends CustomPainter {
               ..strokeWidth = 0.8
               ..color = Color.fromARGB(60, 0, 0, 0));
         final center = cam.project(c, size) ?? Offset.zero;
-        items.add(_Drawn(path, Paint()..color = col, edge, depth / f.pts.length, center, f.glow, f.color));
+        items.add(_Drawn(path, Paint()..color = col, edge, depth / f.pts.length, center, f.glow, f.color, f.layer));
       }
     }
-    items.sort((a, b) => b.depth.compareTo(a.depth)); // xa vẽ trước
+    items.sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : b.depth.compareTo(a.depth)); // xa vẽ trước
     for (final d in items) {
       canvas.drawPath(d.path, d.fill);
       if (d.edge != null) canvas.drawPath(d.path, d.edge!);

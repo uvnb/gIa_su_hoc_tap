@@ -126,11 +126,11 @@ class _RampLabState extends ConsumerState<RampLab> with SingleTickerProviderStat
   // ------------------------------------------------------------------ vẽ
   List<Mesh> _meshes() {
     final out = <Mesh>[
-      box(const V3(3.5, -0.1, 0), const V3(15, 0.2, 3.6), const Color(0xFFE0E0E0)),
-      box(const V3(4.5, 0.005, 0), const V3(9, 0.01, 1.8), Color(_surface.color)),
+      box(const V3(3.5, -0.1, 0), const V3(15, 0.2, 3.6), const Color(0xFFE0E0E0)).layer(-2),
+      box(const V3(4.5, 0.005, 0), const V3(9, 0.01, 1.8), Color(_surface.color)).layer(-1),
     ];
     for (var m = 1; m <= 9; m++) {
-      out.add(box(V3(m.toDouble(), 0.02, 1.0), const V3(0.05, 0.02, 0.35), const Color(0xFF455A64)));
+      out.add(box(V3(m.toDouble(), 0.02, 1.0), const V3(0.05, 0.02, 0.35), const Color(0xFF455A64)).layer(-1));
     }
     final top = _top;
     // giá đỡ đỉnh dốc
@@ -182,7 +182,7 @@ class _RampLabState extends ConsumerState<RampLab> with SingleTickerProviderStat
 
   List<(V3, String)> _labels() => [
         for (var m = 1; m <= 9; m += 2) (V3(m.toDouble(), 0.05, 1.4), '$m m'),
-        if (!_hasRamp) (_top * 0.5 + const V3(0, 0.5, 0), '+ 🛝'),
+        if (!_hasRamp) (_top * 0.5 + const V3(0, 0.5, 0), '+ 📐'),
         if (_hasRamp && !_hasCar) (_top + const V3(0.6, 0.7, 0), '+ 🚗'),
         if (_run != null && _run!.moves && !_running)
           (V3(math.min(_run!.floorDist, floorLength) + 0.55, 1.0, 0),
@@ -192,13 +192,13 @@ class _RampLabState extends ConsumerState<RampLab> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return LabShell(
-      emoji: '🛝',
+      emoji: '🚗',
       title: 'Dốc & ma sát',
       lab: this,
       onDrop: _drop,
       scene: Scene3D(controller: scene, meshes: _meshes, labels: _labels),
       tray: [
-        PartChip(id: 'ramp', emoji: '🛝', label: 'Tấm dốc', selected: _hasRamp, onTap: () => _use('ramp')),
+        PartChip(id: 'ramp', emoji: '📐', label: 'Tấm dốc', selected: _hasRamp, onTap: () => _use('ramp')),
         PartChip(id: 'car', emoji: '🚗', label: 'Xe', selected: _hasCar, onTap: () => _use('car')),
         for (final s in surfaces)
           PartChip(id: s.id, emoji: s.emoji, label: s.name, selected: _surface.id == s.id, onTap: () => _use(s.id)),

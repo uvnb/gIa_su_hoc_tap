@@ -137,9 +137,9 @@ class _FloatLabState extends ConsumerState<FloatLab> with SingleTickerProviderSt
 
   List<Mesh> _meshes() {
     final out = <Mesh>[
-      box(const V3(0, -0.15, 0), const V3(7, 0.3, 4.4), const Color(0xFFBCAAA4)),
+      box(const V3(0, -0.15, 0), const V3(7, 0.3, 4.4), const Color(0xFFBCAAA4)).layer(-2),
       shadow(const V3(0, -0.29, 0), 2.6, sz: 0.6, opacity: 0.14),
-      box(const V3(0, 0.03, 0), const V3(4.3, 0.06, 2.5), const Color(0xFF90A4AE)), // đáy bể
+      box(const V3(0, 0.03, 0), const V3(4.3, 0.06, 2.5), const Color(0xFF90A4AE)).layer(-1), // đáy bể
     ];
     for (final o in _inTank) {
       final bob = o.settled && o.item.floats ? math.sin(_t * 2 + o.x) * 0.03 : 0.0;
@@ -147,7 +147,7 @@ class _FloatLabState extends ConsumerState<FloatLab> with SingleTickerProviderSt
     }
     // nước + thành kính (trong suốt, vẽ sau cùng theo độ sâu)
     out.add(box(const V3(0, _water / 2 + 0.06, 0), const V3(4.2, _water, 2.4), const Color(0xFF4FC3F7), opacity: 0.32));
-    out.add(box(const V3(0, 1.35, 0), const V3(4.3, 2.6, 2.5), const Color(0xFFE3F2FD), opacity: 0.16));
+    out.add(box(const V3(0, 1.35, 0), const V3(4.3, 2.6, 2.5), const Color(0xFFE3F2FD), opacity: 0.16).layer(1));
     return out;
   }
 
@@ -193,7 +193,7 @@ class _FloatLabState extends ConsumerState<FloatLab> with SingleTickerProviderSt
       actions: [
         if (pending != null)
           Row(children: [
-            Expanded(child: LabButton('🛟 Nổi', () => _guess(true), color: const Color(0xFF29B6F6))),
+            Expanded(child: LabButton('🎈 Nổi', () => _guess(true), color: const Color(0xFF29B6F6))),
             const SizedBox(width: 8),
             Expanded(child: LabButton('⚓ Chìm', () => _guess(false), color: const Color(0xFF5D4037))),
           ])

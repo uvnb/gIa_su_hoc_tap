@@ -102,12 +102,12 @@ class _ShadowLabState extends ConsumerState<ShadowLab> with LabProgress {
     final sun = sunPosition(_hour);
     final dir = (V3.zero - sun).unit;
     final out = <Mesh>[
-      box(const V3(0, -0.1, 0), const V3(8, 0.2, 5), const Color(0xFF9CCC65)),
+      box(const V3(0, -0.1, 0), const V3(8, 0.2, 5), const Color(0xFF9CCC65)).layer(-2),
       sphere(sun, 0.55, const Color(0xFFFFD54F), glow: 1, lat: 5, lon: 10),
     ];
     for (final t in _things) {
       if (!_placed.contains(t.id)) {
-        out.add(cylinder(t.slot + const V3(0, 0.02, 0), 0.6, 0.03, const Color(0xFFFFD54F), opacity: 0.5, seg: 18));
+        out.add(cylinder(t.slot + const V3(0, 0.02, 0), 0.6, 0.03, const Color(0xFFFFD54F), opacity: 0.5, seg: 18).layer(-1));
         continue;
       }
       final m = _thingMesh(t.id, t.slot);
@@ -116,7 +116,7 @@ class _ShadowLabState extends ConsumerState<ShadowLab> with LabProgress {
       final hull = convexHullXZ(pts);
       if (hull.length >= 3) {
         out.add(Mesh([
-          Face([for (final p in hull) V3(p.x, 0.006, p.z)], Colors.black, opacity: 0.28, twoSided: true)
+          Face([for (final p in hull) V3(p.x, 0.006, p.z)], Colors.black, opacity: 0.28, twoSided: true, layer: -1)
         ]));
       }
       out.add(m);
