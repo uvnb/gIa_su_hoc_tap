@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/tutor_models.dart';
+import 'http_tuning_stub.dart' if (dart.library.io) 'http_tuning_io.dart';
 
 /// Mất mạng / không tới được máy chủ → app chuyển sang chế độ offline (FR-70).
 class ApiOffline implements Exception {
@@ -38,7 +39,9 @@ class ApiClient {
           sendTimeout: const Duration(seconds: 20),
           receiveTimeout: const Duration(seconds: 45),
           headers: {'x-app-secret': appSecret, ...aiHeaders},
-        ));
+        )) {
+    tuneDio(_dio);
+  }
 
   final Dio _dio;
   final String _primary;
@@ -202,6 +205,13 @@ class ApiClient {
   Options _parent(String token) => Options(headers: {'x-parent-token': token});
 
   /// 💛 Góc tâm sự: gửi lời bé + vài câu gần nhất (máy chủ không lưu nội dung).
+  /// "Gõ cửa" máy chủ (rất nhẹ): giữ kết nối mở và máy chủ luôn sẵn sàng → bé hỏi là Cú trả lời ngay.
+  Future<void> ping() async {
+    try {
+      await _dio.get('/v1/ping', options: Options(receiveTimeout: const Duration(seconds: 8)));
+    } catch (_) {}
+  }
+
   /// Giọng Cú tự nhiên (Piper vais1000) do máy chủ đọc một câu → byte WAV; lỗi/mất mạng → null.
   /// Không thử lại: app sẽ tự tạo giọng trên máy.
   Future<Uint8List?> tts(String text, {double speed = 1.0, double pitch = 1.0}) async {

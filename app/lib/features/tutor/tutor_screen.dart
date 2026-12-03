@@ -413,7 +413,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
             onPressed: () => context.pushReplacement('/practice', extra: s.subject),
-            child: const Text('🧩 Luyện tập không cần mạng'),
+            child: const Text('🧩 Luyện tập'),
           ),
           OutlinedButton(onPressed: () => context.go('/home'), child: const Text('🏠 Về nhà')),
         ]);
@@ -422,7 +422,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
       case TutorPhase.parked:
         return row([
           if (s.phase == TutorPhase.solved)
-            Text('👇 Giữ micro để kể Cú nghe vì sao', style: bodyStyle(20, AppColors.ink, FontWeight.w800)),
+            Text('👇 Giữ 🎤 để nói vì sao', style: bodyStyle(20, AppColors.ink, FontWeight.w800)),
           ElevatedButton(
             onPressed: s.busy
                 ? null

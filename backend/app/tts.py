@@ -84,6 +84,26 @@ def status() -> dict:
     return {"model": d is not None, "lib": lib, "loaded": _engine is not None, "failed": _failed}
 
 
+_warming = False
+
+
+def warm_async() -> None:
+    """Nạp sẵn mô hình giọng ở nền (gọi từ /v1/ping) để câu đầu tiên Cú nói không phải chờ nạp."""
+    global _warming
+    if _warming or _engine is not None or _failed or model_dir() is None:
+        return
+    _warming = True
+
+    def run():
+        try:
+            with _lock:
+                _get_engine()
+        except Exception as e:  # noqa: BLE001
+            log.warning("Nạp sẵn giọng lỗi: %s", e)
+
+    threading.Thread(target=run, daemon=True).start()
+
+
 def _get_engine():
     global _engine, _failed
     if _engine is not None:

@@ -104,12 +104,28 @@ def get(role: str, override: str | None = None, tier: str | None = None) -> tupl
     if override and not configured(name):
         # phiên học chọn AI của phụ huynh nhưng lượt này không kèm khóa → dùng AI mặc định của máy chủ
         name = settings.provider_for(role).lower()
-    provider = instance(name)
+    provider = _Timed(instance(name))
     own = request_keys.key_for(name)
     model = own.model if own and own.model else settings.model_for(role, name, tier)
     if not model and name == "openai":
         model = DEFAULT_OPENAI_MODEL
     return provider, model
+
+
+class _Timed:
+    """Bọc nhà cung cấp: ghi lại thời gian mỗi lần gọi AI (header Server-Timing)."""
+
+    def __init__(self, inner: LLMProvider):
+        self._inner = inner
+
+    def __getattr__(self, k):
+        return getattr(self._inner, k)
+
+    def complete(self, *a, **kw):
+        from .. import timing
+
+        with timing.span("ai-" + str(kw.get("role", "x")).lower(), str(kw.get("model", ""))):
+            return self._inner.complete(*a, **kw)
 
 
 # Model ChatGPT mặc định khi khóa của phụ huynh chưa báo model (app gửi model đã kiểm tra trong x-ai-model).

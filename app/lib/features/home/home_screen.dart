@@ -260,8 +260,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           context.push('/vietnam', extra: topicOf(f).id);
         },
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 460),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [Color(0xFFFFF3C4), Color(0xFFFFE0EC)]),
             borderRadius: BorderRadius.circular(20),
@@ -270,10 +269,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(f.emoji, style: const TextStyle(fontSize: 26)),
             const SizedBox(width: 8),
-            Flexible(
-              child: Text('💡 Bạn có biết? ${f.fact}',
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: bodyStyle(17, AppColors.ink, FontWeight.w700)),
-            ),
+            // Ít chữ: chỉ nhãn ngắn – chạm vào là Cú đọc cho bé nghe.
+            Text('💡 Bạn có biết?', style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
+            const SizedBox(width: 6),
+            const Text('🔊', style: TextStyle(fontSize: 18)),
           ]),
         ),
       ),
@@ -290,7 +289,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Cú của ${child.nickname}', style: titleStyle(24)),
           OwlView(mood: 'idle', size: 130, stage: stage),
           Text(ChildProfile.stageNames[stage], style: titleStyle(26, AppColors.sky)),
           const SizedBox(height: 8),
@@ -304,8 +302,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(next == null ? 'Cú đã thông thái rồi! 🎓' : 'Còn ${next - child.stars} ⭐ nữa Cú sẽ lớn!',
-              style: bodyStyle(18)),
+          Text(next == null ? '🎓' : 'Còn ${next - child.stars} ⭐', style: bodyStyle(20, AppColors.ink, FontWeight.w700)),
         ],
       ),
     );
@@ -327,7 +324,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final practice = subject == 'english'
-        ? ('🇬🇧 Học từ, nghe, nói Tiếng Anh', () => context.push('/english'))
+        ? ('🇬🇧 Học ngay', () => context.push('/english'))
         : (
             '🧩 Luyện tập',
             () {
@@ -360,7 +357,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: 'Việt Nam',
               selected: false,
               phase: 0.2,
-              isNew: true,
               onTap: () => open('vietnam', 'Việt Nam')),
           const SizedBox(width: 12),
           _Island(
@@ -368,7 +364,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: 'Tâm sự',
               selected: false,
               phase: 0.5,
-              isNew: true,
               onTap: () => open('friend', 'Tâm sự')),
           const SizedBox(width: 18),
           PressBounce(
@@ -392,10 +387,9 @@ class _Island extends StatelessWidget {
     required this.selected,
     required this.phase,
     required this.onTap,
-    this.isNew = false,
   });
   final String emoji, label;
-  final bool selected, isNew;
+  final bool selected;
   final double phase;
   final VoidCallback onTap;
 
@@ -430,18 +424,9 @@ class _Island extends StatelessWidget {
               ],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Text('🏝️', style: TextStyle(fontSize: 26)),
-              Text(emoji, style: const TextStyle(fontSize: 22)),
+              Text(emoji, style: const TextStyle(fontSize: 24)),
               const SizedBox(width: 6),
               Text(label, style: bodyStyle(20, selected ? Colors.white : AppColors.ink, FontWeight.w800)),
-              if (isNew && !selected) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: const Color(0xFFFF8FB1), borderRadius: BorderRadius.circular(10)),
-                  child: Text('MỚI', style: bodyStyle(12, Colors.white, FontWeight.w900)),
-                ),
-              ],
             ]),
           ),
         ),

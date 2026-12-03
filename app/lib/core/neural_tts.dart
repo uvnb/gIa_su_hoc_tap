@@ -359,7 +359,7 @@ List<String> splitSentences(String text) {
     final len = buf.toString().trim().length;
     if ('.!?…;\n'.contains(ch) && atBreak && len > 12) {
       flush();
-    } else if (ch == ',' && atBreak && len > 70) {
+    } else if (ch == ',' && atBreak && len > 45) {
       flush();
     }
   }

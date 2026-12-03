@@ -611,10 +611,9 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
               Text('Cú Từ Ngữ', style: titleStyle(_f(40, 32))),
               const SizedBox(height: 8),
               for (final line in const [
-                '🏃 Cú chạy qua khu rừng.',
-                '🗣️ Gặp chướng ngại vật: ĐỌC TO từ trên màn hình.',
-                '🧩 Có câu thành ngữ thiếu từ: nói hoặc chạm từ đúng.',
-                '🦘 Đúng thì Cú nhảy qua và nhặt ⭐. Trượt thì mất ❤️.',
+                '🗣️ ĐỌC TO từ để Cú nhảy qua',
+                '🧩 Thiếu từ? Nói hoặc chạm từ đúng',
+                '⭐ Đúng: nhặt sao · Sai: mất ❤️',
               ])
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),

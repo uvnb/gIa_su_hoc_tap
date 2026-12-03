@@ -352,7 +352,7 @@ class _FlashCard extends StatelessWidget {
                     Text(word.emoji, style: const TextStyle(fontSize: 70)),
                     Text(word.vi, textAlign: TextAlign.center, style: titleStyle(44, AppColors.ink)),
                     if (word.hint.isNotEmpty)
-                      Text('Đọc gần giống: “${word.hint}”',
+                      Text('🔊 “${word.hint}”',
                           style: bodyStyle(22, Colors.grey.shade700, FontWeight.w700)),
                   ])
                 : Column(mainAxisSize: MainAxisSize.min, children: [
@@ -768,7 +768,7 @@ class _SpellViewState extends ConsumerState<_SpellView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_qs.isEmpty) return Center(child: Text('Chủ đề này học bằng câu, không có ghép chữ.', style: titleStyle(24)));
+    if (_qs.isEmpty) return Center(child: Text('🔊 Học bằng câu nhé!', style: titleStyle(24)));
     if (_done) return _ResultCard(score: _clean / _qs.length, onAgain: () => setState(_start));
     final compact = isCompact(context);
     final slot = compact ? 56.0 : 66.0;
@@ -946,7 +946,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
       total: _qs.length,
       mood: _mood,
       child: Column(children: [
-        Text('🗣️ Nghe Cú đọc rồi nói to theo', style: titleStyle(compact ? 24 : 30)),
+        Text('🗣️ Nói theo Cú', style: titleStyle(compact ? 24 : 30)),
         Expanded(
           child: Center(
             child: PopIn(

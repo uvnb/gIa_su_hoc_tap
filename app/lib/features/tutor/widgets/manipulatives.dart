@@ -365,7 +365,7 @@ class _Base10ToolState extends ConsumerState<Base10Tool> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chạm vào thanh / khối để đánh dấu khi đếm.', style: bodyStyle(17)),
+          Text('👆 Chạm để đếm', style: bodyStyle(17)),
           const SizedBox(height: 8),
           _number(widget.a, AppColors.sky, 'a'),
           if (widget.b > 0) ...[
@@ -419,7 +419,7 @@ class _FractionToolState extends ConsumerState<FractionTool> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Cái bánh chia thành $n phần bằng nhau.', style: bodyStyle(19)),
+              Text('🍰 $n phần bằng nhau', style: bodyStyle(19)),
               const SizedBox(height: 8),
               Text('Bạn đã tô ${_on.length} phần.', style: titleStyle(24, AppColors.sky)),
               const SizedBox(height: 8),

@@ -223,7 +223,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                             ),
                         ]),
                         const Spacer(),
-                        Text('Cú luôn lắng nghe bạn 💛\nChuyện quan trọng hãy kể với bố mẹ, thầy cô nhé.',
+                        Text('💛 Chuyện quan trọng: kể bố mẹ, thầy cô nhé',
                             textAlign: TextAlign.center, style: bodyStyle(compact ? 12 : 14, Colors.grey.shade700)),
                       ]),
                     ),

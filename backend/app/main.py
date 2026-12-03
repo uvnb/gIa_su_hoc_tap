@@ -27,7 +27,7 @@ from .config import TIERS, settings
 from .models import (DeviceRegistration, FriendRequest, FriendResponse, MysteryBox, Owl, ParentAnswer,
                      ParentReport, ProblemBrief, ReportItem,
                      SelectRequest, SessionRef, StartResponse, TtsRequest, TurnRequest, TurnResponse)
-from . import tts
+from . import timing, tts
 from .pipeline import friend, safety, solver, tutor
 from .providers import request_keys, router
 from .providers.base import ProviderError, ProviderRefusal
@@ -83,9 +83,21 @@ async def _parent_ai_key(request: Request, call_next):
     """Khóa AI riêng của phụ huynh (header x-ai-*) chỉ sống trong yêu cầu này – không lưu, không ghi log."""
     h = request.headers
     token = request_keys.set_from_headers(h.get("x-ai-provider"), h.get("x-ai-key"), h.get("x-ai-model"))
+    tt = timing.begin()
+    t0 = time.perf_counter()
     try:
-        return await call_next(request)
+        response = await call_next(request)
+        total = time.perf_counter() - t0
+        spans = timing.end(tt)
+        tt = None
+        response.headers["Server-Timing"] = timing.header(spans, total)
+        if total > 2 and request.url.path.startswith("/v1/"):
+            log.info("CHẬM %s %.2fs: %s", request.url.path, total,
+                     ", ".join(f"{n}={s:.2f}" for n, s, _ in spans))
+        return response
     finally:
+        if tt is not None:
+            timing.end(tt)
         request_keys.reset(token)
 
 
@@ -157,6 +169,13 @@ def _activate(sess: dict, problem: dict) -> str:
 
 
 # ------------------------------ endpoint chung ------------------------------
+
+@app.get("/v1/ping")
+def ping():
+    """App "gõ cửa" 45 giây/lần: giữ kết nối mở và máy chủ luôn ấm (rất nhẹ, không đọc dữ liệu)."""
+    tts.warm_async()
+    return {"ok": True}
+
 
 @app.get("/v1/health")
 def health():

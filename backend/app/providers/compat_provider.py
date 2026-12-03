@@ -11,6 +11,9 @@ from __future__ import annotations
 import base64
 import json
 import os
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import TimeoutError as FutTimeout
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -25,13 +28,22 @@ class Preset:
     vision: bool
     solver_model: str = ""  # model đọc đề + giải (cần chính xác); trống = dùng `model`
     solver_reasoning: str = ""  # reasoning_effort cho Solver (Gemini: "low")
+    # GỌI DỰ PHÒNG: gói miễn phí lúc nhanh (1,5 s) lúc xếp hàng rất lâu (10–30 s) hoặc báo 503. Quá
+    # HEDGE_AFTER giây chưa xong (hoặc vừa lỗi) → gọi thêm model dự phòng, lấy câu trả lời về trước.
+    backup_model: str = ""
+    backup_reasoning: str = ""
+    solver_backup_model: str = ""
+    solver_backup_reasoning: str = ""
 
 
 PRESETS: dict[str, Preset] = {
     "deepseek": Preset("https://api.deepseek.com", "DEEPSEEK_API_KEY", "deepseek-chat", False),
     # Đo 11/2026 (gói miễn phí): 3.1-flash-lite ~1.5s/lượt, trả JSON gọn; 2.5-flash giải chính xác, đọc ảnh tốt.
+    # Đo 12/2026: 3.1-flash-lite và 2.5-flash (không suy nghĩ) đều ~1,5 s nhưng đôi lúc 10+ s → gọi dự phòng chéo.
     "gemini": Preset("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",
-                     "gemini-3.1-flash-lite", True, solver_model="gemini-2.5-flash", solver_reasoning="low"),
+                     "gemini-3.1-flash-lite", True, solver_model="gemini-2.5-flash", solver_reasoning="low",
+                     backup_model="gemini-2.5-flash", backup_reasoning="none",
+                     solver_backup_model="gemini-2.5-flash", solver_backup_reasoning="low"),
     "openrouter": Preset("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "google/gemma-4-31b-it:free", True),
 }
 
@@ -43,6 +55,11 @@ def model_for(name: str, role: str = "TUTOR") -> str:
     if env:
         return env
     return (p.solver_model or p.model) if role.upper() == "SOLVER" else p.model
+
+
+_POOL = ThreadPoolExecutor(max_workers=16, thread_name_prefix="ai")
+HEDGE_AFTER = float(os.getenv("AI_HEDGE_AFTER", "2.0"))          # Tutor / Checker / Guard / Friend
+HEDGE_AFTER_HEAVY = float(os.getenv("AI_HEDGE_AFTER_HEAVY", "7"))  # đọc ảnh, giải bài
 
 
 class CompatProvider(LLMProvider):
@@ -57,7 +74,8 @@ class CompatProvider(LLMProvider):
         self.supports_vision = os.getenv(f"{name.upper()}_VISION", "1" if p.vision else "0") == "1"
         base = os.getenv(f"{name.upper()}_BASE_URL", "").strip() or p.base_url
         # Gói miễn phí hay báo quá tải (503): thử lại 1 lần, chờ tối đa 25s – lỗi thì Cú dùng câu an toàn.
-        self.client = OpenAI(api_key=key, base_url=base, timeout=25.0, max_retries=1)
+        # Không để thư viện tự chờ-rồi-thử-lại (cộng thêm nhiều giây); việc thử lại do gọi dự phòng lo.
+        self.client = OpenAI(api_key=key, base_url=base, timeout=20.0, max_retries=0)
         import openai
         self._openai = openai
 
@@ -80,9 +98,66 @@ class CompatProvider(LLMProvider):
             kwargs["response_format"] = {"type": "json_object"}
         if temperature is not None:
             kwargs["temperature"] = temperature
+        heavy = role in ("SOLVER", "CHALLENGE", "SCRATCH")
         if role in ("SOLVER", "CHALLENGE") and self.preset.solver_reasoning and model == self.preset.solver_model:
             # Model "có suy nghĩ": giới hạn mức suy nghĩ để không ăn hết token trước khi kịp trả lời.
             kwargs["reasoning_effort"] = self.preset.solver_reasoning
+        backup = self._backup_kwargs(kwargs, heavy)
+        if backup is None:
+            return self._call(kwargs)
+        return self._hedged(kwargs, backup, HEDGE_AFTER_HEAVY if heavy else HEDGE_AFTER)
+
+    def _backup_kwargs(self, kwargs: dict[str, Any], heavy: bool) -> dict[str, Any] | None:
+        if os.getenv("AI_HEDGE", "1") != "1":
+            return None
+        p = self.preset
+        model = p.solver_backup_model if heavy else p.backup_model
+        if not model:
+            return None
+        b = dict(kwargs, model=model)
+        b.pop("reasoning_effort", None)
+        eff = p.solver_backup_reasoning if heavy else p.backup_reasoning
+        if eff:
+            b["reasoning_effort"] = eff
+        return b
+
+    def _hedged(self, primary: dict[str, Any], backup: dict[str, Any], after: float) -> str:
+        from .. import timing
+
+        t0 = time.perf_counter()
+        f1 = _POOL.submit(self._call, primary)
+        try:
+            return f1.result(timeout=after)
+        except FutTimeout:
+            timing.record("hedge", time.perf_counter() - t0, "slow")
+        except ProviderRefusal:
+            raise
+        except ProviderError as e:
+            timing.record("hedge", time.perf_counter() - t0, "error")
+            try:
+                return self._call(backup)
+            except ProviderRefusal:
+                raise
+            except ProviderError:
+                raise e from None
+        f2 = _POOL.submit(self._call, backup)
+        pending, first_err = {f1, f2}, None
+        deadline = t0 + 22.0
+        while pending:
+            done, pending = wait(pending, timeout=max(0.1, deadline - time.perf_counter()), return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for f in done:
+                try:
+                    return f.result()
+                except ProviderRefusal:
+                    raise
+                except ProviderError as e:
+                    first_err = first_err or e
+        raise first_err or ProviderError(f"{self.name}: quá thời gian chờ")
+
+    def _call(self, kwargs: dict[str, Any]) -> str:
+        model = kwargs["model"]
         o = self._openai
         try:
             resp = self.client.chat.completions.create(**kwargs)

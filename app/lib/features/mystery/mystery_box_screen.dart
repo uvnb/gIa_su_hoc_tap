@@ -149,7 +149,7 @@ class _MysteryBoxScreenState extends ConsumerState<MysteryBoxScreen> with Single
               if (_offline)
                 ElevatedButton(
                   onPressed: () => context.pushReplacement('/practice', extra: 'math'),
-                  child: const Text('🧩 Luyện tập không cần mạng'),
+                  child: const Text('🧩 Luyện tập'),
                 ),
             ],
           ),

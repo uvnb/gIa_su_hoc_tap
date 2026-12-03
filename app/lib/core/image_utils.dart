@@ -9,12 +9,15 @@ import 'package:image/image.dart' as img;
 Uint8List shrinkJpeg(Uint8List raw, {int maxSide = 1280, int quality = 80}) {
   final decoded = img.decodeImage(raw);
   if (decoded == null) return raw;
-  final oriented = img.bakeOrientation(decoded);
+  return _shrinkEncode(img.bakeOrientation(decoded), maxSide: maxSide, quality: quality);
+}
+
+Uint8List _shrinkEncode(img.Image o, {int maxSide = 1280, int quality = 80}) {
   final img.Image resized;
-  if (oriented.width >= oriented.height) {
-    resized = oriented.width > maxSide ? img.copyResize(oriented, width: maxSide) : oriented;
+  if (o.width >= o.height) {
+    resized = o.width > maxSide ? img.copyResize(o, width: maxSide, interpolation: img.Interpolation.average) : o;
   } else {
-    resized = oriented.height > maxSide ? img.copyResize(oriented, height: maxSide) : oriented;
+    resized = o.height > maxSide ? img.copyResize(o, height: maxSide, interpolation: img.Interpolation.average) : o;
   }
   return Uint8List.fromList(img.encodeJpg(resized, quality: quality));
 }
@@ -36,7 +39,8 @@ Uint8List cropAndShrink(CropRequest r) {
   final int w = ((r.right - r.left) * o.width).round().clamp(1, o.width - x).toInt();
   final int h = ((r.bottom - r.top) * o.height).round().clamp(1, o.height - y).toInt();
   final cropped = img.copyCrop(o, x: x, y: y, width: w, height: h);
-  return shrinkJpeg(Uint8List.fromList(img.encodeJpg(cropped, quality: 92)));
+  // Thu nhỏ + nén một lần (trước đây nén JPEG 92% rồi giải nén lại – tốn vài giây trên máy yếu).
+  return _shrinkEncode(cropped);
 }
 
 /// Kết quả kiểm tra chất lượng ảnh (FR-11).

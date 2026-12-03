@@ -140,7 +140,7 @@ class _MicButtonState extends ConsumerState<MicButton> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(_held ? 'Cú đang nghe… thả tay khi nói xong' : '👆 ${widget.label}',
+        Text(_held ? '👂 Thả tay khi nói xong' : '👆 ${widget.label}',
             style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
       ],
     );

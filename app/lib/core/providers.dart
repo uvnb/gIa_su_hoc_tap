@@ -9,6 +9,7 @@ import '../models/app_settings.dart';
 import '../models/child_profile.dart';
 import '../models/game_models.dart';
 import 'api_client.dart';
+import 'connection_warmer.dart';
 import 'local_store.dart';
 import 'music_service.dart';
 import 'parent_voice_service.dart';
@@ -83,6 +84,9 @@ final apiProvider = Provider<ApiClient>((ref) {
         : {'x-ai-provider': cred.provider, 'x-ai-key': cred.key, if (cred.model.isNotEmpty) 'x-ai-model': cred.model},
   );
 });
+
+/// Giữ kết nối tới máy chủ luôn sẵn sàng (xem ConnectionWarmer).
+final warmerProvider = Provider<ConnectionWarmer>((ref) => ConnectionWarmer(() => ref.read(apiProvider)));
 
 // ---------------------------------------------------------------- hồ sơ bé
 class ProfilesState {

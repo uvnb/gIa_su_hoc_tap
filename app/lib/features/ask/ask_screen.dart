@@ -99,9 +99,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                               decoration: InputDecoration(
                                 border: InputBorder.none,
                                 filled: false,
-                                hintText: grade < 3
-                                    ? 'Giữ micro rồi đọc câu hỏi (hoặc bố mẹ gõ giúp)'
-                                    : 'Nói hoặc gõ câu hỏi ở đây…',
+                                hintText: grade < 3 ? '🎤 Giữ micro để hỏi' : 'Gõ câu hỏi…',
                               ),
                             ),
                           ),
@@ -127,7 +125,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                                   onPressed: _send,
-                                  child: const Text('✅ Đúng rồi, hỏi Cú'),
+                                  child: const Text('✅ Hỏi Cú'),
                                 ),
                                 const SizedBox(width: 12),
                                 OutlinedButton(

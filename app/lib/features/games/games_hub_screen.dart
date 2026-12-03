@@ -93,7 +93,7 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
       final g = gameInfos.firstWhere((e) => e.id == id);
       return _GameCard(
         info: g,
-        stats: 'Cấp ${store.gameLevel(child.id, id)} · Kỷ lục ${store.gameBest(child.id, id)}',
+        stats: 'Cấp ${store.gameLevel(child.id, id)} · 🏆 ${store.gameBest(child.id, id)}',
         onPlay: canPlay ? () => context.go('/games/$id') : null,
       );
     }
@@ -204,30 +204,28 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
       final status = switch (wish.status) {
         'approved' => '🎉 Bố mẹ đồng ý rồi!',
         'later' => '⏳ Bố mẹ hẹn dịp khác',
-        _ => '💌 Đã gửi – chờ bố mẹ xem nhé!',
+        _ => '💌 Đã gửi bố mẹ',
       };
       right = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(status,
             style: titleStyle(compact ? 22 : 26, wish.status == 'approved' ? AppColors.success : AppColors.ink)),
         Text('${wish.emoji} ${wish.text}', maxLines: 2, overflow: TextOverflow.ellipsis, style: bodyStyle(20)),
-        if (wish.reply.isNotEmpty) Text('Bố mẹ nhắn: “${wish.reply}”', style: bodyStyle(18, const Color(0xFFE0457B))),
+        if (wish.reply.isNotEmpty) Text('💌 “${wish.reply}”', style: bodyStyle(18, const Color(0xFFE0457B))),
       ]);
     } else if (reached) {
       right = Row(children: [
         Expanded(
-            child: Text('Bạn đạt mục tiêu hôm nay rồi! 🎉', style: titleStyle(compact ? 22 : 26, AppColors.success))),
+            child: Text('Giỏi quá! 🎉', style: titleStyle(compact ? 24 : 28, AppColors.success))),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFE0457B), minimumSize: Size(compact ? 240 : 300, compact ? 64 : 76)),
           onPressed: () => context.go('/wish'),
-          child: const Text('✍️ Viết điều ước gửi bố mẹ'),
+          child: const Text('🎁 Viết điều ước'),
         ),
       ]);
     } else {
       right = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('Còn ${goal - pts.today} điểm nữa để mở 🎁 Phần thưởng đặc biệt', style: titleStyle(compact ? 21 : 24)),
-        const SizedBox(height: 4),
-        Text('Đạt $goal điểm trong ngày → bạn được tự viết điều ước gửi bố mẹ!', style: bodyStyle(compact ? 16 : 18)),
+        Text('Còn ${goal - pts.today} điểm → 🎁', style: titleStyle(compact ? 24 : 28)),
       ]);
     }
     final ring = compact ? 80.0 : 104.0;
@@ -331,8 +329,6 @@ class _GameCard extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(info.title, maxLines: 1, style: titleStyle(40, Colors.white)),
                           ),
-                          const SizedBox(height: 4),
-                          Text(info.desc, maxLines: 2, style: bodyStyle(21, Colors.white, FontWeight.w700)),
                           const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),

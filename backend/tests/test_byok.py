@@ -30,6 +30,7 @@ def test_khoa_chi_song_trong_yeu_cau(monkeypatch):
     try:
         assert router.configured("openai")
         p, model = router.get("TUTOR", "openai")
+        p = getattr(p, "_inner", p)  # router bọc nhà cung cấp để đo thời gian
         assert isinstance(p, FakeProvider) and p.api_key == "sk-test-1234567890"
         assert model == "gpt-4o-mini"
     finally:

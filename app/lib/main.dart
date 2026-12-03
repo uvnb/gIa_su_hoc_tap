@@ -55,6 +55,7 @@ class CuToMoApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     // Giọng Cú tự nhiên: xin máy chủ đọc từng câu (luôn dùng địa chỉ máy chủ đang chọn).
     ref.read(ttsProvider).cloud = (text, speed, pitch) => ref.read(apiProvider).tts(text, speed: speed, pitch: pitch);
+    ref.read(warmerProvider); // giữ kết nối máy chủ luôn sẵn sàng
     return MaterialApp.router(
       title: 'Cú Tò Mò',
       debugShowCheckedModeBanner: false,

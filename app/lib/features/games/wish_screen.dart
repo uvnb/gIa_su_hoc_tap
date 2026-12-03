@@ -121,7 +121,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
-                              child: Text('Hôm nay bạn giỏi quá! Bạn muốn bố mẹ thưởng gì?',
+                              child: Text('Giỏi quá! Bạn muốn quà gì? 🎁',
                                   style: bodyStyle(isCompact(context) ? 18 : 21, AppColors.ink, FontWeight.w700)),
                             ),
                           ]),
@@ -165,7 +165,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
             ),
         ]),
         const SizedBox(height: 16),
-        Text('2️⃣ Viết hoặc nói điều ước của bạn', style: titleStyle(26)),
+        Text('2️⃣ Điều ước của bạn', style: titleStyle(26)),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(

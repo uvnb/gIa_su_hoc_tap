@@ -361,13 +361,11 @@ class _BlockGameScreenState extends ConsumerState<BlockGameScreen>
           width: 560,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final line in const [
-              '👆 Kéo khối từ khay bên phải vào bảng.',
-              '💥 Xếp đầy 1 hàng ngang hoặc dọc → hàng nổ, được 10 điểm.',
-              '🔥 Nổ 2 hàng cùng lúc: 2 × 20 = 40 điểm!',
-              '🔒 Khối có ổ khóa: chạm vào, giải đố toán để mở.',
-              '⭐ Khối đã mở có sao: nổ hàng có sao → điểm × 2.',
-              '🪨 Đá cản: nổ hàng có đá để phá đá.',
-              '🏆 Đủ điểm thì lên cấp – khối to hơn, đố khó hơn!',
+              '👆 Kéo khối vào bảng',
+              '💥 Đầy hàng → nổ, +10 điểm',
+              '🔒 Chạm ổ khóa, giải đố để mở',
+              '⭐ Hàng có sao → điểm × 2',
+              '🪨 Nổ hàng để phá đá',
             ])
               Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(line, style: bodyStyle(21))),
           ]),

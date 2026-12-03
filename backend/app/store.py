@@ -211,3 +211,11 @@ if settings.store_backend == "firestore":  # pragma: no cover – kiểm thử b
         check_parent_token, cleanup, count_sessions_today, delete_child, device_exists, import_device,
         import_problem_log, load, new_session_id, problem_logs, register_device, reset_for_tests, save,
         solver_cache_get, solver_cache_put)
+
+
+# Đo thời gian đọc/ghi dữ liệu (header Server-Timing) – bọc sau khi đã chọn SQLite/Firestore.
+from . import timing as _timing  # noqa: E402
+
+for _n in ("load", "save", "count_sessions_today", "solver_cache_get", "solver_cache_put", "check_parent_token",
+           "problem_logs"):
+    globals()[_n] = _timing.timed("db-" + _n)(globals()[_n])

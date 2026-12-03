@@ -40,3 +40,10 @@ def test_endpoint_returns_wav_or_503(monkeypatch):
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and r.content[:4] == b"RIFF"
     monkeypatch.setattr(tts, "available", lambda: False)
     assert c.post("/v1/tts", json={"text": "Xin chào."}, headers=_hdr()).status_code == 503
+
+
+def test_server_timing_header_is_ascii():
+    from app import timing
+    h = timing.header([("ai-tutor", 1.5, "gemini-3.1-flash-lite"), ("hedge", 2.5, "chậm → gọi dự phòng")], 3.0)
+    h.encode("latin-1")  # không được ném lỗi
+    assert "ai-tutor;dur=1500" in h and "total;dur=3000" in h

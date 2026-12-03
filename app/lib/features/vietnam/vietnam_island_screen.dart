@@ -125,7 +125,6 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
                           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                           child: Column(children: [
                             Text('${topic.emoji} ${topic.title}', style: titleStyle(compact ? 24 : 28)),
-                            Text(topic.subtitle, style: bodyStyle(compact ? 15 : 18)),
                             const SizedBox(height: 6),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
@@ -136,7 +135,7 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
                                 color: AppColors.success,
                               ),
                             ),
-                            Text('Đã học $doneCount/${topic.cards.length} thẻ', style: bodyStyle(compact ? 14 : 16)),
+                            Text('⭐ $doneCount/${topic.cards.length}', style: bodyStyle(compact ? 16 : 18, AppColors.ink, FontWeight.w800)),
                           ]),
                         ),
                         const Spacer(),
@@ -152,7 +151,7 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
                                 width: double.infinity,
                                 height: 64,
                                 child: Center(
-                                  child: Text('🎤 Hỏi Cú về Việt Nam',
+                                  child: Text('🎤 Hỏi Cú',
                                       style: bodyStyle(compact ? 16 : 18, Colors.white, FontWeight.w800)),
                                 ),
                               ),

@@ -80,12 +80,10 @@ class _EnglishIslandScreenState extends ConsumerState<EnglishIslandScreen> {
                         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                         child: Column(children: [
                           Text('Hello! 👋', style: titleStyle(compact ? 26 : 30, const Color(0xFF1E6FB8))),
-                          Text('Chọn chủ đề để học từ, nghe, ghép chữ và nói tiếng Anh nhé!',
-                              textAlign: TextAlign.center, style: bodyStyle(compact ? 16 : 19)),
                         ]),
                       ),
                       const Spacer(),
-                      _sideButton('📸', 'Chụp bài Tiếng Anh', AppColors.orange,
+                      _sideButton('📸', 'Chụp bài', AppColors.orange,
                           () => context.push('/capture', extra: 'english')),
                       const SizedBox(height: 10),
                       _sideButton(
