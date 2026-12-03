@@ -117,8 +117,8 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
       Text('🤖 Trí tuệ nhân tạo', style: titleStyle(26)),
       const SizedBox(height: 4),
       Text(
-          'Mặc định Cú dùng AI của máy chủ (Gemini miễn phí). Muốn dùng ChatGPT, Claude hoặc khóa Gemini của riêng '
-          'bạn thì chọn bên dưới và dán khóa API.',
+          'Mặc định Cú dùng AI của máy chủ: ChatGPT (khóa đã cài trên máy chủ), tự chuyển sang Gemini miễn phí '
+          'khi ChatGPT lỗi hoặc chậm. Muốn dùng khóa riêng trên máy này thì chọn bên dưới và dán khóa API.',
           style: bodyStyle(16, Colors.grey.shade700, FontWeight.w500)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [

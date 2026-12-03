@@ -96,7 +96,7 @@ def main() -> None:
 
     if not a.code_only:
         env = read_env(ROOT / ".env")
-        key_name = {"gemini": "GEMINI_API_KEY", "deepseek": "DEEPSEEK_API_KEY",
+        key_name = {"gemini": "GEMINI_API_KEY", "deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY",
                     "openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[a.provider]
         values = {
             "APP_SHARED_SECRET": env["APP_SHARED_SECRET"],
@@ -111,10 +111,18 @@ def main() -> None:
         }
         for role in ("SOLVER", "TUTOR", "CHECKER", "GUARD"):
             values[f"{role}_PROVIDER"] = a.provider
+        if a.provider == "openai":
+            # ChatGPT: đọc đề/giải bài bằng gpt-5.1 (suy nghĩ ít), trò chuyện bằng gpt-4.1-mini (nhanh);
+            # lỗi hoặc chậm bất thường → tự gọi thêm Gemini miễn phí (FALLBACK_PROVIDER).
+            values["OPENAI_VISION_MODEL"] = env.get("OPENAI_VISION_MODEL", "gpt-5.1")
+            values["OPENAI_CHAT_MODEL"] = env.get("OPENAI_CHAT_MODEL", "gpt-4.1-mini")
+            if env.get("GEMINI_API_KEY"):
+                values["GEMINI_API_KEY"] = env["GEMINI_API_KEY"]
+                values["FALLBACK_PROVIDER"] = "gemini"
         for k, v in values.items():
-            subprocess.run(vc + ["env", "rm", k, "production", "--yes"] + tok, cwd=stage, shell=True,
-                           capture_output=True, text=True)
-            run(vc + ["env", "add", k, "production"] + tok, stage, stdin=v, quiet=True)
+            # Vercel CLI ≥ 68: --environment + --force (ghi đè biến đã có); giá trị đi qua stdin, không lộ ra lệnh
+            run(vc + ["env", "add", k, "--environment", "production", "--force", "--yes"] + tok, stage, stdin=v,
+                quiet=True)
         print(f"Đã cất {len(values)} biến môi trường (khóa được mã hóa) vào dự án Vercel.")
 
     out = run(vc + ["deploy", "--prod", "--yes"] + tok, stage, quiet=True)

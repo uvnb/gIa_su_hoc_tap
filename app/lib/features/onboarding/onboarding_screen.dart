@@ -184,7 +184,7 @@ const _consentText = '''Albert Einstein là ứng dụng gia sư AI (bạn Cú) 
 
 • Cú KHÔNG BAO GIỜ nói đáp án. Cú chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
 • Dữ liệu thu thập tối thiểu: biệt danh, lớp, lịch sử học. KHÔNG thu tên thật, ngày sinh, ảnh khuôn mặt, vị trí.
-• Ảnh bài tập và câu bé hỏi được máy chủ của ứng dụng gửi tới AI Google Gemini (hoặc ChatGPT / Claude nếu bố mẹ tự nhập khóa riêng) để đọc đề và trò chuyện; KHÔNG lưu ảnh. Chữ của đề bài và lịch sử học được giữ tối đa 30 ngày để làm báo cáo cho bố mẹ. Nội dung Góc tâm sự KHÔNG được lưu.
+• Ảnh bài tập và câu bé hỏi được máy chủ của ứng dụng gửi tới AI ChatGPT (OpenAI), dự phòng Google Gemini (hoặc Claude nếu bố mẹ tự nhập khóa riêng) để đọc đề và trò chuyện; KHÔNG lưu ảnh. Chữ của đề bài và lịch sử học được giữ tối đa 30 ngày để làm báo cáo cho bố mẹ. Nội dung Góc tâm sự KHÔNG được lưu.
 • Giọng nói của bé được nhận dạng ngay trên máy tính bảng; chỉ chữ đã nhận dạng được gửi đi. Câu Cú nói được máy chủ chuyển thành giọng đọc.
 • Không quảng cáo, không mua bán trong ứng dụng, không trò chuyện với người lạ, không mở trình duyệt.
 • Bố mẹ có thể xem báo cáo học, đặt giới hạn thời gian, giờ ngủ và xóa toàn bộ dữ liệu của bé bất cứ lúc nào trong Góc phụ huynh.

@@ -1,13 +1,20 @@
 """Chọn nhà cung cấp + model cho từng vai trò. Đổi ChatGPT ↔ Claude bằng cấu hình, không cần sửa app."""
 from __future__ import annotations
 
+import contextvars
+import logging
 import os
 import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import TimeoutError as FutTimeout
 from typing import Callable
 
 from ..config import settings
 from . import request_keys
-from .base import LLMProvider, ProviderError
+from .base import LLMProvider, ProviderError, ProviderRefusal
+
+log = logging.getLogger("cutomo.router")
 
 # Thêm nhà cung cấp mới (ví dụ Gemini): viết file adapter rồi đăng ký vào đây (NFR-12).
 def _anthropic(api_key: str | None = None) -> LLMProvider:
@@ -109,7 +116,66 @@ def get(role: str, override: str | None = None, tier: str | None = None) -> tupl
     model = own.model if own and own.model else settings.model_for(role, name, tier)
     if not model and name == "openai":
         model = DEFAULT_OPENAI_MODEL
+    # Dự phòng chéo nhà cung cấp (vd ChatGPT → Gemini miễn phí): lỗi hoặc chậm bất thường thì gọi thêm.
+    fb = os.getenv("FALLBACK_PROVIDER", "").strip().lower()
+    if fb and fb != name and not own and configured(fb):
+        try:
+            backup = _Timed(instance(fb))
+            provider = _CrossHedge(provider, backup, settings.model_for(role, fb, tier) or DEFAULT_OPENAI_MODEL)
+        except ProviderError:
+            pass
     return provider, model
+
+
+_POOL = ThreadPoolExecutor(max_workers=12, thread_name_prefix="xai")
+CROSS_AFTER = float(os.getenv("FALLBACK_AFTER", "3"))  # trò chuyện / kiểm tra
+CROSS_AFTER_HEAVY = float(os.getenv("FALLBACK_AFTER_HEAVY", "6"))  # đọc đề / giải bài
+
+
+class _CrossHedge:
+    """Nhà cung cấp chính + dự phòng: chính lỗi → gọi ngay dự phòng; chính chậm quá ngưỡng → gọi thêm
+    dự phòng, lấy câu trả lời về trước. Bé không bao giờ phải chờ lâu hay gặp "Cú đang bận"."""
+
+    def __init__(self, primary, backup, backup_model: str):
+        self._p, self._b, self._bm = primary, backup, backup_model
+
+    def __getattr__(self, k):
+        return getattr(self._p, k)
+
+    def complete(self, *a, **kw):
+        heavy = str(kw.get("role", "")).upper() in ("SOLVER", "CHALLENGE", "SCRATCH")
+        bkw = dict(kw, model=self._bm)
+        t0 = time.perf_counter()
+        f1 = _POOL.submit(contextvars.copy_context().run, self._p.complete, *a, **kw)
+        try:
+            return f1.result(timeout=CROSS_AFTER_HEAVY if heavy else CROSS_AFTER)
+        except FutTimeout:
+            pass
+        except ProviderRefusal:
+            raise
+        except ProviderError as e:
+            log.warning("AI chính lỗi (%s) → dùng dự phòng", e)
+            try:
+                return self._b.complete(*a, **bkw)
+            except ProviderRefusal:
+                raise
+            except ProviderError:
+                raise e from None
+        f2 = _POOL.submit(contextvars.copy_context().run, self._b.complete, *a, **bkw)
+        pending, first_err = {f1, f2}, None
+        while pending:
+            left = 40 - (time.perf_counter() - t0)
+            done, pending = wait(pending, timeout=max(0.1, left), return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for f in done:
+                try:
+                    return f.result()
+                except ProviderRefusal:
+                    raise
+                except ProviderError as e:
+                    first_err = first_err or e
+        raise first_err or ProviderError("AI: quá thời gian chờ")
 
 
 class _Timed:

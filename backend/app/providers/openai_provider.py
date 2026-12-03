@@ -26,7 +26,8 @@ class OpenAIProvider(LLMProvider):
         if not api_key and not os.getenv("OPENAI_API_KEY"):
             raise ProviderError("Thiếu OPENAI_API_KEY trong .env")
         self._openai = openai
-        self.client = OpenAI(api_key=api_key, timeout=30.0, max_retries=2) if api_key else OpenAI(timeout=30.0, max_retries=2)
+        # Thử lại tối đa 1 lần (mặc định 2 lần kèm chờ – làm bé phải đợi lâu khi mạng chập chờn).
+        self.client = OpenAI(api_key=api_key, timeout=25.0, max_retries=1) if api_key else OpenAI(timeout=25.0, max_retries=1)
 
     def complete(
         self,
@@ -60,7 +61,10 @@ class OpenAIProvider(LLMProvider):
                 "type": "json_schema",
                 "json_schema": {"name": f"{role.lower()}_output", "schema": json_schema, "strict": True},
             }
-        if settings.openai_temperature:
+        effort_level = reasoning_for(model, role)
+        if effort_level:
+            kwargs["reasoning_effort"] = effort_level
+        if settings.openai_temperature and not effort_level:
             try:
                 kwargs["temperature"] = float(settings.openai_temperature)
             except ValueError:
@@ -87,3 +91,21 @@ class OpenAIProvider(LLMProvider):
         if choice.finish_reason == "length" and json_schema:
             raise ProviderError("openai: câu trả lời bị cắt ngang")
         return choice.message.content or ""
+
+
+def reasoning_for(model: str, role: str) -> str:
+    """Mức "suy nghĩ" cho model GPT-5 (mặc định của OpenAI là "medium" – rất chậm cho trẻ chờ).
+    Đọc đề / giải bài: suy nghĩ ít ("low"); trò chuyện, kiểm tra, chống lộ: không suy nghĩ.
+    Ghi đè bằng OPENAI_REASONING_SOLVER / OPENAI_REASONING_FAST. Model cũ (gpt-4.x) không dùng."""
+    m = model.lower()
+    if not m.startswith(("gpt-5", "o1", "o3", "o4")):
+        return ""
+    heavy = role.upper() in ("SOLVER", "CHALLENGE", "SCRATCH")
+    env = os.getenv("OPENAI_REASONING_SOLVER" if heavy else "OPENAI_REASONING_FAST", "").strip()
+    if env:
+        return env
+    if heavy:
+        return "low"
+    # gpt-5.1 trở đi có "none" (nhanh nhất); gpt-5 / gpt-5-mini / nano thấp nhất là "minimal"
+    newer = m.startswith(("gpt-5.", "gpt-6"))
+    return "none" if newer else "minimal"
