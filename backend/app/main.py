@@ -1,4 +1,4 @@
-"""Cú Brain – backend FastAPI của Cú Tò Mò.
+"""Cú Brain – backend FastAPI của app Albert Einstein.
 
 Chạy:  uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
 """
@@ -38,7 +38,7 @@ log = logging.getLogger("cutomo")
 PROMPTS: dict[str, str] = {p.stem: p.read_text(encoding="utf-8")
                            for p in (Path(__file__).parent / "prompts").glob("*.md")}
 MYSTERY = json.loads((Path(__file__).parent / "content" / "mystery_box.json").read_text(encoding="utf-8"))
-SUBJECTS = ("math", "vietnamese", "english", "science", "vietnam")
+SUBJECTS = ("math", "vietnamese", "english", "science", "vietnam", "physics")
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 
 
@@ -70,7 +70,7 @@ async def lifespan(_: FastAPI):
 
 # Trên cloud (Firestore) tắt trang tài liệu /docs công khai.
 _cloud = settings.store_backend == "firestore"
-app = FastAPI(title="Cu To Mo Brain", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Albert Einstein Brain", version="1.0.0", lifespan=lifespan,
               docs_url=None if _cloud else "/docs", redoc_url=None if _cloud else "/redoc",
               openapi_url=None if _cloud else "/openapi.json")
 if settings.cors_origin_regex and settings.cors_origin_regex.lower() != "off":

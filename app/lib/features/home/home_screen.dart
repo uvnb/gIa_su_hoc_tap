@@ -318,6 +318,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         context.push('/vietnam');
       } else if (key == 'friend') {
         context.push('/friend');
+      } else if (key == 'physics') {
+        context.push('/physics');
       } else {
         ref.read(ttsProvider).say('Đảo $label');
       }
@@ -358,6 +360,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               selected: false,
               phase: 0.2,
               onTap: () => open('vietnam', 'Việt Nam')),
+          const SizedBox(width: 12),
+          _Island(
+              emoji: '⚛️',
+              label: 'Vật lý',
+              selected: false,
+              phase: 0.8,
+              onTap: () => open('physics', 'Vật lý')),
           const SizedBox(width: 12),
           _Island(
               emoji: '💛',

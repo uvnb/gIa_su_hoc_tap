@@ -348,5 +348,6 @@ String subjectName(String s) => switch (s) {
       'english' => 'Tiếng Anh',
       'vietnam' => 'Việt Nam (Sử – Địa – Văn hóa)',
       'science' => 'Khám phá',
+      'physics' => 'Vật lý & STEM',
       _ => 'Toán',
     };

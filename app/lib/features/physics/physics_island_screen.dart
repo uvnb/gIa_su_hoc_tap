@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/providers.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/common.dart';
+import '../../widgets/owl_view.dart';
+import '../../widgets/sky_background.dart';
+import 'lab_circuit.dart';
+import 'lab_common.dart';
+import 'lab_float.dart';
+import 'lab_lever.dart';
+import 'lab_ramp.dart';
+import 'lab_shadow.dart';
+
+class LabInfo {
+  final String id, emoji, title;
+  final List<LabMission> missions;
+  final List<Color> colors;
+  const LabInfo(this.id, this.emoji, this.title, this.missions, this.colors);
+}
+
+const physicsLabs = [
+  LabInfo('circuit', '⚡', 'Mạch điện', circuitMissions, [Color(0xFFFFB300), Color(0xFFFF7043)]),
+  LabInfo('lever', '⚖️', 'Đòn bẩy', leverMissions, [Color(0xFF66BB6A), Color(0xFF26A69A)]),
+  LabInfo('float', '🛁', 'Nổi hay chìm', floatMissions, [Color(0xFF29B6F6), Color(0xFF5C6BC0)]),
+  LabInfo('ramp', '🛝', 'Dốc & ma sát', rampMissions, [Color(0xFFEC407A), Color(0xFFAB47BC)]),
+  LabInfo('shadow', '☀️', 'Mặt trời & bóng', shadowMissions, [Color(0xFFFFCA28), Color(0xFF8D6E63)]),
+];
+
+Widget physicsLabScreen(String id) => switch (id) {
+      'lever' => const LeverLab(),
+      'float' => const FloatLab(),
+      'ramp' => const RampLab(),
+      'shadow' => const ShadowLab(),
+      _ => const CircuitLab(),
+    };
+
+/// ⚛️ Đảo Vật lý – STEM: các phòng thí nghiệm 3D tự lắp ráp.
+class PhysicsIslandScreen extends ConsumerStatefulWidget {
+  const PhysicsIslandScreen({super.key});
+
+  @override
+  ConsumerState<PhysicsIslandScreen> createState() => _PhysicsIslandScreenState();
+}
+
+class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref.read(ttsProvider).say('Chào mừng bạn đến phòng thí nghiệm! Chọn một thí nghiệm để tự lắp ráp nhé.'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = isCompact(context);
+    final child = ref.watch(activeChildProvider);
+    return Scaffold(
+      body: SkyBackground(
+        theme: SkyTheme.ocean,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 10 : 18),
+            child: Column(children: [
+              Row(children: [
+                OutlinedButton(
+                  onPressed: () => context.go('/home'),
+                  style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                  child: const Text('← Về nhà'),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text('⚛️ Vật lý – STEM', style: titleStyle(compact ? 30 : 38, const Color(0xFF3949AB))),
+                  ),
+                ),
+                if (child != null) StarBadge(stars: child.stars),
+              ]),
+              const SizedBox(height: 10),
+              Expanded(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SizedBox(
+                    width: compact ? 170 : 220,
+                    child: Column(children: [
+                      Bobbing(child: OwlView(mood: 'celebrating', size: compact ? 110 : 150)),
+                      const Spacer(),
+                      PressBounce(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 64)),
+                          onPressed: () => context.push('/ask', extra: 'physics'),
+                          child: const Text('🎤 Hỏi Cú'),
+                        ),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: GridView.count(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: compact ? 1.25 : 1.3,
+                      children: [
+                        for (final lab in physicsLabs)
+                          _LabCard(
+                            lab: lab,
+                            done: labDoneCount(ref, lab.id, lab.missions),
+                            onOpen: () async {
+                              await context.push('/physics/lab', extra: lab.id);
+                              if (mounted) setState(() {}); // cập nhật số sao
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LabCard extends StatelessWidget {
+  const _LabCard({required this.lab, required this.done, required this.onOpen});
+  final LabInfo lab;
+  final int done;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = lab.missions.length;
+    return PressBounce(
+      child: GestureDetector(
+        onTap: onOpen,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: lab.colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [BoxShadow(color: lab.colors.last.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 6))],
+          ),
+          padding: const EdgeInsets.all(10),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(lab.emoji, style: const TextStyle(fontSize: 52)),
+            FittedBox(child: Text(lab.title, style: titleStyle(24, Colors.white))),
+            const SizedBox(height: 4),
+            Text(done == total ? '🏆' : '${'⭐' * done}${'☆' * (total - done)}',
+                style: const TextStyle(fontSize: 20, color: Colors.white)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

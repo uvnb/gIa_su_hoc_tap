@@ -1,4 +1,4 @@
-# Build file APK "Cú Tò Mò" trên máy chủ GitHub (không cần cài Flutter/Android trên máy mình).
+# Build file APK "Albert Einstein" trên máy chủ GitHub (không cần cài Flutter/Android trên máy mình).
 # Kết quả: tab Actions → chọn lần chạy → mục Artifacts → tải "cu-to-mo-apk" (file .zip chứa app-release.apk).
 name: Build APK
 
@@ -114,5 +114,5 @@ jobs:
           cp cu-to-mo-*.apk cu-to-mo.apk
           gh release delete latest-apk -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create latest-apk cu-to-mo.apk -R "$GITHUB_REPOSITORY" \
-            --title "Cú Tò Mò – bản cài Android" \
+            --title "Albert Einstein – bản cài Android" \
             --notes "Bản build #${GITHUB_RUN_NUMBER}. Trên máy tính bảng: tải cu-to-mo.apk → mở → Cài đặt."

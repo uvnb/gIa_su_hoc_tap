@@ -6,7 +6,7 @@ import '../../core/providers.dart';
 import '../../models/app_settings.dart';
 import '../../theme/app_theme.dart';
 
-const _sample = 'Xin chào! Tớ là Cú Tò Mò. Hôm nay mình cùng học nhé!';
+const _sample = 'Xin chào! Chào mừng đến Albert Einstein. Hôm nay mình cùng học nhé!';
 
 /// Chọn kiểu giọng Cú (Góc phụ huynh → Cài đặt). Giọng tiếng Việt là giọng người thật chạy trên máy.
 class VoicePicker extends ConsumerStatefulWidget {

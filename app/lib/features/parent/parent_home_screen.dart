@@ -475,7 +475,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton(
-            onPressed: () => ref.read(ttsProvider).say('Xin chào! Tớ là Cú Tò Mò. Mình cùng học nhé!'),
+            onPressed: () => ref.read(ttsProvider).say('Xin chào! Chào mừng đến Albert Einstein. Mình cùng học nhé!'),
             child: const Text('▶️ Nghe thử'),
           ),
         ),

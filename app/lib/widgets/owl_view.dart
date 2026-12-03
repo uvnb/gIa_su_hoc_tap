@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Linh vật Cú Tò Mò vẽ bằng CustomPainter (mục 6.1) – nhẹ, không cần file Rive/ảnh.
+/// Linh vật Cú (app Albert Einstein) vẽ bằng CustomPainter (mục 6.1) – nhẹ, không cần file Rive/ảnh.
 ///
 /// mood: idle | listening | thinking | asking | encouraging | celebrating | sleepy
 /// stage (FR-41): 0 trứng · 1 cú con · 2 cú biết bay · 3 cú thông thái (linh vật gia sư).

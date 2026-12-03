@@ -36,5 +36,5 @@ jobs:
           ls -la cu-to-mo.apk
           gh release delete latest-apk -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create latest-apk cu-to-mo.apk -R "$GITHUB_REPOSITORY" \
-            --title "Cú Tò Mò – bản cài Android" \
+            --title "Albert Einstein – bản cài Android" \
             --notes "Bản thử nghiệm. Trên máy tính bảng: tải cu-to-mo.apk → mở → Cài đặt."

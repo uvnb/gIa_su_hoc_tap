@@ -20,6 +20,7 @@ SUBJECT_NAMES = {
     "english": "Tiếng Anh",
     "science": "Tự nhiên và Xã hội / Khoa học",
     "vietnam": "Lịch sử, Địa lý và Văn hóa Việt Nam",
+    "physics": "Vật lý & STEM (khoa học, kỹ thuật cho tiểu học)",
 }
 VALID_TOOLS = set(schemas.TOOLS)
 

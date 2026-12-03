@@ -29,7 +29,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      ref.read(ttsProvider).say('Xin chào! Tớ là Cú Tò Mò. Bố mẹ giúp tớ cài đặt một chút nhé!');
+      ref.read(ttsProvider).say('Xin chào! Chào mừng đến với Albert Einstein. Tớ là Cú. Bố mẹ giúp tớ cài đặt một chút nhé!');
     });
   }
 
@@ -84,7 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Xin chào! 👋', style: titleStyle(52)),
-                Text('Tớ là Cú Tò Mò', style: titleStyle(44, AppColors.sky)),
+                Text('Albert Einstein', style: titleStyle(44, AppColors.sky)),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: 460,

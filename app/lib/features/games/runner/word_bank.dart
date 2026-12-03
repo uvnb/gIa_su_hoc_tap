@@ -115,7 +115,7 @@ const readTiers = <List<String>>[
     'Mẹ đi chợ về',
     'Bé học bài chăm chỉ',
     'Trời hôm nay rất đẹp',
-    'Cú Tò Mò rất thông minh',
+    'Albert Einstein rất thông minh',
     'Em giúp mẹ quét nhà',
     'Chú mèo nằm sưởi nắng',
     'Hoa phượng nở đỏ rực',

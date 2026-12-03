@@ -57,18 +57,27 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                   OutlinedButton(onPressed: () => context.pop(), child: const Text('← Về')),
                   const SizedBox(width: 20),
                   Text('Hỏi Cú', style: titleStyle(34)),
-                  const Spacer(),
-                  for (final s in const ['math', 'vietnamese', 'english', 'vietnam', 'science'])
-                    Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: ChoiceChip(
-                        label: Text(s == 'vietnam' ? '🇻🇳 Việt Nam' : subjectName(s),
-                            style: bodyStyle(17, AppColors.ink, FontWeight.w800)),
-                        selected: _subject == s,
-                        selectedColor: AppColors.sun,
-                        onSelected: (_) => setState(() => _subject = s),
-                      ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Row(children: [
+                        for (final s in const ['math', 'vietnamese', 'english', 'vietnam', 'physics', 'science'])
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: ChoiceChip(
+                              label: Text(
+                                  s == 'vietnam' ? '🇻🇳 Việt Nam' : (s == 'physics' ? '⚛️ Vật lý' : subjectName(s)),
+                                  style: bodyStyle(17, AppColors.ink, FontWeight.w800)),
+                              selected: _subject == s,
+                              selectedColor: AppColors.sun,
+                              onSelected: (_) => setState(() => _subject = s),
+                            ),
+                          ),
+                      ]),
                     ),
+                  ),
                 ],
               ),
               Expanded(
