@@ -67,9 +67,21 @@ mixin LabProgress<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Gọi khi một nhiệm vụ bắt đầu (đặt lại cảnh cho nhiệm vụ đó).
   void onMissionStart() {}
 
+  int _sayGen = 0;
+
+  /// Einstein nói: chuẩn bị tiếng xong mới hiện chữ → chữ và tiếng ra cùng lúc. Câu mới thay câu cũ.
   void say(String text, {bool speak = true}) {
-    setState(() => owlText = text);
-    if (speak) ref.read(ttsProvider).say(text);
+    final g = ++_sayGen;
+    if (!speak) {
+      setState(() => owlText = text);
+      return;
+    }
+    final tts = ref.read(ttsProvider);
+    tts.prepare(text).then((_) {
+      if (!mounted || g != _sayGen) return;
+      setState(() => owlText = text);
+      tts.say(text);
+    });
   }
 
   /// Bé hoàn thành nhiệm vụ [id] → +1 ⭐ (lần đầu), Einstein giải thích, sang nhiệm vụ sau.

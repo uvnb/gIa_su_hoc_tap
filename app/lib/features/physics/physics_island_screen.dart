@@ -13,6 +13,7 @@ import 'lab_float.dart';
 import 'lab_lever.dart';
 import 'lab_ramp.dart';
 import 'lab_shadow.dart';
+import 'phet_sims.dart';
 
 class LabInfo {
   final String id, emoji, title;
@@ -99,28 +100,95 @@ class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: GridView.count(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: compact ? 1.25 : 1.3,
-                      children: [
-                        for (final lab in physicsLabs)
-                          _LabCard(
-                            lab: lab,
-                            done: labDoneCount(ref, lab.id, lab.missions),
-                            onOpen: () async {
-                              await context.push('/physics/lab', extra: lab.id);
-                              if (mounted) setState(() {}); // cập nhật số sao
-                            },
-                          ),
-                      ],
-                    ),
+                    child: CustomScrollView(slivers: [
+                      _header('🧩 Tự lắp ráp 3D'),
+                      SliverGrid.count(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: compact ? 1.25 : 1.3,
+                        children: [
+                          for (final lab in physicsLabs)
+                            _LabCard(
+                              lab: lab,
+                              done: labDoneCount(ref, lab.id, lab.missions),
+                              onOpen: () async {
+                                await context.push('/physics/lab', extra: lab.id);
+                                if (mounted) setState(() {}); // cập nhật số sao
+                              },
+                            ),
+                        ],
+                      ),
+                      // 🔬 Mô phỏng PhET (tiếng Việt) chạy ngay trên máy, không cần mạng
+                      ...switch (ref.watch(phetAvailableProvider).valueOrNull ?? const <PhetSim>[]) {
+                        final sims when sims.isNotEmpty => [
+                            _header('🔬 Phòng thí nghiệm PhET'),
+                            SliverGrid.count(
+                              crossAxisCount: 4,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: 1.15,
+                              children: [
+                                for (final s in sims)
+                                  _PhetCard(sim: s, onOpen: () => context.push('/physics/phet', extra: s.id)),
+                              ],
+                            ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                child: Text(phetCredit,
+                                    textAlign: TextAlign.center, style: bodyStyle(12, Colors.white54, FontWeight.w600)),
+                              ),
+                            ),
+                          ],
+                        _ => const <Widget>[],
+                      },
+                    ]),
                   ),
                 ]),
               ),
             ]),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _header(String text) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+        child: Text(text, style: titleStyle(24, Colors.white)),
+      ),
+    );
+
+/// Thẻ mô phỏng PhET: kính mờ trên nền vũ trụ.
+class _PhetCard extends StatelessWidget {
+  const _PhetCard({required this.sim, required this.onOpen});
+  final PhetSim sim;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressBounce(
+      child: GestureDetector(
+        onTap: onOpen,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0.08)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFF80D8FF).withValues(alpha: 0.6), width: 2),
+          ),
+          padding: const EdgeInsets.all(8),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(sim.emoji, style: const TextStyle(fontSize: 40)),
+            const SizedBox(height: 4),
+            FittedBox(child: Text(sim.title, style: titleStyle(19, Colors.white))),
+          ]),
         ),
       ),
     );

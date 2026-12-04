@@ -157,13 +157,13 @@ class NeuralTts {
     } catch (_) {}
   }
 
-  /// Giữ bộ nhớ đệm gọn: quá 400 câu thì xóa bớt những câu cũ nhất.
+  /// Giữ bộ nhớ đệm gọn: quá 900 câu thì xóa bớt những câu cũ nhất (giữ đủ các câu cố định tạo sẵn).
   static void _trimCache(Directory cache) {
     try {
       final files = cache.listSync().whereType<File>().toList();
-      if (files.length <= 400) return;
+      if (files.length <= 900) return;
       files.sort((a, b) => a.statSync().modified.compareTo(b.statSync().modified));
-      for (final f in files.take(files.length - 300)) {
+      for (final f in files.take(files.length - 700)) {
         f.deleteSync();
       }
     } catch (_) {}
@@ -171,7 +171,9 @@ class NeuralTts {
 
   /// Tạo (hoặc lấy từ bộ nhớ đệm) file WAV cho một câu. [speed] > 1 nói nhanh hơn,
   /// [pitch] > 1 giọng cao, trong trẻo hơn. Trả null nếu không tạo được.
-  Future<String?> synthFile(String text, {double speed = 1.0, double pitch = 1.0, String voice = 'f'}) async {
+  /// [cloudOnly]: chỉ xin máy chủ (tạo sẵn ở nền) – không bao giờ bắt máy tính bảng tự tạo giọng.
+  Future<String?> synthFile(String text,
+      {double speed = 1.0, double pitch = 1.0, String voice = 'f', bool cloudOnly = false}) async {
     if (_cacheDir.isEmpty) return null;
     // Giọng nữ giữ khóa cũ (dùng lại file đã có); giọng nam thêm mã giọng vào khóa.
     String keyFor(String v) => cacheKey(
@@ -204,6 +206,7 @@ class NeuralTts {
       // không tới được máy chủ: 1 phút tới dùng bộ tạo giọng trên máy, khỏi chờ mạng mỗi câu
       _cloudDownUntil = DateTime.now().add(const Duration(minutes: 1));
     }
+    if (cloudOnly) return null;
     // 2) ngay trên máy (mất mạng): chỉ có giọng nữ → lưu vào khóa giọng nữ (không lẫn với giọng nam).
     //    Chưa nạp thì nạp nền, câu này tạm dùng giọng dự phòng.
     if (voice != 'f') {

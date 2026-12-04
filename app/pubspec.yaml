@@ -30,6 +30,7 @@ dependencies:
   record: ^7.2.0
   path_provider: ^2.1.6
   sherpa_onnx: 1.12.29
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -42,6 +43,7 @@ flutter:
     - assets/sounds/
     - assets/music/
     - assets/space/
+    - assets/phet/
     - assets/tts/vi/
     - assets/tts/vi/espeak-ng-data/
     - assets/tts/vi/espeak-ng-data/lang/aav/

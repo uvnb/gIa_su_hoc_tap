@@ -84,6 +84,16 @@ jobs:
       - name: Tải giọng Việt tự nhiên (Piper vais1000, chạy trên máy)
         run: python3 tool/fetch_tts_model.py
 
+      # Mô phỏng vật lý PhET bản tiếng Việt (CC BY 4.0, ~3–4 MB mỗi cái) – đóng vào app, chạy không cần mạng.
+      - name: Mô phỏng PhET (bộ nhớ đệm)
+        uses: actions/cache@v4
+        with:
+          path: app/assets/phet
+          key: phet-vi-${{ hashFiles('app/tool/fetch_phet.py') }}
+
+      - name: Tải mô phỏng PhET
+        run: python3 tool/fetch_phet.py
+
       - run: flutter pub get
 
       - name: Phân tích code

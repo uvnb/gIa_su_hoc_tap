@@ -97,11 +97,57 @@ class TtsService with WidgetsBindingObserver {
 
   /// Đổi tốc độ / cao độ (Góc phụ huynh). Lưu lại để áp cho mọi câu sau.
   Future<void> apply({required double rate, required double pitch, String voice = '', String? neuralVoice}) async {
+    final changed = rate != _rate || pitch != _pitch || (neuralVoice != null && neuralVoice != _neuralVoice);
     _rate = rate;
     _pitch = pitch;
     _voice = voice;
     if (neuralVoice != null) _neuralVoice = neuralVoice;
     await _run(_applyVietnamese);
+    if (changed) unawaited(warmUp()); // giọng mới → tạo sẵn lại các câu cố định
+  }
+
+  // ------------------------------------------------------------------ hình & tiếng ra CÙNG LÚC
+  /// Chuẩn bị sẵn tiếng cho câu đầu của [text] (xin máy chủ / lấy bộ nhớ đệm). Gọi TRƯỚC khi hiện chữ
+  /// rồi mới [say] → chữ hiện và tiếng phát cùng lúc, không còn "hình trước, tiếng sau".
+  /// Chờ tối đa [max]; mất mạng / giọng dự phòng → trả về ngay.
+  Future<void> prepare(String text, {Duration max = const Duration(milliseconds: 2500)}) async {
+    final clean = _clean(text);
+    if (clean.isEmpty || _player == null) return;
+    try {
+      final ok = await _neuralStart.timeout(const Duration(milliseconds: 500), onTimeout: () => false);
+      if (!ok) return;
+      final parts = splitSentences(normalizeVietnamese(clean));
+      if (parts.isEmpty) return;
+      await _neural
+          .synthFile(parts.first, speed: _neuralSpeed, pitch: _neuralPitch, voice: _neuralVoice)
+          .timeout(max, onTimeout: () => null);
+    } catch (_) {}
+  }
+
+  /// Các câu cố định (lời chào, giới thiệu trang, nhiệm vụ…) – tạo sẵn giọng ở nền ([warmUp]).
+  List<String> warmPhrases = const [];
+  int _warmGen = 0;
+
+  /// Tạo sẵn giọng (từng câu, chỉ qua máy chủ) cho [warmPhrases] với giọng đang dùng – bỏ qua câu đã có.
+  /// Đổi giọng giữa chừng → lượt cũ tự dừng, lượt mới chạy.
+  Future<void> warmUp() async {
+    final gen = ++_warmGen;
+    if (warmPhrases.isEmpty || _player == null) return;
+    final ok = await _neuralStart.timeout(const Duration(seconds: 25), onTimeout: () => false);
+    if (!ok) return;
+    final parts = <String>{
+      for (final p in warmPhrases) ...splitSentences(normalizeVietnamese(_clean(p))),
+    };
+    var made = 0;
+    final sw = Stopwatch()..start();
+    for (final part in parts) {
+      if (gen != _warmGen) return;
+      final path = await _neural.synthFile(part,
+          speed: _neuralSpeed, pitch: _neuralPitch, voice: _neuralVoice, cloudOnly: true);
+      if (path == null) return; // mất mạng → thôi, lần sau làm tiếp
+      made++;
+    }
+    debugPrint('Einstein: đã có sẵn giọng cho ${parts.length} câu cố định ($made câu, ${sw.elapsedMilliseconds} ms)');
   }
 
   /// Tốc độ cho giọng tự nhiên (thang của Android: 0.5 ≈ bình thường).
@@ -222,7 +268,6 @@ class TtsService with WidgetsBindingObserver {
     if (parts.isEmpty) return true;
     final speed = _neuralSpeed;
     final pitch = _neuralPitch;
-    speaking.value = true;
     try {
       final voice = _neuralVoice;
       Future<String?>? next = _neural.synthFile(parts.first, speed: speed, pitch: pitch, voice: voice);
@@ -248,6 +293,7 @@ class TtsService with WidgetsBindingObserver {
   Future<void> _playFile(AudioPlayer player, String path, int gen) async {
     final done = Completer<void>();
     _playing = done;
+    speaking.value = true; // Einstein "đang nói" đúng lúc tiếng phát (không phải lúc còn chờ tải giọng)
     // thời lượng = (kích thước - 44 byte đầu) / 2 byte / số mẫu mỗi giây (giọng nữ 22050, giọng nam 16000)
     final ms = ((File(path).lengthSync() - 44) / 2 / (wavSampleRate(path) / 1000)).round();
     await player.play(DeviceFileSource(path), volume: 1.0);

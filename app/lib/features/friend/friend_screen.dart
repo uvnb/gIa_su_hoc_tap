@@ -79,10 +79,14 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
     super.dispose();
   }
 
-  void _owl(String text) {
+  /// Einstein nói: chuẩn bị tiếng xong mới hiện tin nhắn → chữ và tiếng ra cùng lúc.
+  Future<void> _owl(String text) async {
+    final tts = ref.read(ttsProvider);
+    await tts.prepare(text);
+    if (!mounted) return;
     setState(() => _msgs.add(_Msg(false, text)));
     _toBottom();
-    ref.read(ttsProvider).say(text);
+    tts.say(text);
   }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,13 +134,15 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
             tier: settings.tier,
           );
       if (!mounted) return;
+      if (r.crisis.isNotEmpty) setState(() => _crisis = r.crisis); // thẻ an toàn hiện NGAY
+      await ref.read(ttsProvider).prepare(r.say); // "Einstein đang lắng nghe…" tới khi có tiếng
+      if (!mounted) return;
       setState(() {
         _busy = false;
         _owlMood = r.owlMood;
-        if (r.crisis.isNotEmpty) _crisis = r.crisis;
       });
-      _owl(r.say);
-      setState(() => _offerBreath = r.suggestBreathing);
+      await _owl(r.say);
+      if (mounted) setState(() => _offerBreath = r.suggestBreathing);
     } on ApiOffline {
       _offline(text);
     } on ApiError {

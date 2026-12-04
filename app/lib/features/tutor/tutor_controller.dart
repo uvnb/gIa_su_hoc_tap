@@ -128,6 +128,16 @@ class TutorController extends StateNotifier<TutorState> {
 
   Future<void> _say(String text) => _ref.read(ttsProvider).say(text);
 
+  /// Chuẩn bị tiếng trước khi hiện lời Einstein (Einstein "đang nghĩ" thêm chút) → chữ và tiếng cùng lúc.
+  Future<void> _prep(String text) => _ref.read(ttsProvider).prepare(text);
+
+  Future<void> _owlSay(String text, String mood, {TutorPhase? phase}) async {
+    await _prep(text);
+    if (!mounted) return; // bé đã rời màn trong lúc chờ
+    _owl(text, mood, phase: phase);
+    _say(text);
+  }
+
   void _owl(String text, String mood, {TutorPhase? phase}) {
     state = state.copyWith(bubbles: [...state.bubbles, Bubble(true, text)], mood: mood, phase: phase, busy: false);
   }
@@ -141,7 +151,7 @@ class TutorController extends StateNotifier<TutorState> {
       final pending = l.pending;
       if (pending != null) {
         try {
-          _applyStart(await pending); // màn cắt ảnh đã gửi sẵn → thường đã có (hoặc sắp có) kết quả
+          await _applyStart(await pending); // màn cắt ảnh đã gửi sẵn → thường đã có (hoặc sắp có) kết quả
           return;
         } catch (_) {
           if (l.jpeg == null) rethrow; // lượt gửi trước lỗi → gửi lại bằng ảnh đã cắt
@@ -159,28 +169,27 @@ class TutorController extends StateNotifier<TutorState> {
         provider: settings.provider,
         tier: settings.tier,
       );
-      _applyStart(r);
+      await _applyStart(r);
     } on ApiOffline {
-      _offline();
+      await _offline();
     } on ApiError catch (e) {
       final msg = e.status == 429 ? e.message : 'Einstein đang bận một chút. Mình thử lại sau nhé!';
-      _owl(msg, 'encouraging', phase: TutorPhase.error);
-      _say(msg);
+      await _owlSay(msg, 'encouraging', phase: TutorPhase.error);
     }
   }
 
-  void _offline() {
+  Future<void> _offline() async {
     const msg = 'Ối, mạng đang nghỉ mất rồi! Mình luyện tập với Einstein không cần mạng nhé?';
-    _owl(msg, 'encouraging', phase: TutorPhase.offline);
-    _say(msg);
+    await _owlSay(msg, 'encouraging', phase: TutorPhase.offline);
   }
 
-  void _applyStart(StartResult r) {
+  Future<void> _applyStart(StartResult r) async {
     if (!r.readable || r.sessionId == null) {
-      _owl(r.owl.say, 'encouraging', phase: TutorPhase.unreadable);
-      _say(r.owl.say);
+      await _owlSay(r.owl.say, 'encouraging', phase: TutorPhase.unreadable);
       return;
     }
+    await _prep(r.owl.say);
+    if (!mounted) return;
     final phase = switch (r.state) {
       'selecting' => TutorPhase.picking,
       'tutoring' => TutorPhase.tutoring,
@@ -211,6 +220,8 @@ class TutorController extends StateNotifier<TutorState> {
     state = state.copyWith(busy: true, mood: 'thinking');
     try {
       final r = await _api.selectProblem(sid, id);
+      await _prep(r.owl.say);
+      if (!mounted) return;
       state = state.copyWith(
         problem: r.problemDisplay,
         currentId: id,
@@ -227,7 +238,7 @@ class TutorController extends StateNotifier<TutorState> {
       );
       _say(r.owl.say);
     } on ApiOffline {
-      _offline();
+      await _offline();
     } on ApiError {
       _owl('Einstein chưa mở được câu này, bạn chọn lại nhé!', 'encouraging');
     }
@@ -239,9 +250,9 @@ class TutorController extends StateNotifier<TutorState> {
     if (sid == null || state.busy) return;
     state = state.copyWith(busy: true, mood: 'thinking');
     try {
-      _applyTurn(await _api.confirm(sid));
+      await _applyTurn(await _api.confirm(sid));
     } on ApiOffline {
-      _offline();
+      await _offline();
     } on ApiError {
       _owl('Einstein hơi chậm một chút. Bạn bấm lại nhé!', 'encouraging', phase: TutorPhase.confirming);
     }
@@ -250,8 +261,7 @@ class TutorController extends StateNotifier<TutorState> {
   /// "Chưa đúng" → chụp lại hoặc nói lại đề.
   void rejectProblem() {
     const msg = 'Không sao! Mình chụp lại hoặc đọc đề cho Einstein nghe nhé.';
-    _owl(msg, 'encouraging', phase: TutorPhase.unreadable);
-    _say(msg);
+    _owlSay(msg, 'encouraging', phase: TutorPhase.unreadable);
   }
 
   // ------------------------------------------------------------------ vòng gia sư
@@ -268,15 +278,13 @@ class TutorController extends StateNotifier<TutorState> {
       numberPad: false,
     );
     try {
-      _applyTurn(await _api.turn(sid, t, mode));
+      await _applyTurn(await _api.turn(sid, t, mode));
     } on ApiOffline {
       const msg = 'Ối, mạng hơi chậm. Bạn nói lại giúp Einstein nhé!';
-      _owl(msg, 'encouraging');
-      _say(msg);
+      await _owlSay(msg, 'encouraging');
     } on ApiError {
       const msg = 'Einstein nghe chưa rõ. Bạn nói lại giúp Einstein nhé!';
-      _owl(msg, 'encouraging');
-      _say(msg);
+      await _owlSay(msg, 'encouraging');
     }
   }
 
@@ -290,15 +298,17 @@ class TutorController extends StateNotifier<TutorState> {
     state = state.copyWith(
         bubbles: [...state.bubbles, const Bubble(false, '✏️ (Bạn gửi bảng nháp)')], busy: true, mood: 'thinking');
     try {
-      _applyTurn(await _api.scratch(sid, png));
+      await _applyTurn(await _api.scratch(sid, png));
     } on ApiOffline {
-      _offline();
+      await _offline();
     } on ApiError {
       _owl('Einstein chưa xem được nháp. Bạn kể Einstein nghe cách làm nhé?', 'encouraging');
     }
   }
 
-  void _applyTurn(TurnResult r) {
+  Future<void> _applyTurn(TurnResult r) async {
+    await _prep(r.owl.say);
+    if (!mounted) return;
     final prevHint = state.hintLevel;
     final phase = switch (r.state) {
       'solved' => TutorPhase.solved,
@@ -363,11 +373,11 @@ class TutorController extends StateNotifier<TutorState> {
     state = state.copyWith(busy: true, mood: 'thinking', funQuestion: '');
     try {
       final r = await _api.challenge(sid);
-      _applyStart(r);
+      await _applyStart(r);
       state = state.copyWith(
           problems: r.problems, doneIds: const {}, currentId: r.problems.isNotEmpty ? r.problems.first.id : null);
     } on ApiOffline {
-      _offline();
+      await _offline();
     } on ApiError {
       _owl('Einstein chưa nghĩ ra thử thách. Mình làm câu khác nhé!', 'encouraging');
     }

@@ -30,3 +30,7 @@ app/assets/tts/
 
 # Giọng nam (Piper vivos, 28 MB) – scripts/deploy_vercel.py tự tải, không đưa vào git
 backend/tts_male/
+
+# Mô phỏng PhET (~50 MB) – tải bằng app/tool/fetch_phet.py (CI), không đưa vào git
+app/assets/phet/*
+!app/assets/phet/.gitkeep
