@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_router.dart';
 import 'core/common_phrases.g.dart';
+import 'core/kiosk.dart';
 import 'core/local_store.dart';
 import 'core/music_service.dart';
 import 'core/parent_voice_service.dart';
@@ -47,6 +48,12 @@ Future<void> main() async {
   ];
   Future.delayed(const Duration(seconds: 8), tts.warmUp);
 
+  // 🔒 Khóa máy cho bé: ghim app khi mở và mỗi lần quay lại app (bố mẹ tắt trong Góc phụ huynh).
+  if (settings.kioskMode) Future.delayed(const Duration(seconds: 3), Kiosk.lock);
+  _lifecycle = AppLifecycleListener(onResume: () {
+    if (store.settings().kioskMode) Future.delayed(const Duration(milliseconds: 800), Kiosk.lock);
+  });
+
   runApp(ProviderScope(
     overrides: [
       localStoreProvider.overrideWithValue(store),
@@ -58,6 +65,10 @@ Future<void> main() async {
     child: const CuToMoApp(),
   ));
 }
+
+// giữ tham chiếu để bộ nghe vòng đời app không bị thu hồi
+// ignore: unused_element
+AppLifecycleListener? _lifecycle;
 
 class CuToMoApp extends ConsumerWidget {
   const CuToMoApp({super.key});

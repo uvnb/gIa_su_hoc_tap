@@ -13,6 +13,7 @@ class AppSettings {
   final String voiceName; // giọng TTS tiếng Việt trên máy ("" = mặc định)
   final String voicePreset; // kiểu giọng: cu_con | co_giao | ban_nho | ong_cu | "" (tự chỉnh)
   final String neuralVoice; // giọng người thật (máy chủ): m45 | m51 | m25 (nam) | f (nữ)
+  final bool kioskMode; // 🔒 khóa máy: chỉ dùng được app này (ghim ứng dụng)
   // ---- Góc trò chơi (bố mẹ chỉnh) ----
   final bool gamesEnabled; // cho phép chơi trò chơi
   final int gameMinutes; // số phút chơi mỗi ngày
@@ -34,6 +35,7 @@ class AppSettings {
     this.voiceName = '',
     this.voicePreset = 'cu_con',
     this.neuralVoice = 'm45',
+    this.kioskMode = true,
     this.gamesEnabled = true,
     this.gameMinutes = 60,
     this.gameNeedStudyMinutes = 0,
@@ -55,6 +57,7 @@ class AppSettings {
     String? voiceName,
     String? voicePreset,
     String? neuralVoice,
+    bool? kioskMode,
     bool? gamesEnabled,
     int? gameMinutes,
     int? gameNeedStudyMinutes,
@@ -75,6 +78,7 @@ class AppSettings {
         voiceName: voiceName ?? this.voiceName,
         voicePreset: voicePreset ?? this.voicePreset,
         neuralVoice: neuralVoice ?? this.neuralVoice,
+        kioskMode: kioskMode ?? this.kioskMode,
         gamesEnabled: gamesEnabled ?? this.gamesEnabled,
         gameMinutes: gameMinutes ?? this.gameMinutes,
         gameNeedStudyMinutes: gameNeedStudyMinutes ?? this.gameNeedStudyMinutes,
@@ -96,6 +100,7 @@ class AppSettings {
         'voiceName': voiceName,
         'voicePreset': voicePreset,
         'neuralVoice': neuralVoice,
+        'kioskMode': kioskMode,
         'gamesEnabled': gamesEnabled,
         'gameMinutes': gameMinutes,
         'gameNeedStudyMinutes': gameNeedStudyMinutes,
@@ -120,6 +125,7 @@ class AppSettings {
       voiceName: (m['voiceName'] as String?) ?? d.voiceName,
       voicePreset: (m['voicePreset'] as String?) ?? '',
       neuralVoice: (m['neuralVoice'] as String?) ?? d.neuralVoice,
+      kioskMode: (m['kioskMode'] as bool?) ?? d.kioskMode,
       gamesEnabled: (m['gamesEnabled'] as bool?) ?? d.gamesEnabled,
       gameMinutes: (m['gameMinutes'] as int?) ?? d.gameMinutes,
       gameNeedStudyMinutes: (m['gameNeedStudyMinutes'] as int?) ?? d.gameNeedStudyMinutes,

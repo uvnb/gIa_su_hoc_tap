@@ -119,6 +119,81 @@ def patch_main_manifest() -> None:
     print(f"✔ {f.relative_to(ROOT)}: quyền + queries + tên app")
 
 
+HOME_FILTER = """
+            <!-- 🔒 Màn hình chính của máy (chế độ khóa cho bé): bật máy / bấm Home là vào app -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>"""
+
+KIOSK_ACTIVITY = """package __PKG__
+
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+/** 🔒 Khóa máy cho bé: ghim app (lock task / "Ghim ứng dụng" của Android), mở Cài đặt cho bố mẹ. */
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vn.dmtlab/kiosk").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "lock" -> { if (!isLocked()) startLockTask(); result.success(true) }
+                    "unlock" -> { if (isLocked()) stopLockTask(); result.success(true) }
+                    "isLocked" -> result.success(isLocked())
+                    "isHome" -> result.success(isDefaultHome())
+                    "openSettings" -> { open(Settings.ACTION_SETTINGS); result.success(true) }
+                    "openHomeSettings" -> { open(Settings.ACTION_HOME_SETTINGS); result.success(true) }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("kiosk", e.message, null)
+            }
+        }
+    }
+
+    private fun open(action: String) = startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private fun isLocked(): Boolean =
+        (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState !=
+            ActivityManager.LOCK_TASK_MODE_NONE
+
+    private fun isDefaultHome(): Boolean {
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName
+    }
+}
+"""
+
+
+def patch_kiosk() -> None:
+    """App làm được màn hình chính (HOME) + MainActivity có kênh 'vn.dmtlab/kiosk' để ghim/bỏ ghim."""
+    f = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
+    s = f.read_text(encoding="utf-8")
+    if "android.intent.category.HOME" not in s:
+        s, n = re.subn(r'(<category android:name="android.intent.category.LAUNCHER"\s*/>\s*</intent-filter>)',
+                       lambda m: m.group(1) + HOME_FILTER, s, count=1)
+        if n != 1:
+            print("✘ Không tìm thấy intent-filter LAUNCHER để thêm HOME")
+            sys.exit(1)
+        f.write_text(s, encoding="utf-8")
+    kts = list((ANDROID / "app" / "src" / "main").rglob("MainActivity.kt"))
+    if not kts:
+        print("✘ Không thấy MainActivity.kt")
+        sys.exit(1)
+    for kt in kts:
+        pkg = re.search(r"^package\s+([\w.]+)", kt.read_text(encoding="utf-8"), flags=re.M).group(1)
+        kt.write_text(KIOSK_ACTIVITY.replace("__PKG__", pkg), encoding="utf-8")
+        print(f"✔ {kt.relative_to(ROOT)}: kênh khóa máy (ghim app) + app làm màn hình chính")
+
+
 def allow_http_everywhere() -> None:
     """--allow-http: bản build THỬ NGHIỆM gọi được backend qua http:// trong mạng nhà (kể cả bản release).
     Bản phát hành thật phải dùng HTTPS và KHÔNG dùng cờ này."""
@@ -153,6 +228,7 @@ if __name__ == "__main__":
     patch_lint()
     patch_abi()
     patch_main_manifest()
+    patch_kiosk()
     patch_debug_manifest()
     if "--allow-http" in sys.argv:
         allow_http_everywhere()
