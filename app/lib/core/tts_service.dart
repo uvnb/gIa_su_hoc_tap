@@ -101,10 +101,13 @@ class TtsService with WidgetsBindingObserver {
   }
 
   /// Tốc độ cho giọng tự nhiên (thang của Android: 0.5 ≈ bình thường).
-  double get _neuralSpeed => (_rate / 0.46).clamp(0.7, 1.4);
+  static double neuralSpeedFor(double rate) => (rate / 0.46).clamp(0.7, 1.4).toDouble();
 
   /// Cao độ cho giọng tự nhiên – nâng nhẹ hơn giọng máy để không bị "the thé".
-  double get _neuralPitch => (1 + (_pitch - 1) * 0.3).clamp(0.9, 1.2);
+  static double neuralPitchFor(double pitch) => (1 + (pitch - 1) * 0.3).clamp(0.9, 1.2).toDouble();
+
+  double get _neuralSpeed => neuralSpeedFor(_rate);
+  double get _neuralPitch => neuralPitchFor(_pitch);
 
   Future<void> _applyVietnamese() async {
     await _tts.setLanguage('vi-VN');

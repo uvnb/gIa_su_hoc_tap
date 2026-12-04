@@ -83,6 +83,7 @@ async def _parent_ai_key(request: Request, call_next):
     """Khóa AI riêng của phụ huynh (header x-ai-*) chỉ sống trong yêu cầu này – không lưu, không ghi log."""
     h = request.headers
     token = request_keys.set_from_headers(h.get("x-ai-provider"), h.get("x-ai-key"), h.get("x-ai-model"))
+    vtok = tts.voice_ctx.set(_parse_voice(h.get("x-voice")))
     tt = timing.begin()
     t0 = time.perf_counter()
     try:
@@ -90,6 +91,7 @@ async def _parent_ai_key(request: Request, call_next):
         total = time.perf_counter() - t0
         spans = timing.end(tt)
         tt = None
+        spans.append(("inst", 0, f"{_INSTANCE} cache={tts.cache_size()} pf={tts.prefetch_count()}"))
         response.headers["Server-Timing"] = timing.header(spans, total)
         if total > 2 and request.url.path.startswith("/v1/"):
             log.info("CHẬM %s %.2fs: %s", request.url.path, total,
@@ -98,7 +100,20 @@ async def _parent_ai_key(request: Request, call_next):
     finally:
         if tt is not None:
             timing.end(tt)
+        tts.voice_ctx.reset(vtok)
         request_keys.reset(token)
+
+
+_INSTANCE = __import__("secrets").token_hex(3)  # mã của bản máy chủ đang chạy (để chẩn đoán)
+
+
+def _parse_voice(v: Optional[str]) -> Optional[tuple[float, float]]:
+    """x-voice: "<speed>,<pitch>" – tốc độ/cao độ giọng app đang dùng (để tạo sẵn đúng giọng)."""
+    try:
+        a, b = (float(x) for x in (v or "").split(",")[:2])
+        return (a, b) if 0.5 <= a <= 2 and 0.8 <= b <= 1.3 else None
+    except ValueError:
+        return None
 
 
 # ------------------------------ xác thực ------------------------------
@@ -142,6 +157,7 @@ def _load(session_id: str) -> dict:
 
 def _turn_resp(out: dict) -> TurnResponse:
     o = out["owl"]
+    tts.prefetch(o["say"])  # tạo sẵn giọng đọc trong lúc câu trả lời đang về tới app
     return TurnResponse(owl=Owl(say=o["say"], mood=o.get("mood", "asking")), hint_level=out["hint_level"],
                         state=out["state"], stars_earned=out.get("stars_earned", 0),
                         ui_actions=out.get("ui_actions", []), fun_question=out.get("fun_question", ""))
@@ -307,6 +323,7 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
     briefs = [ProblemBrief(id=p["id"], text=p["text"]) for p in problems]
     if len(problems) == 1:
         say = _activate(sess, problems[0])
+        tts.prefetch(say)
         store.save(sid, sess)
         return StartResponse(session_id=sid, readable=True, problem_display=problems[0]["text"], problems_found=1,
                              problems=briefs, subject=subject, mode=problems[0]["mode"],
@@ -328,6 +345,7 @@ def select(body: SelectRequest):
     # Đổi câu → làm lại từ đầu với câu mới
     sess.update(hint_level=0, max_hint_level=0, stuck=0, turns=0, history=[], tool_shown=False, stars=0)
     say = _activate(sess, prob)
+    tts.prefetch(say)
     store.save(body.session_id, sess)
     return StartResponse(session_id=body.session_id, readable=True, problem_display=prob["text"],
                          problems_found=len(sess["problems"]),
@@ -425,6 +443,7 @@ def friend_chat(body: FriendRequest):
             sess["safety_flags"].append(out["flag"])
             log.warning("Góc tâm sự: cảnh báo %s (thiết bị %s…)", out["flag"], body.device_id[:6])
         store.save(sid, sess)
+    tts.prefetch(out["say"])
     return FriendResponse(say=out["say"], owl_mood=out["owl_mood"], suggest_breathing=out["suggest_breathing"],
                           crisis=out.get("crisis", ""), hotline=out.get("hotline", ""))
 

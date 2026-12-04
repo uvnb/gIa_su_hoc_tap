@@ -128,7 +128,7 @@ def get(role: str, override: str | None = None, tier: str | None = None) -> tupl
 
 
 _POOL = ThreadPoolExecutor(max_workers=12, thread_name_prefix="xai")
-CROSS_AFTER = float(os.getenv("FALLBACK_AFTER", "3"))  # trò chuyện / kiểm tra
+CROSS_AFTER = float(os.getenv("FALLBACK_AFTER", "1.2"))  # trò chuyện / kiểm tra: quá 1,2 s → đua thêm Gemini
 # Đọc đề / giải bài: chạy ChatGPT và Gemini (miễn phí) CÙNG LÚC ngay từ đầu, lấy kết quả về trước.
 CROSS_AFTER_HEAVY = float(os.getenv("FALLBACK_AFTER_HEAVY", "0"))
 

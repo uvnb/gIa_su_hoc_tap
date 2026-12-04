@@ -22,7 +22,8 @@ class CropScreen extends ConsumerStatefulWidget {
 }
 
 class _CropScreenState extends ConsumerState<CropScreen> {
-  Uint8List? _preview; // ảnh đã xoay đúng chiều + thu nhỏ
+  ui.Image? _image; // ảnh đã giải mã bằng engine (đã xoay đúng chiều)
+  late final Future<ui.Image> _decoded = decodeNative(widget.bytes); // giải mã MỘT lần, dùng chung
   Size? _imgSize;
   Rect _crop = _defaultCrop; // tỉ lệ 0..1
   ImageQuality? _quality;
@@ -42,8 +43,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
   }
 
   Future<StartResult> _speculate() async {
-    final r = _defaultCrop;
-    final jpeg = await cropInBackground(CropRequest(widget.bytes, r.left, r.top, r.right, r.bottom));
+    final jpeg = await cropNative(await _decoded, _defaultCrop);
     _specJpeg = jpeg;
     final child = ref.read(activeChildProvider);
     final settings = ref.read(settingsProvider);
@@ -64,14 +64,13 @@ class _CropScreenState extends ConsumerState<CropScreen> {
   }
 
   Future<void> _prepare() async {
-    final small = await shrinkInBackground(widget.bytes);
-    final img = await decodeImageFromList(small);
+    final image = await _decoded;
     if (!mounted) return;
     setState(() {
-      _preview = small;
-      _imgSize = Size(img.width.toDouble(), img.height.toDouble());
+      _image = image;
+      _imgSize = Size(image.width.toDouble(), image.height.toDouble());
     });
-    final q = await qualityInBackground(small);
+    final q = await qualityNative(image);
     if (!mounted) return;
     setState(() => _quality = q);
     final tts = ref.read(ttsProvider);
@@ -93,7 +92,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
       context.pushReplacement('/tutor', extra: TutorLaunch(subject: widget.subject, pending: spec, jpeg: _specJpeg));
       return;
     }
-    final jpeg = await cropInBackground(CropRequest(widget.bytes, r.left, r.top, r.right, r.bottom));
+    final jpeg = await cropNative(await _decoded, r, maxSide: whole ? 1280 : 1024);
     if (!mounted) return;
     context.pushReplacement('/tutor', extra: TutorLaunch(jpeg: jpeg, subject: widget.subject));
   }
@@ -109,7 +108,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: _preview == null || _imgSize == null
+                child: _image == null || _imgSize == null
                     ? const Center(child: CircularProgressIndicator())
                     : LayoutBuilder(builder: (context, box) => _cropper(box)),
               ),
@@ -151,7 +150,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
-                        onPressed: _preview == null ? null : () => _send(whole: true),
+                        onPressed: _image == null ? null : () => _send(whole: true),
                         child: const Text('📄 Gửi cả trang'),
                       ),
                     ),
@@ -162,7 +161,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                         style: ElevatedButton.styleFrom(
                             backgroundColor: bad ? Colors.white : AppColors.success,
                             foregroundColor: bad ? AppColors.ink : Colors.white),
-                        onPressed: _preview == null ? null : () => _send(),
+                        onPressed: _image == null ? null : () => _send(),
                         child: const Text('✅ Gửi phần đã chọn'),
                       ),
                     ),
@@ -204,7 +203,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     final corners = [rect.topLeft, rect.topRight, rect.bottomLeft, rect.bottomRight];
     return Stack(
       children: [
-        Positioned(left: ox, top: oy, width: w, height: h, child: Image.memory(_preview!, fit: BoxFit.fill)),
+        Positioned(left: ox, top: oy, width: w, height: h, child: RawImage(image: _image, fit: BoxFit.fill)),
         Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ShadePainter(rect)))),
         Positioned.fromRect(
           rect: rect,

@@ -76,12 +76,21 @@ final aiCredProvider = StateNotifierProvider<AiCredNotifier, AiCred?>((ref) {
 final apiProvider = Provider<ApiClient>((ref) {
   final url = ref.watch(settingsProvider.select((s) => s.serverUrl));
   final cred = ref.watch(aiCredProvider);
+  // Giọng Cú đang dùng → máy chủ tạo sẵn giọng đọc đúng tốc độ/cao độ ngay khi có câu trả lời.
+  final rate = ref.watch(settingsProvider.select((s) => s.ttsRate));
+  final pitch = ref.watch(settingsProvider.select((s) => s.ttsPitch));
+  final voice = '${TtsService.neuralSpeedFor(rate)},${TtsService.neuralPitchFor(pitch)}';
   return ApiClient(
     url.trim().isNotEmpty ? url.trim() : AppConfig.apiBaseUrl,
     AppConfig.appSecret,
-    aiHeaders: cred == null
-        ? const {}
-        : {'x-ai-provider': cred.provider, 'x-ai-key': cred.key, if (cred.model.isNotEmpty) 'x-ai-model': cred.model},
+    aiHeaders: {
+      'x-voice': voice,
+      if (cred != null) ...{
+        'x-ai-provider': cred.provider,
+        'x-ai-key': cred.key,
+        if (cred.model.isNotEmpty) 'x-ai-model': cred.model,
+      },
+    },
   );
 });
 
