@@ -9,9 +9,10 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 /// Nhận dạng giọng nói tiếng Việt (mục 12.1). Không giữ micro mở liên tục (tiết kiệm pin).
 ///
-/// Ưu tiên dịch vụ nhận giọng nói của máy (Google – có chữ hiện dần khi bé nói). Máy KHÔNG có dịch vụ này
-/// (vd. ứng dụng Google bị tắt để bé không dùng): tự chuyển sang [cloudMode] – ghi âm lúc bé giữ nút,
-/// thả tay thì nhờ máy chủ chép lời ([cloud]). Âm thanh không lưu lại (file tạm xóa ngay).
+/// Trên Android: LUÔN tự ghi âm lúc bé giữ nút, thả tay thì nhờ máy chủ chép lời ([cloud], [cloudMode]) –
+/// không phụ thuộc ứng dụng Google / tài khoản Google (tắt app Google, xóa tài khoản → dịch vụ nhận giọng nói
+/// của máy hỏng, bé "không nói được"). Ghi AAC nén (nhẹ ~8 lần WAV → gửi nhanh). Âm thanh không lưu lại.
+/// Bản web (thử trên trình duyệt) vẫn dùng nhận giọng nói của trình duyệt.
 class SttService {
   final _stt = SpeechToText();
   bool _ready = false;
@@ -28,13 +29,18 @@ class SttService {
   /// true = máy không có dịch vụ nhận giọng nói → ghi âm + máy chủ chép lời.
   bool cloudMode = false;
 
-  /// Máy chủ chép lời (gắn trong main.dart): (âm thanh WAV, 'vi' | 'en') → chữ, lỗi → null.
-  Future<String?> Function(Uint8List audio, String lang)? cloud;
+  /// Máy chủ chép lời (gắn trong main.dart): (âm thanh, 'vi' | 'en', tên file .m4a/.wav) → chữ, lỗi → null.
+  Future<String?> Function(Uint8List audio, String lang, String filename)? cloud;
 
   bool get ready => _ready;
 
   Future<bool> init() async {
     if (_ready) return true;
+    if (!kIsWeb && cloud != null) {
+      cloudMode = true;
+      _ready = true;
+      return true;
+    }
     try {
       _ready = await _stt.initialize(
         onError: (SpeechRecognitionError e) {
@@ -111,6 +117,9 @@ class SttService {
   void Function(String, bool)? _onResult;
   Timer? _maxTimer;
   bool _starting = false; // đang mở micro
+  final _recClock = Stopwatch();
+  String _recExt = 'm4a';
+  static bool _aacBroken = false; // máy không ghi được AAC → dùng WAV
   bool? _stopWhenStarted; // bé thả tay trước khi micro mở xong → dừng (true = vẫn gửi chép lời)
 
   Future<void> _startRecording(void Function(String, bool) onResult, bool english) async {
@@ -121,17 +130,42 @@ class SttService {
     try {
       final rec = _rec ??= AudioRecorder();
       final dir = await getTemporaryDirectory();
-      final path = '${dir.path}/stt_${DateTime.now().millisecondsSinceEpoch}.wav';
-      // WAV 16 kHz mono: chạy được trên mọi máy (máy cũ hay lỗi bộ mã hóa AAC), đủ rõ để nhận dạng.
-      await rec.start(
-        const RecordConfig(
-          encoder: AudioEncoder.wav,
-          sampleRate: 16000,
-          numChannels: 1,
-          androidConfig: AndroidRecordConfig(manageBluetooth: false, audioSource: AndroidAudioSource.mic),
-        ),
-        path: path,
-      );
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      String path;
+      // AAC 16 kHz mono 32 kbps (~4 KB/giây – gửi nhanh); máy không ghi được AAC → WAV 16 kHz (32 KB/giây).
+      try {
+        if (_aacBroken) throw StateError('aac');
+        path = '${dir.path}/stt_$stamp.m4a';
+        await rec.start(
+          const RecordConfig(
+            encoder: AudioEncoder.aacLc,
+            sampleRate: 16000,
+            bitRate: 32000,
+            numChannels: 1,
+            androidConfig:
+                AndroidRecordConfig(useLegacy: true, manageBluetooth: false, audioSource: AndroidAudioSource.mic),
+          ),
+          path: path,
+        );
+        _recExt = 'm4a';
+      } catch (e) {
+        if (!_aacBroken) debugPrint('Ghi AAC lỗi ($e) → dùng WAV');
+        _aacBroken = true;
+        path = '${dir.path}/stt_$stamp.wav';
+        await rec.start(
+          const RecordConfig(
+            encoder: AudioEncoder.wav,
+            sampleRate: 16000,
+            numChannels: 1,
+            androidConfig: AndroidRecordConfig(manageBluetooth: false, audioSource: AndroidAudioSource.mic),
+          ),
+          path: path,
+        );
+        _recExt = 'wav';
+      }
+      _recClock
+        ..reset()
+        ..start();
       _recPath = path;
       await _amp?.cancel();
       _amp = rec
@@ -180,18 +214,22 @@ class SttService {
     try {
       if (f.existsSync()) f.deleteSync(); // không giữ lại giọng của bé
     } catch (_) {}
+    final heldMs = _recClock.elapsedMilliseconds;
+    _recClock.stop();
     if (!send || cb == null) return;
-    if (bytes == null || bytes.length < 8000) {
-      cb('', true); // chưa tới ~0,25 giây – bé chưa nói gì
+    if (bytes == null || bytes.length < 600 || heldMs < 350) {
+      cb('', true); // chưa tới ~0,35 giây – bé chưa nói gì
       return;
     }
     transcribing.value = true;
     String? text;
+    final sw = Stopwatch()..start();
     try {
-      text = await cloud?.call(bytes, _recEnglish ? 'en' : 'vi');
+      text = await cloud?.call(bytes, _recEnglish ? 'en' : 'vi', 'speech.$_recExt');
     } finally {
       transcribing.value = false;
     }
+    debugPrint('STT: ${bytes.length ~/ 1024} KB ($heldMs ms ghi, $_recExt) → "${text ?? '(lỗi)'}" sau ${sw.elapsedMilliseconds} ms');
     cb(text ?? '', true);
   }
 }

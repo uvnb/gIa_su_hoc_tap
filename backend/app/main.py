@@ -431,7 +431,7 @@ def stt(audio: UploadFile = File(...), lang: str = Form("vi")) -> dict:
     data = audio.file.read(3_000_001)
     if len(data) > 3_000_000:
         raise HTTPException(413, "Đoạn ghi âm dài quá")
-    if len(data) < 3_000:  # < ~0,1 giây – bé chưa nói gì
+    if len(data) < 600:  # gần như rỗng – bé chưa nói gì (AAC ~4 KB/giây)
         return {"text": ""}
     if not speech.available():
         raise HTTPException(503, "Máy chủ chưa bật nhận giọng nói")

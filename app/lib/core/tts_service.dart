@@ -114,6 +114,7 @@ class TtsService with WidgetsBindingObserver {
   Future<void> prepare(String text, {Duration max = const Duration(milliseconds: 2500)}) async {
     final clean = _clean(text);
     if (clean.isEmpty || _player == null) return;
+    _lastSayAt = DateTime.now();
     try {
       final ok = await _neuralStart.timeout(const Duration(milliseconds: 500), onTimeout: () => false);
       if (!ok) return;
@@ -143,6 +144,11 @@ class TtsService with WidgetsBindingObserver {
     final sw = Stopwatch()..start();
     for (final part in parts) {
       if (gen != _warmGen) return;
+      // Nhường đường: Einstein đang nói / bé vừa thao tác → chờ, không giành mạng và máy chủ với lời nói thật.
+      while (speaking.value || DateTime.now().difference(_lastSayAt) < const Duration(seconds: 6)) {
+        await Future.delayed(const Duration(milliseconds: 700));
+        if (gen != _warmGen) return;
+      }
       final path = await _neural.synthFile(part,
           speed: _neuralSpeed, pitch: _neuralPitch, voice: _neuralVoice, cloudOnly: true);
       if (path == null) return; // mất mạng → thôi, lần sau làm tiếp
@@ -237,9 +243,12 @@ class TtsService with WidgetsBindingObserver {
       text.replaceAll(RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]', unicode: true), '').trim();
 
   /// Đọc to bằng giọng Einstein. Bỏ emoji để không đọc tên biểu tượng. Câu mới luôn ngắt câu đang nói.
+  DateTime _lastSayAt = DateTime.fromMillisecondsSinceEpoch(0);
+
   Future<void> say(String text) async {
     final clean = _clean(text);
     if (clean.isEmpty) return;
+    _lastSayAt = DateTime.now();
     final gen = ++_gen;
     await _stopOutput();
     await ready.timeout(const Duration(seconds: 6), onTimeout: () {});

@@ -79,8 +79,9 @@ class CuToMoApp extends ConsumerWidget {
     // Giọng Einstein tự nhiên: xin máy chủ đọc từng câu (luôn dùng địa chỉ máy chủ đang chọn).
     ref.read(ttsProvider).cloud =
         (text, speed, pitch, voice) => ref.read(apiProvider).tts(text, speed: speed, pitch: pitch, voice: voice);
-    // Máy không có dịch vụ nhận giọng nói (ứng dụng Google bị tắt…) → ghi âm, máy chủ chép lời.
-    ref.read(sttProvider).cloud = (audio, lang) => ref.read(apiProvider).stt(audio, lang: lang);
+    // Micro "Giữ để nói": ghi âm rồi máy chủ chép lời – không phụ thuộc ứng dụng / tài khoản Google.
+    ref.read(sttProvider).cloud =
+        (audio, lang, filename) => ref.read(apiProvider).stt(audio, lang: lang, filename: filename);
     ref.read(warmerProvider); // giữ kết nối máy chủ luôn sẵn sàng
     SpaceArt.load(); // ảnh vũ trụ (giải mã nền) cho trang chủ & các trang nền sao
     return MaterialApp.router(

@@ -24,7 +24,7 @@ def test_stt_chep_loi_va_khong_luu(monkeypatch):
 def test_stt_qua_ngan_tra_rong_va_can_secret(monkeypatch):
     monkeypatch.setattr(speech, "available", lambda: True)
     c = TestClient(app)
-    r = c.post("/v1/stt", files={"audio": ("s.wav", bytes(100), "audio/wav")}, headers=_hdr())
+    r = c.post("/v1/stt", files={"audio": ("s.wav", bytes(100), "audio/wav")}, headers=_hdr())  # < 600 byte
     assert r.json() == {"text": ""}
     assert c.post("/v1/stt", files={"audio": ("s.wav", bytes(9000), "audio/wav")}).status_code in (401, 403, 422)
 
