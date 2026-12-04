@@ -8,6 +8,7 @@ import '../../core/local_store.dart';
 import '../../core/providers.dart';
 import '../../models/game_models.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/common.dart';
 import '../../widgets/mic_button.dart';
 import '../../widgets/owl_view.dart';
 import '../tutor/widgets/celebration_overlay.dart';
@@ -53,6 +54,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
   }
 
   Future<void> _send() async {
+    hideKeyboard();
     final child = ref.read(activeChildProvider);
     final text = _text.text.trim();
     if (child == null || _sent) return;
@@ -173,6 +175,10 @@ class _WishScreenState extends ConsumerState<WishScreen> {
               controller: _text,
               maxLines: 2,
               maxLength: 120,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              onSubmitted: hideKeyboard,
+              onTapOutside: hideKeyboard,
               style: titleStyle(28),
               decoration: InputDecoration(hintText: 'Con muốn…', hintStyle: titleStyle(28, Colors.grey.shade400)),
             ),

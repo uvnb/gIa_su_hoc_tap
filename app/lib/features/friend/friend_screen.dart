@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/providers.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/common.dart';
 import '../../widgets/mic_button.dart';
 import '../../widgets/owl_view.dart';
 import '../../widgets/sky_background.dart';
@@ -105,6 +106,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
   Future<void> _send(String raw) async {
     final text = raw.trim();
     if (text.isEmpty || _busy) return;
+    hideKeyboard(); // gửi xong là bàn phím ẩn, bé thấy rõ cuộc trò chuyện
     _text.clear();
     setState(() {
       _msgs.add(_Msg(true, text));
@@ -312,6 +314,10 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                 minLines: 1,
                 maxLines: 2,
                 maxLength: 300,
+                // Enter trên bàn phím = Gửi (không xuống dòng); chạm ra ngoài ô → ẩn bàn phím
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.send,
+                onTapOutside: hideKeyboard,
                 style: bodyStyle(compact ? 18 : 20),
                 decoration: const InputDecoration(hintText: 'Kể cho Einstein nghe…', counterText: ''),
                 onSubmitted: _send,

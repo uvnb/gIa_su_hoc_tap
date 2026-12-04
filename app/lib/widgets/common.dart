@@ -351,3 +351,6 @@ String subjectName(String s) => switch (s) {
       'physics' => 'Vật lý & STEM',
       _ => 'Toán',
     };
+
+/// Ẩn bàn phím (bé gửi xong, bấm Enter hoặc chạm ra ngoài ô chữ).
+void hideKeyboard([Object? _]) => FocusManager.instance.primaryFocus?.unfocus();

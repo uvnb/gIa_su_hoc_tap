@@ -37,6 +37,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   }
 
   void _send() {
+    hideKeyboard();
     final q = _text.text.trim();
     if (q.isEmpty) return;
     context.pushReplacement('/tutor', extra: TutorLaunch(questionText: q, subject: _subject));
@@ -102,6 +103,10 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                               controller: _text,
                               maxLines: 4,
                               minLines: 2,
+                              keyboardType: TextInputType.text,
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) => _send(),
+                              onTapOutside: hideKeyboard,
                               // Lớp 1–2 chủ yếu nói, nhưng vẫn cho gõ (bố mẹ gõ giúp khi micro không dùng được).
                               style: bodyStyle(26),
                               onChanged: (_) => setState(() {}),
