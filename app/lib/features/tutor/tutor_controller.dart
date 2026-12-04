@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../../core/metrics.dart';
 import '../../core/providers.dart';
 import '../../models/tutor_models.dart';
 
@@ -173,6 +174,7 @@ class TutorController extends StateNotifier<TutorState> {
         tier: settings.tier,
       );
       final tNet = sw.elapsedMilliseconds;
+      Metrics.add('server', tNet - tId);
       await _applyStart(r);
       debugPrint('⏱ hỏi Einstein: mã máy $tId ms · máy chủ trả lời ${tNet - tId} ms · '
           'chuẩn bị tiếng + hiện ${sw.elapsedMilliseconds - tNet} ms');
@@ -287,6 +289,7 @@ class TutorController extends StateNotifier<TutorState> {
       final sw = Stopwatch()..start();
       final r = await _api.turn(sid, t, mode);
       final tNet = sw.elapsedMilliseconds;
+      Metrics.add('server', tNet);
       await _applyTurn(r);
       debugPrint('⏱ lượt gia sư: máy chủ trả lời $tNet ms · chuẩn bị tiếng + hiện ${sw.elapsedMilliseconds - tNet} ms');
     } on ApiOffline {

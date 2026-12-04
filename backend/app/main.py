@@ -19,7 +19,7 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import store
@@ -27,7 +27,7 @@ from .config import TIERS, settings
 from .models import (DeviceRegistration, FriendRequest, FriendResponse, MysteryBox, Owl, ParentAnswer,
                      ParentReport, ProblemBrief, ReportItem,
                      SelectRequest, SessionRef, StartResponse, TtsRequest, TurnRequest, TurnResponse)
-from . import speech, timing, tts
+from . import monitor, speech, timing, tts
 from .pipeline import friend, guard, safety, solver, tutor
 from .providers import request_keys, router
 from .providers.base import ProviderError, ProviderRefusal
@@ -422,6 +422,30 @@ def tts_say(req: TtsRequest) -> Response:
         log.warning("TTS lỗi: %s", e)
         raise HTTPException(503, "Không tạo được giọng") from e
     return Response(wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=604800"})
+
+
+@app.post("/v1/telemetry/heartbeat", dependencies=[Depends(require_app)])
+def heartbeat(hb: monitor.Heartbeat) -> dict:
+    """📡 Tình trạng máy tính bảng (mỗi phút khi app mở) – cho trang theo dõi từ xa của bố mẹ."""
+    if not hb.device_id:
+        return {"ok": False}
+    monitor.save_heartbeat(hb)
+    return {"ok": True}
+
+
+@app.get("/monitor", response_class=HTMLResponse)
+def monitor_page(k: str = Query("")):
+    """Trang theo dõi cho bố mẹ (mở trên điện thoại). Sai mã → 404 (không lộ là có trang này)."""
+    if not monitor.key_ok(k):
+        raise HTTPException(404, "Not Found")
+    return HTMLResponse(monitor.render_html(), headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+
+
+@app.get("/monitor.json")
+def monitor_json(k: str = Query("")):
+    if not monitor.key_ok(k):
+        raise HTTPException(404, "Not Found")
+    return JSONResponse(monitor.devices_view(), headers={"Cache-Control": "no-store"})
 
 
 @app.post("/v1/stt", dependencies=[Depends(require_app)])

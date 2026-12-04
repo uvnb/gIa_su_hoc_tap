@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import 'metrics.dart';
 import 'neural_tts.dart';
 
 /// Giọng Einstein.
@@ -249,6 +250,9 @@ class TtsService with WidgetsBindingObserver {
   /// Đọc to bằng giọng Einstein. Bỏ emoji để không đọc tên biểu tượng. Câu mới luôn ngắt câu đang nói.
   DateTime _lastSayAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// Lần cuối Einstein nói / chuẩn bị nói (bé đang dùng → tải bản cập nhật tạm ngừng).
+  DateTime get lastSayAt => _lastSayAt;
+
   final _sayClock = Stopwatch();
 
   Future<void> say(String text) async {
@@ -331,6 +335,7 @@ class TtsService with WidgetsBindingObserver {
     if (gen != _gen) return; // đã có câu mới trong lúc mở file → bỏ câu này, không phát
     if (_sayClock.isRunning) {
       debugPrint('⏱ giọng: từ lúc gọi nói tới lúc phát ${_sayClock.elapsedMilliseconds} ms');
+      Metrics.add('voice', _sayClock.elapsedMilliseconds);
       _sayClock.stop();
     }
     speaking.value = true; // Einstein "đang nói" đúng lúc tiếng phát (không phải lúc còn chờ tải giọng)

@@ -229,6 +229,25 @@ def solver_cache_put(key: str, data: dict[str, Any]) -> None:
     })
 
 
+# ------------------------------ tình trạng máy (theo dõi từ xa) ------------------------------
+
+def status_get(device_id: str) -> dict[str, Any] | None:
+    snap = _col("device_status").document(device_id).get()
+    return json.loads((snap.to_dict() or {}).get("data", "null")) if snap.exists else None
+
+
+def status_put(device_id: str, data: dict[str, Any]) -> None:
+    _col("device_status").document(device_id).set({
+        "updated_at": time.time(),
+        "data": json.dumps(data, ensure_ascii=False),
+    })
+
+
+def status_all() -> list[dict[str, Any]]:
+    docs = _col("device_status").order_by("updated_at", direction="DESCENDING").limit(20).stream()
+    return [dict(json.loads((d.to_dict() or {}).get("data", "{}")), device_id=d.id) for d in docs]
+
+
 # ------------------------------ dọn dẹp ------------------------------
 
 def cleanup() -> dict[str, int]:

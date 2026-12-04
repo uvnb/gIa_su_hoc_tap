@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/pin_pad.dart';
 import 'ai_settings_section.dart';
 import 'kiosk_section.dart';
+import 'update_section.dart';
 import 'parent_games_tab.dart';
 import 'parent_gate_screen.dart';
 import 'parent_voices_tab.dart';
@@ -447,6 +448,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
       padding: const EdgeInsets.all(20),
       children: [
         const KioskSection(),
+        const Divider(height: 32),
+        const UpdateSection(),
         const Divider(height: 32),
         Text('🔊 Giọng Einstein', style: titleStyle(26)),
         const SizedBox(height: 8),

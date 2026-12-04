@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,9 @@ import 'app_router.dart';
 import 'core/api_client.dart';
 import 'core/common_phrases.g.dart';
 import 'core/kiosk.dart';
+import 'core/metrics.dart';
+import 'core/telemetry.dart';
+import 'core/updater.dart';
 import 'core/local_store.dart';
 import 'core/music_service.dart';
 import 'core/parent_voice_service.dart';
@@ -41,6 +46,17 @@ Future<void> main() async {
   tts.speaking.addListener(() => music.duck(tts.speaking.value));
   final parentVoice = ParentVoiceService(store, tts, music);
   ApiClient.voiceSeed = tts.seed; // tiếng câu đầu gửi kèm câu trả lời → phát ngay
+  // Bắt mọi lỗi → trang theo dõi từ xa (chỉ dòng lỗi, không có nội dung học)
+  FlutterError.onError = (d) {
+    FlutterError.presentError(d);
+    Metrics.error(d.exception);
+  };
+  PlatformDispatcher.instance.onError = (e, st) {
+    Metrics.error(e);
+    return true;
+  };
+  // Bé đang học (Einstein vừa nói trong 60 giây) → tạm ngừng tải bản cập nhật, khỏi giành mạng
+  Updater.isBusy = () => DateTime.now().difference(tts.lastSayAt) < const Duration(seconds: 60);
   // Tạo sẵn giọng cho các câu cố định (chạy nền khi app đã mở xong) → lần sau Einstein nói là phát ngay,
   // chữ và tiếng ra cùng lúc. Đổi giọng trong Góc phụ huynh thì tự tạo lại.
   tts.warmPhrases = [
@@ -85,6 +101,8 @@ class CuToMoApp extends ConsumerWidget {
     ref.read(sttProvider).cloud =
         (audio, lang, filename) => ref.read(apiProvider).stt(audio, lang: lang, filename: filename);
     ref.read(warmerProvider); // giữ kết nối máy chủ luôn sẵn sàng
+    ref.read(updaterProvider); // ⬆️ tự kiểm tra + tải bản mới (bố mẹ bấm cài trong Góc phụ huynh)
+    ref.read(telemetryProvider); // 📡 tình trạng máy cho trang theo dõi từ xa
     SpaceArt.load(); // ảnh vũ trụ (giải mã nền) cho trang chủ & các trang nền sao
     return MaterialApp.router(
       title: 'Albert Einstein',

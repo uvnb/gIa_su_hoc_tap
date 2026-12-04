@@ -236,6 +236,14 @@ class ApiClient {
     } catch (_) {}
   }
 
+  /// 📡 Tình trạng máy cho trang theo dõi từ xa (lỗi mạng thì thôi, lần sau gửi tiếp).
+  Future<void> heartbeat(Map<String, dynamic> body) async {
+    try {
+      await _dio.post('/v1/telemetry/heartbeat',
+          data: body, options: Options(receiveTimeout: const Duration(seconds: 10)));
+    } catch (_) {}
+  }
+
   /// 🎤 Chép lời bé nói thành chữ (máy tính bảng không có dịch vụ nhận giọng nói). Lỗi → null.
   Future<String?> stt(Uint8List audio, {String lang = 'vi', String filename = 'speech.wav'}) async {
     try {

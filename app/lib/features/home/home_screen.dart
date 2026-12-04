@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/astronaut_store.dart';
 import '../../core/local_store.dart';
 import '../../core/providers.dart';
+import '../../core/updater.dart';
 import '../../models/child_profile.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -261,6 +262,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onPressed: () => context.push('/parent'),
               icon: const Text('⚙️', style: TextStyle(fontSize: 34)),
             ),
+            // có bản cập nhật đã tải xong → nhắc bố mẹ (bấm cài trong Góc phụ huynh)
+            if (ref.watch(updaterProvider.select((u) => u.phase == UpdatePhase.ready)))
+              const Positioned(
+                  left: -4, top: -6, child: IgnorePointer(child: Text('⬆️', style: TextStyle(fontSize: 22)))),
             // bé gửi điều ước mà bố mẹ chưa xem
             if (ref.watch(pendingWishCountProvider) > 0)
               const Positioned(

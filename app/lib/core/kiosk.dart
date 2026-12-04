@@ -41,6 +41,45 @@ class Kiosk {
     await _call('openSettings');
   }
 
+  /// Pin (%) và đang sạc – cho trang theo dõi từ xa. Lỗi → null.
+  static Future<({int level, bool charging})?> battery() async {
+    if (!supported) return null;
+    try {
+      final m = await _ch.invokeMapMethod<String, dynamic>('battery');
+      if (m == null) return null;
+      return (level: (m['level'] as num?)?.toInt() ?? -1, charging: m['charging'] == true);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Thư mục chứa bản cập nhật tải về (files/updates – chia sẻ cho trình cài đặt qua FileProvider).
+  static Future<String?> updatesDir() async {
+    if (!supported) return null;
+    try {
+      return await _ch.invokeMethod<String>('updatesDir');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Android đã cho phép app này cài bản cập nhật chưa ("Cài ứng dụng không rõ nguồn" – bật một lần).
+  static Future<bool> canInstall() => _call('canInstall');
+
+  /// Mở trang cho phép cài bản cập nhật (bỏ ghim trước).
+  static Future<void> openInstallPermission() => _call('openInstallPermission');
+
+  /// Mở trình cài đặt của Android cho tệp APK (bỏ ghim trước) – Android hỏi bố mẹ "Cài đặt?".
+  static Future<bool> installApk(String path) async {
+    if (!supported) return false;
+    try {
+      return (await _ch.invokeMethod<bool>('installApk', {'path': path})) ?? false;
+    } catch (e) {
+      debugPrint('Cài bản cập nhật: $e');
+      return false;
+    }
+  }
+
   /// Chọn ứng dụng màn hình chính (đặt / bỏ Albert Einstein làm màn hình chính).
   static Future<void> openHomeSettings() async {
     await unlock();

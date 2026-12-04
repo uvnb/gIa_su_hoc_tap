@@ -52,6 +52,11 @@ CREATE TABLE IF NOT EXISTS solver_cache (
     created_at REAL NOT NULL,
     data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS device_status (
+    device_id TEXT PRIMARY KEY,
+    updated_at REAL NOT NULL,
+    data TEXT NOT NULL
+);
 """
 
 
@@ -191,6 +196,26 @@ def solver_cache_put(key: str, data: dict[str, Any]) -> None:
                   (key, time.time(), json.dumps(data, ensure_ascii=False)))
 
 
+# ------------------------------ tình trạng máy (theo dõi từ xa) ------------------------------
+
+def status_get(device_id: str) -> dict[str, Any] | None:
+    with db() as c:
+        row = c.execute("SELECT data FROM device_status WHERE device_id=?", (device_id,)).fetchone()
+    return json.loads(row["data"]) if row else None
+
+
+def status_put(device_id: str, data: dict[str, Any]) -> None:
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO device_status(device_id, updated_at, data) VALUES (?,?,?)",
+                  (device_id, time.time(), json.dumps(data, ensure_ascii=False)))
+
+
+def status_all() -> list[dict[str, Any]]:
+    with db() as c:
+        rows = c.execute("SELECT device_id, data FROM device_status ORDER BY updated_at DESC LIMIT 20").fetchall()
+    return [dict(json.loads(r["data"]), device_id=r["device_id"]) for r in rows]
+
+
 # ------------------------------ dọn dẹp ------------------------------
 
 def cleanup() -> dict[str, int]:
@@ -210,7 +235,7 @@ if settings.store_backend == "firestore":  # pragma: no cover – kiểm thử b
     from .store_firestore import (  # noqa: F401,F811
         check_parent_token, cleanup, count_sessions_today, delete_child, device_exists, import_device,
         import_problem_log, load, new_session_id, problem_logs, register_device, reset_for_tests, save,
-        solver_cache_get, solver_cache_put)
+        solver_cache_get, solver_cache_put, status_all, status_get, status_put)
 
 
 # Đo thời gian đọc/ghi dữ liệu (header Server-Timing) – bọc sau khi đã chọn SQLite/Firestore.

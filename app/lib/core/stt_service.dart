@@ -7,6 +7,8 @@ import 'package:record/record.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'metrics.dart';
+
 /// Nhận dạng giọng nói tiếng Việt (mục 12.1). Không giữ micro mở liên tục (tiết kiệm pin).
 ///
 /// Trên Android: LUÔN tự ghi âm lúc bé giữ nút, thả tay thì nhờ máy chủ chép lời ([cloud], [cloudMode]) –
@@ -241,6 +243,7 @@ class SttService {
       transcribing.value = false;
     }
     debugPrint('STT: ${bytes.length ~/ 1024} KB ($heldMs ms ghi, $_recExt) → "${text ?? '(lỗi)'}" sau ${sw.elapsedMilliseconds} ms');
+    if (text != null) Metrics.add('stt', sw.elapsedMilliseconds);
     cb(text ?? '', true);
   }
 }

@@ -25,6 +25,7 @@ PERMISSIONS = [
     "android.permission.INTERNET",
     "android.permission.CAMERA",
     "android.permission.RECORD_AUDIO",
+    "android.permission.REQUEST_INSTALL_PACKAGES",  # cập nhật app từ xa (bố mẹ bấm "Cài đặt")
 ]
 QUERIES = """    <queries>
         <intent>
@@ -133,8 +134,12 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.BatteryManager
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
+import java.io.File
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -151,6 +156,30 @@ class MainActivity : FlutterActivity() {
                     "isHome" -> result.success(isDefaultHome())
                     "openSettings" -> { open(Settings.ACTION_SETTINGS); result.success(true) }
                     "openHomeSettings" -> { open(Settings.ACTION_HOME_SETTINGS); result.success(true) }
+                    "battery" -> {
+                        val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+                        result.success(mapOf(
+                            "level" to bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                            "charging" to bm.isCharging))
+                    }
+                    "updatesDir" -> result.success(File(filesDir, "updates").apply { mkdirs() }.absolutePath)
+                    "canInstall" -> result.success(packageManager.canRequestPackageInstalls())
+                    "openInstallPermission" -> {
+                        if (isLocked()) stopLockTask()
+                        startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        result.success(true)
+                    }
+                    "installApk" -> {
+                        // bỏ ghim trước (lúc ghim không mở được trình cài đặt), Android hỏi bố mẹ "Cài đặt?"
+                        if (isLocked()) stopLockTask()
+                        val f = File(call.argument<String>("path")!!)
+                        val uri = FileProvider.getUriForFile(this, "$packageName.updates", f)
+                        startActivity(Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -173,10 +202,32 @@ class MainActivity : FlutterActivity() {
 """
 
 
+UPDATE_PROVIDER = """
+        <!-- Cập nhật từ xa: chia sẻ tệp APK đã tải (thư mục files/updates) cho trình cài đặt của Android -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
+"""
+
+
 def patch_kiosk() -> None:
-    """App làm được màn hình chính (HOME) + MainActivity có kênh 'vn.dmtlab/kiosk' để ghim/bỏ ghim."""
+    """App làm được màn hình chính (HOME) + MainActivity có kênh 'vn.dmtlab/kiosk' để ghim/bỏ ghim,
+    cài bản cập nhật (FileProvider), đọc pin."""
     f = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
     s = f.read_text(encoding="utf-8")
+    if "FileProvider" not in s:
+        s = s.replace("</application>", UPDATE_PROVIDER + "    </application>", 1)
+    xml = ANDROID / "app" / "src" / "main" / "res" / "xml" / "update_paths.xml"
+    xml.parent.mkdir(parents=True, exist_ok=True)
+    xml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<paths>\n'
+                   '    <files-path name="updates" path="updates/" />\n</paths>\n', encoding="utf-8")
+    f.write_text(s, encoding="utf-8")
     if "android.intent.category.HOME" not in s:
         s, n = re.subn(r'(<category android:name="android.intent.category.LAUNCHER"\s*/>\s*</intent-filter>)',
                        lambda m: m.group(1) + HOME_FILTER, s, count=1)
@@ -184,6 +235,15 @@ def patch_kiosk() -> None:
             print("✘ Không tìm thấy intent-filter LAUNCHER để thêm HOME")
             sys.exit(1)
         f.write_text(s, encoding="utf-8")
+    # FileProvider (androidx.core) phải có trong classpath của module app
+    for name, line in (("build.gradle.kts", 'implementation("androidx.core:core:1.13.1")'),
+                       ("build.gradle", "implementation 'androidx.core:core:1.13.1'")):
+        g = ANDROID / "app" / name
+        if g.exists():
+            gs = g.read_text(encoding="utf-8")
+            if "androidx.core:core:" not in gs:
+                g.write_text(gs.rstrip() + "\n\ndependencies {\n    " + line + "\n}\n", encoding="utf-8")
+            break
     kts = list((ANDROID / "app" / "src" / "main").rglob("MainActivity.kt"))
     if not kts:
         print("✘ Không thấy MainActivity.kt")

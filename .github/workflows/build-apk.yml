@@ -68,12 +68,15 @@ jobs:
           flutter-version: 3.50.0
           cache: true
 
-      # Giữ nguyên khóa ký giữa các lần build → cài bản mới đè lên bản cũ, không mất hồ sơ bé.
-      - name: Khóa ký (giữ cố định)
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: cutomo-debug-keystore-v1
+      # Khóa ký CỐ ĐỊNH (secret của kho) → mọi bản cập nhật (kể cả cập nhật từ xa trong app) cài đè được,
+      # không mất hồ sơ bé. Kho công khai: khóa chỉ nằm trong secret, không bao giờ vào mã nguồn / artifact.
+      - name: Khóa ký cố định
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Thiếu secret ANDROID_DEBUG_KEYSTORE_B64"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
 
       - name: Tạo khung Android + vá cấu hình
         run: |
@@ -104,7 +107,18 @@ jobs:
         continue-on-error: true
 
       - name: Build APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=APP_SECRET="$APP_SECRET"
+        run: >-
+          flutter build apk --release --target-platform android-arm,android-arm64
+          --build-number="$GITHUB_RUN_NUMBER" --build-name="1.0.$GITHUB_RUN_NUMBER"
+          --dart-define=BUILD_NUMBER="$GITHUB_RUN_NUMBER"
+          --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=APP_SECRET="$APP_SECRET"
+
+      # Ký sai khóa = máy bé không cài đè được (phải gỡ app, mất dữ liệu) → dừng ngay, không phát hành.
+      - name: Kiểm tra khóa ký
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
+          grep -qi "SHA-256 digest: b93e4ef790f379c92d73d19f45955c997ee90c6ab4faab9f679d604df8e2240f" certs.txt
 
       - name: Đổi tên file
         run: cp build/app/outputs/flutter-apk/app-release.apk "cu-to-mo-${GITHUB_RUN_NUMBER}.apk"
@@ -122,7 +136,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp cu-to-mo-*.apk cu-to-mo.apk
+          # version.json: app trên máy tính bảng đọc để biết có bản mới + kiểm tra tệp tải về (SHA-256)
+          printf '{"build": %s, "sha256": "%s", "size": %s}\n' "$GITHUB_RUN_NUMBER" \
+            "$(sha256sum cu-to-mo.apk | cut -d' ' -f1)" "$(stat -c %s cu-to-mo.apk)" > version.json
+          cat version.json
           gh release delete latest-apk -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create latest-apk cu-to-mo.apk -R "$GITHUB_REPOSITORY" \
+          gh release create latest-apk cu-to-mo.apk version.json -R "$GITHUB_REPOSITORY" \
             --title "Albert Einstein – bản cài Android" \
             --notes "Bản build #${GITHUB_RUN_NUMBER}. Trên máy tính bảng: tải cu-to-mo.apk → mở → Cài đặt."
