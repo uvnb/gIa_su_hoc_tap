@@ -28,6 +28,8 @@ from .models import (DeviceRegistration, FriendRequest, FriendResponse, MysteryB
                      ParentReport, ProblemBrief, ReportItem,
                      SelectRequest, SessionRef, StartResponse, TtsRequest, TurnRequest, TurnResponse)
 from . import monitor, speech, timing, tts
+from .exam import blueprints as exam_blueprints
+from .exam import service as exam_service
 from .pipeline import friend, guard, safety, solver, tutor
 from .providers import request_keys, router
 from .providers.base import ProviderError, ProviderRefusal
@@ -491,6 +493,35 @@ def friend_chat(body: FriendRequest):
         store.save(sid, sess)
     return FriendResponse(say=out["say"], owl_mood=out["owl_mood"], suggest_breathing=out["suggest_breathing"],
                           crisis=out.get("crisis", ""), hotline=out.get("hotline", ""), **tts.inline_first(out["say"]))
+
+
+# ------------------------------ 📝 Luyện thi (đề theo TT27/2020/TT-BGDĐT) ------------------------------
+
+@app.get("/v1/exam/catalog", dependencies=[Depends(require_app)])
+def exam_catalog(grade: int = Query(..., ge=1, le=5)) -> dict:
+    """Các môn / kì có bài kiểm tra định kì của lớp [grade]."""
+    return {"grade": grade, "subjects": exam_blueprints.catalog(grade)}
+
+
+@app.post("/v1/exam/new", dependencies=[Depends(require_app)])
+def exam_new(body: exam_service.ExamNewRequest) -> dict:
+    """Một đề (KHÔNG kèm đáp án): lấy từ kho đề chưa làm, hoặc Einstein soạn mới (~20–40 giây)."""
+    try:
+        return exam_service.new_exam(body)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except (ProviderError, RuntimeError) as e:
+        log.warning("soạn đề lỗi: %s", e)
+        raise HTTPException(503, "Einstein đang bận soạn đề, bạn thử lại sau ít phút nhé") from e
+
+
+@app.post("/v1/exam/submit", dependencies=[Depends(require_app)])
+def exam_submit(body: exam_service.ExamSubmitRequest) -> dict:
+    """Chấm bài: điểm /10, điểm theo mức 1–2–3, đáp án + giải thích từng câu."""
+    out = exam_service.submit(body)
+    if out is None:
+        raise HTTPException(404, "Không tìm thấy đề này")
+    return out
 
 
 @app.get("/v1/mystery-box", response_model=MysteryBox, dependencies=[Depends(require_app)])

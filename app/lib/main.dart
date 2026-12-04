@@ -11,6 +11,7 @@ import 'core/kiosk.dart';
 import 'core/metrics.dart';
 import 'core/telemetry.dart';
 import 'core/updater.dart';
+import 'features/exam/exam_service.dart';
 import 'core/local_store.dart';
 import 'core/music_service.dart';
 import 'core/parent_voice_service.dart';
@@ -56,7 +57,8 @@ Future<void> main() async {
     return true;
   };
   // Bé đang học (Einstein vừa nói trong 60 giây) → tạm ngừng tải bản cập nhật, khỏi giành mạng
-  Updater.isBusy = () => DateTime.now().difference(tts.lastSayAt) < const Duration(seconds: 60);
+  Updater.isBusy = () =>
+      ExamService.inExam || DateTime.now().difference(tts.lastSayAt) < const Duration(seconds: 60);
   // Tạo sẵn giọng cho các câu cố định (chạy nền khi app đã mở xong) → lần sau Einstein nói là phát ngay,
   // chữ và tiếng ra cùng lúc. Đổi giọng trong Góc phụ huynh thì tự tạo lại.
   tts.warmPhrases = [

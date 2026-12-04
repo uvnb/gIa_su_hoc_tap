@@ -10,7 +10,8 @@ def _hdr():
     return {"x-app-secret": settings.app_shared_secret.split(",")[0].strip()}
 
 
-def test_nhip_tim_va_trang_theo_doi(monkeypatch):
+def test_nhip_tim_va_trang_theo_doi(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "db_path", str(tmp_path / "t.sqlite3"))  # không ghi vào CSDL thật
     store.reset_for_tests()
     monkeypatch.setattr(monitor, "latest_build", lambda: 60)
     c = TestClient(app)

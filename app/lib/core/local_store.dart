@@ -154,5 +154,6 @@ class LocalStore {
 
   // ---------------- linh tinh ----------------
   String? metaString(String k) => _meta.get(k) as String?;
+  Object? metaValue(String k) => _meta.get(k);
   Future<void> setMeta(String k, Object? v) => _meta.put(k, v);
 }

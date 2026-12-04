@@ -293,9 +293,11 @@ class StudyTimer extends StateNotifier<StudyState> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _flush();
-    _timer?.cancel();
+    _timer?.cancel(); // dừng đồng hồ trước – lưu giờ lỗi cũng không để đồng hồ chạy mãi
     WidgetsBinding.instance.removeObserver(this);
+    try {
+      _flush();
+    } catch (_) {}
     super.dispose();
   }
 }

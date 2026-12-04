@@ -30,11 +30,17 @@ class AppSizes {
 /// Màn nhỏ (Masstel Tab 10 Edu: 960×600 đơn vị logic) → thu gọn bố cục trò chơi.
 bool isCompact(BuildContext context) => MediaQuery.sizeOf(context).width < 1100;
 
-TextStyle titleStyle([double size = AppSizes.title, Color color = AppColors.ink]) =>
-    GoogleFonts.baloo2(fontSize: size, fontWeight: FontWeight.w700, color: color, height: 1.15);
+/// Tắt trong kiểm thử giao diện (máy kiểm thử không tải được phông chữ từ mạng).
+bool useGoogleFonts = true;
+
+TextStyle titleStyle([double size = AppSizes.title, Color color = AppColors.ink]) => useGoogleFonts
+    ? GoogleFonts.baloo2(fontSize: size, fontWeight: FontWeight.w700, color: color, height: 1.15)
+    : TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: color, height: 1.15);
 
 TextStyle bodyStyle([double size = AppSizes.body, Color color = AppColors.ink, FontWeight w = FontWeight.w600]) =>
-    GoogleFonts.nunito(fontSize: size, fontWeight: w, color: color, height: 1.3);
+    useGoogleFonts
+        ? GoogleFonts.nunito(fontSize: size, fontWeight: w, color: color, height: 1.3)
+        : TextStyle(fontSize: size, fontWeight: w, color: color, height: 1.3);
 
 ThemeData buildTheme() {
   final base = ThemeData(

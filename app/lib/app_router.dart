@@ -12,6 +12,11 @@ import 'features/capture/crop_screen.dart';
 import 'features/english/english_island_screen.dart';
 import 'features/friend/friend_screen.dart';
 import 'features/english/english_topic_screen.dart';
+import 'features/exam/exam_home_screen.dart';
+import 'features/exam/exam_models.dart';
+import 'features/exam/exam_result_screen.dart';
+import 'features/exam/exam_service.dart';
+import 'features/exam/exam_take_screen.dart';
 import 'features/games/balloon/balloon_game_screen.dart';
 import 'features/games/memory/memory_game_screen.dart';
 import 'features/games/blocks/block_game_screen.dart';
@@ -63,6 +68,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/friend', builder: (_, __) => const FriendScreen()),
       GoRoute(path: '/physics', builder: (_, __) => const PhysicsIslandScreen()),
       GoRoute(path: '/subjects', builder: (_, __) => const SubjectsScreen()),
+      GoRoute(path: '/exam', builder: (_, __) => const ExamHomeScreen()),
+      GoRoute(path: '/exam/take', builder: (_, s) => ExamTakeScreen(draft: s.extra as ExamDraft)),
+      GoRoute(
+        path: '/exam/result',
+        builder: (_, s) {
+          final a = s.extra as (Exam, ExamResult, Map<String, String>);
+          return ExamResultScreen(exam: a.$1, result: a.$2, answers: a.$3);
+        },
+      ),
       GoRoute(path: '/astronaut', builder: (_, __) => const AstronautScreen()),
       GoRoute(path: '/physics/lab', builder: (_, s) => physicsLabScreen((s.extra as String?) ?? 'circuit')),
       GoRoute(path: '/physics/phet', builder: (_, s) => PhetScreen(simId: (s.extra as String?) ?? '')),

@@ -22,6 +22,7 @@ const _subjects = [
   _Subject('physics', '⚛️', 'Vật lý', [Color(0xFF7C4DFF), Color(0xFF311B92)]),
   _Subject('science', '🔭', 'Khám phá', [Color(0xFF66BB6A), Color(0xFF1B5E20)]),
   _Subject('friend', '💛', 'Tâm sự', [Color(0xFFFFCA28), Color(0xFFE65100)]),
+  _Subject('exam', '📝', 'Luyện thi', [Color(0xFFFF7043), Color(0xFFBF360C)]),
   _Subject('practice', '🧩', 'Luyện tập', [Color(0xFF8D6E63), Color(0xFF3E2723)]),
 ];
 
@@ -41,6 +42,8 @@ class SubjectsScreen extends ConsumerWidget {
         context.push('/physics');
       case 'friend':
         context.push('/friend');
+      case 'exam':
+        context.push('/exam');
       case 'practice':
         final st = ref.read(studyTimerProvider);
         if (st.bedtime || st.limitReached) {

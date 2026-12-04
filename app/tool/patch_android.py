@@ -137,6 +137,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.provider.Settings
+import android.view.WindowManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import java.io.File
@@ -153,6 +154,12 @@ class MainActivity : FlutterActivity() {
                     "lock" -> { if (!isLocked()) startLockTask(); result.success(true) }
                     "unlock" -> { if (isLocked()) stopLockTask(); result.success(true) }
                     "isLocked" -> result.success(isLocked())
+                    "keepOn" -> {
+                        // Đang làm bài thi: giữ màn hình sáng (máy tắt màn sau 5 phút không chạm)
+                        if (call.argument<Boolean>("on") == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        result.success(true)
+                    }
                     "isHome" -> result.success(isDefaultHome())
                     "openSettings" -> { open(Settings.ACTION_SETTINGS); result.success(true) }
                     "openHomeSettings" -> { open(Settings.ACTION_HOME_SETTINGS); result.success(true) }

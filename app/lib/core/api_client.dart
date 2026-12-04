@@ -225,6 +225,29 @@ class ApiClient {
     return _map(r);
   }
 
+  // ------------------------------------------------------------------ 📝 Luyện thi
+  /// Một đề (không kèm đáp án). Đề có sẵn trong kho → tức thì; Einstein soạn mới → khoảng 20–40 giây.
+  Future<Map<String, dynamic>> examNew(
+      {required String deviceId, required int grade, required String subject, required String term, bool fresh = false}) async {
+    final r = await _send(
+        () => _dio.post('/v1/exam/new',
+            data: {'device_id': deviceId, 'grade': grade, 'subject': subject, 'term': term, 'fresh': fresh},
+            options: Options(receiveTimeout: const Duration(seconds: 150))),
+        times: 1);
+    return _map(r);
+  }
+
+  /// Nộp bài → điểm, đáp án và lời giải từng câu.
+  Future<Map<String, dynamic>> examSubmit(
+      {required String examId, required String deviceId, required Map<String, String> answers, required int seconds}) async {
+    final r = await _send(
+        () => _dio.post('/v1/exam/submit',
+            data: {'exam_id': examId, 'device_id': deviceId, 'answers': answers, 'seconds': seconds},
+            options: Options(receiveTimeout: const Duration(seconds: 90))),
+        times: 2);
+    return _map(r);
+  }
+
   // ------------------------------------------------------------------ Góc phụ huynh
   Options _parent(String token) => Options(headers: {'x-parent-token': token});
 

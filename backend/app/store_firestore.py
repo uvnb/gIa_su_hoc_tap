@@ -206,6 +206,7 @@ def delete_child(device_id: str, child_id: str | None) -> int:
         n = _delete_all(_eq("sessions", device_id=device_id))
         _delete_all(_eq("problem_log", device_id=device_id))
         _col("devices").document(device_id).delete()
+        _col("exam_seen").document(device_id).delete()
     return n
 
 
@@ -246,6 +247,36 @@ def status_put(device_id: str, data: dict[str, Any]) -> None:
 def status_all() -> list[dict[str, Any]]:
     docs = _col("device_status").order_by("updated_at", direction="DESCENDING").limit(20).stream()
     return [dict(json.loads((d.to_dict() or {}).get("data", "{}")), device_id=d.id) for d in docs]
+
+
+# ------------------------------ luyện thi: kho đề ------------------------------
+
+def exam_put(exam_id: str, kind: str, data: dict[str, Any]) -> None:
+    _col("exams").document(exam_id).set({
+        "kind": kind, "created_at": time.time(), "data": json.dumps(data, ensure_ascii=False),
+    })
+
+
+def exam_get(exam_id: str) -> dict[str, Any] | None:
+    snap = _col("exams").document(exam_id).get()
+    return json.loads((snap.to_dict() or {}).get("data", "null")) if snap.exists else None
+
+
+def exam_pool(kind: str, limit: int = 60) -> list[str]:
+    # chỉ lọc bằng "kind" (không order_by) → không cần tạo chỉ mục ghép trên Firestore; sắp xếp tại đây
+    docs = _col("exams").where(filter=FieldFilter("kind", "==", kind)).select(["created_at"]).limit(300).stream()
+    rows = sorted(((d.to_dict() or {}).get("created_at", 0), d.id) for d in docs)
+    return [i for _, i in reversed(rows)][:limit]
+
+
+def exam_seen(device_id: str) -> set[str]:
+    snap = _col("exam_seen").document(device_id).get()
+    return set((snap.to_dict() or {}).get("ids", [])) if snap.exists else set()
+
+
+def exam_mark_seen(device_id: str, exam_id: str) -> None:
+    _col("exam_seen").document(device_id).set({"ids": firestore.ArrayUnion([exam_id]),
+                                               "updated_at": time.time()}, merge=True)
 
 
 # ------------------------------ dọn dẹp ------------------------------

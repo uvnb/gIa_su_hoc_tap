@@ -56,6 +56,18 @@ CREATE TABLE IF NOT EXISTS device_status (
     device_id TEXT PRIMARY KEY,
     updated_at REAL NOT NULL,
     data TEXT NOT NULL
+);CREATE TABLE IF NOT EXISTS exams (
+    exam_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_exams_kind ON exams(kind, created_at);
+CREATE TABLE IF NOT EXISTS exam_seen (
+    device_id TEXT NOT NULL,
+    exam_id TEXT NOT NULL,
+    seen_at REAL NOT NULL,
+    PRIMARY KEY (device_id, exam_id)
 );
 """
 
@@ -177,6 +189,7 @@ def delete_child(device_id: str, child_id: str | None) -> int:
             n = c.execute("DELETE FROM sessions WHERE device_id=?", (device_id,)).rowcount
             c.execute("DELETE FROM problem_log WHERE device_id=?", (device_id,))
             c.execute("DELETE FROM devices WHERE device_id=?", (device_id,))
+            c.execute("DELETE FROM exam_seen WHERE device_id=?", (device_id,))
     return n
 
 
@@ -216,6 +229,41 @@ def status_all() -> list[dict[str, Any]]:
     return [dict(json.loads(r["data"]), device_id=r["device_id"]) for r in rows]
 
 
+# ------------------------------ luyện thi: kho đề ------------------------------
+# kind = "<môn>-<lớp>-<kì>" (vd "math-3-cuoi_hk1"). Đề (kèm đáp án) dùng lại cho máy khác → đỡ tốn AI, mở đề tức thì.
+
+def exam_put(exam_id: str, kind: str, data: dict[str, Any]) -> None:
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO exams(exam_id, kind, created_at, data) VALUES (?,?,?,?)",
+                  (exam_id, kind, time.time(), json.dumps(data, ensure_ascii=False)))
+
+
+def exam_get(exam_id: str) -> dict[str, Any] | None:
+    with db() as c:
+        row = c.execute("SELECT data FROM exams WHERE exam_id=?", (exam_id,)).fetchone()
+    return json.loads(row["data"]) if row else None
+
+
+def exam_pool(kind: str, limit: int = 60) -> list[str]:
+    """Mã các đề cùng loại, mới nhất trước."""
+    with db() as c:
+        rows = c.execute("SELECT exam_id FROM exams WHERE kind=? ORDER BY created_at DESC LIMIT ?",
+                         (kind, limit)).fetchall()
+    return [r["exam_id"] for r in rows]
+
+
+def exam_seen(device_id: str) -> set[str]:
+    with db() as c:
+        rows = c.execute("SELECT exam_id FROM exam_seen WHERE device_id=?", (device_id,)).fetchall()
+    return {r["exam_id"] for r in rows}
+
+
+def exam_mark_seen(device_id: str, exam_id: str) -> None:
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO exam_seen(device_id, exam_id, seen_at) VALUES (?,?,?)",
+                  (device_id, exam_id, time.time()))
+
+
 # ------------------------------ dọn dẹp ------------------------------
 
 def cleanup() -> dict[str, int]:
@@ -235,12 +283,13 @@ if settings.store_backend == "firestore":  # pragma: no cover – kiểm thử b
     from .store_firestore import (  # noqa: F401,F811
         check_parent_token, cleanup, count_sessions_today, delete_child, device_exists, import_device,
         import_problem_log, load, new_session_id, problem_logs, register_device, reset_for_tests, save,
-        solver_cache_get, solver_cache_put, status_all, status_get, status_put)
+        solver_cache_get, solver_cache_put, status_all, status_get, status_put,
+        exam_put, exam_get, exam_pool, exam_seen, exam_mark_seen)
 
 
 # Đo thời gian đọc/ghi dữ liệu (header Server-Timing) – bọc sau khi đã chọn SQLite/Firestore.
 from . import timing as _timing  # noqa: E402
 
 for _n in ("load", "save", "count_sessions_today", "solver_cache_get", "solver_cache_put", "check_parent_token",
-           "problem_logs"):
+           "problem_logs", "exam_get", "exam_put", "exam_pool", "exam_seen"):
     globals()[_n] = _timing.timed("db-" + _n)(globals()[_n])

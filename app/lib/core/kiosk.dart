@@ -35,6 +35,16 @@ class Kiosk {
 
   static Future<void> unlock() => _call('unlock');
 
+  /// 📝 Đang làm bài thi: giữ màn hình luôn sáng (bé đọc bài lâu không chạm vẫn không tắt màn).
+  static Future<void> keepScreenOn(bool on) async {
+    if (!supported) return;
+    try {
+      await _ch.invokeMethod<bool>('keepOn', {'on': on});
+    } catch (e) {
+      debugPrint('Giữ màn hình sáng: $e');
+    }
+  }
+
   /// Mở Cài đặt Android (bỏ ghim trước – lúc ghim thì không mở được app khác).
   static Future<void> openSettings() async {
     await unlock();
