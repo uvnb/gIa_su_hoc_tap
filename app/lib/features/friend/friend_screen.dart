@@ -305,7 +305,9 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
               label: 'Giữ để nói',
               enabled: !_busy,
               onPartial: (t) => setState(() => _text.text = t),
-              onFinal: _send,
+              onFinal: (t) => t.trim().isEmpty
+                  ? ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn giữ nút rồi nói lại nhé!')
+                  : _send(t),
             ),
             const SizedBox(width: 8),
             Expanded(

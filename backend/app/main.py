@@ -27,7 +27,7 @@ from .config import TIERS, settings
 from .models import (DeviceRegistration, FriendRequest, FriendResponse, MysteryBox, Owl, ParentAnswer,
                      ParentReport, ProblemBrief, ReportItem,
                      SelectRequest, SessionRef, StartResponse, TtsRequest, TurnRequest, TurnResponse)
-from . import timing, tts
+from . import speech, timing, tts
 from .pipeline import friend, guard, safety, solver, tutor
 from .providers import request_keys, router
 from .providers.base import ProviderError, ProviderRefusal
@@ -422,6 +422,25 @@ def tts_say(req: TtsRequest) -> Response:
         log.warning("TTS lỗi: %s", e)
         raise HTTPException(503, "Không tạo được giọng") from e
     return Response(wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=604800"})
+
+
+@app.post("/v1/stt", dependencies=[Depends(require_app)])
+def stt(audio: UploadFile = File(...), lang: str = Form("vi")) -> dict:
+    """🎤 Chép lời bé nói thành chữ (app gửi khi máy tính bảng không có dịch vụ nhận giọng nói).
+    Không lưu âm thanh."""
+    data = audio.file.read(3_000_001)
+    if len(data) > 3_000_000:
+        raise HTTPException(413, "Đoạn ghi âm dài quá")
+    if len(data) < 3_000:  # < ~0,1 giây – bé chưa nói gì
+        return {"text": ""}
+    if not speech.available():
+        raise HTTPException(503, "Máy chủ chưa bật nhận giọng nói")
+    try:
+        text = speech.transcribe(data, audio.filename or "speech.wav", lang)
+    except Exception as e:  # noqa: BLE001
+        log.warning("STT lỗi: %s", e)
+        raise HTTPException(503, "Einstein chưa nghe được, bạn nói lại nhé") from e
+    return {"text": text[:500]}
 
 
 @app.post("/v1/friend/chat", response_model=FriendResponse, dependencies=[Depends(require_app)])

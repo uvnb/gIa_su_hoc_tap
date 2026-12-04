@@ -212,6 +212,24 @@ class ApiClient {
     } catch (_) {}
   }
 
+  /// 🎤 Chép lời bé nói thành chữ (máy tính bảng không có dịch vụ nhận giọng nói). Lỗi → null.
+  Future<String?> stt(Uint8List audio, {String lang = 'vi', String filename = 'speech.wav'}) async {
+    try {
+      final r = await _dio.post<Map<String, dynamic>>(
+        '/v1/stt',
+        data: FormData.fromMap({
+          'lang': lang,
+          'audio': MultipartFile.fromBytes(audio, filename: filename),
+        }),
+        options: Options(receiveTimeout: const Duration(seconds: 25), sendTimeout: const Duration(seconds: 20)),
+      );
+      return (r.data?['text'] as String?)?.trim();
+    } catch (e) {
+      debugPrint('STT máy chủ lỗi: $e');
+      return null;
+    }
+  }
+
   /// Giọng Einstein tự nhiên (Piper vais1000) do máy chủ đọc một câu → byte WAV; lỗi/mất mạng → null.
   /// Không thử lại: app sẽ tự tạo giọng trên máy.
   Future<Uint8List?> tts(String text, {double speed = 1.0, double pitch = 1.0, String voice = 'f'}) async {

@@ -64,6 +64,7 @@ class TtsService with WidgetsBindingObserver {
       return ok;
     });
     if (!kIsWeb) {
+      AudioPlayer.preparationTimeout = const Duration(seconds: 5); // mặc định 30 s: lỗi hiếm cũng không treo lâu
       final p = AudioPlayer();
       _player = p;
       p.onPlayerComplete.listen((_) => _donePlaying());
@@ -290,13 +291,27 @@ class TtsService with WidgetsBindingObserver {
     }
   }
 
+  /// Đang mở file giọng (MediaPlayer "prepare"). KHÔNG được stop() lúc này: thư viện sẽ giải phóng trình phát,
+  /// tín hiệu "đã sẵn sàng" không bao giờ tới → treo 30 giây, mọi câu sau phải chờ (Einstein im lặng).
+  bool _preparing = false;
+
   Future<void> _playFile(AudioPlayer player, String path, int gen) async {
     final done = Completer<void>();
     _playing = done;
-    speaking.value = true; // Einstein "đang nói" đúng lúc tiếng phát (không phải lúc còn chờ tải giọng)
     // thời lượng = (kích thước - 44 byte đầu) / 2 byte / số mẫu mỗi giây (giọng nữ 22050, giọng nam 16000)
     final ms = ((File(path).lengthSync() - 44) / 2 / (wavSampleRate(path) / 1000)).round();
-    await player.play(DeviceFileSource(path), volume: 1.0);
+    _preparing = true;
+    try {
+      await player.setSource(DeviceFileSource(path)).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('Giọng Einstein: không mở được file giọng: $e');
+      return;
+    } finally {
+      _preparing = false;
+    }
+    if (gen != _gen) return; // đã có câu mới trong lúc mở file → bỏ câu này, không phát
+    speaking.value = true; // Einstein "đang nói" đúng lúc tiếng phát (không phải lúc còn chờ tải giọng)
+    await player.resume();
     await done.future.timeout(Duration(milliseconds: ms + 2500), onTimeout: () {});
     if (identical(_playing, done)) _playing = null;
   }
@@ -308,7 +323,8 @@ class TtsService with WidgetsBindingObserver {
 
   Future<void> _stopOutput() async {
     try {
-      await _player?.stop();
+      // Đang mở file thì để mở xong (≤ vài trăm ms) – câu đó tự bỏ vì _gen đã đổi.
+      if (!_preparing) await _player?.stop();
     } catch (_) {}
     _donePlaying();
     try {

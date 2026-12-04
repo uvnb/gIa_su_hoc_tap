@@ -43,7 +43,7 @@ class _MicButtonState extends ConsumerState<MicButton> {
   late final _stt = ref.read(sttProvider);
 
   Future<void> _down() async {
-    if (!widget.enabled) return;
+    if (!widget.enabled || _stt.transcribing.value) return; // đang chép lời lượt trước
     if (isInsecureWebContext) {
       // Trình duyệt chặn micro trên trang http:// → hướng dẫn bố mẹ bật một lần.
       ref.read(ttsProvider).say('Micro chưa bật. Nhờ bố mẹ bật giúp nhé!');
@@ -140,8 +140,12 @@ class _MicButtonState extends ConsumerState<MicButton> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(_held ? '👂 Thả tay khi nói xong' : '👆 ${widget.label}',
-            style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
+        ValueListenableBuilder<bool>(
+          valueListenable: stt.transcribing,
+          builder: (_, busy, __) => Text(
+              _held ? '👂 Thả tay khi nói xong' : (busy ? '⏳ Einstein đang nghe…' : '👆 ${widget.label}'),
+              style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
+        ),
       ],
     );
   }
