@@ -70,7 +70,19 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
       _subject = s;
       if (!s.terms.contains(_term)) _term = currentTerm(s.terms);
     });
-    ref.read(ttsProvider).say('Môn ${s.name}.');
+    final tts = ref.read(ttsProvider);
+    switch (s.key) {
+      case 'math':
+        tts.say('Môn Toán.');
+      case 'vietnamese':
+        tts.say('Môn Tiếng Việt.');
+      case 'english':
+        tts.say('Môn Tiếng Anh.');
+      case 'science':
+        tts.say('Môn Khoa học.');
+      default:
+        tts.say('Môn Lịch sử và Địa lí.');
+    }
     _schedulePrefetch();
   }
 

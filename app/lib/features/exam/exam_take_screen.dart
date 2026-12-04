@@ -54,7 +54,12 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
       if (_left.isNegative) {
         _submit(auto: true);
       } else if (widget.draft.answers.isEmpty) {
-        _tts.say('Bắt đầu làm bài! Bạn có ${_exam.minutes} phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
+        // câu cố định (không ghép biến) → có sẵn giọng, Einstein nói ngay
+        if (_exam.minutes == 35) {
+          _tts.say('Bắt đầu làm bài! Bạn có 35 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
+        } else {
+          _tts.say('Bắt đầu làm bài! Bạn có 40 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
+        }
       } else {
         _tts.say('Làm tiếp nào! Bạn còn ${_left.inMinutes} phút.');
       }
