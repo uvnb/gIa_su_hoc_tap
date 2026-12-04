@@ -328,12 +328,46 @@ def prefetch_count() -> int:
     return _prefetched
 
 
-def prefetch(say: str, max_parts: int = 2) -> None:
+_INLINE_POOL = None
+
+
+def inline_first(say: str, timeout: float = 3.0) -> dict:
+    """Tạo NGAY tiếng câu đầu để gửi KÈM câu trả lời ({"audio": base64 WAV, "audio_text": câu}).
+
+    Trước đây app nhận chữ rồi mới xin /v1/tts; Vercel hay đưa yêu cầu đó tới máy chủ con khác (chưa có tiếng
+    tạo sẵn, có khi chưa nạp giọng) → bé chờ tiếng 3–5 giây. Gửi kèm thì nhận chữ là có tiếng ngay.
+    Câu thứ hai vẫn tạo sẵn ở nền. Không có x-voice / lỗi / quá [timeout] → {} (app tự xin như cũ)."""
+    global _INLINE_POOL
+    voice = voice_ctx.get()
+    if not voice or not say or _failed or model_dir() is None:
+        return {}
+    parts = speech_parts(say)
+    if not parts:
+        return {}
+    speed, pitch, vid = voice
+    if _INLINE_POOL is None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _INLINE_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="tts-inline")
+    import base64
+    import contextvars
+
+    fut = _INLINE_POOL.submit(contextvars.copy_context().run, synth_wav, parts[0], speed, pitch, vid)
+    prefetch(say, skip=1)  # câu thứ hai: nền
+    try:
+        wav = fut.result(timeout=timeout)
+    except Exception as e:  # noqa: BLE001 – chậm/lỗi: app tự xin sau (câu này vẫn đang tạo → vào bộ đệm)
+        log.info("inline tts bỏ qua: %s", e)
+        return {}
+    return {"audio": base64.b64encode(wav).decode("ascii"), "audio_text": parts[0]}
+
+
+def prefetch(say: str, max_parts: int = 2, skip: int = 0) -> None:
     """Tạo sẵn giọng cho 1–2 câu đầu (chạy nền). Chỉ khi app có gửi x-voice và máy chủ có giọng."""
     voice = voice_ctx.get()
     if not voice or not say or _failed or model_dir() is None:
         return
-    parts = speech_parts(say)[:max_parts]
+    parts = speech_parts(say)[skip:max_parts]
     if not parts:
         return
     speed, pitch, vid = voice

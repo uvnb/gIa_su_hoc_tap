@@ -171,13 +171,29 @@ class NeuralTts {
 
   /// Tạo (hoặc lấy từ bộ nhớ đệm) file WAV cho một câu. [speed] > 1 nói nhanh hơn,
   /// [pitch] > 1 giọng cao, trong trẻo hơn. Trả null nếu không tạo được.
+  /// Tên file bộ đệm của một câu (giọng nữ giữ khóa cũ để dùng lại file đã có).
+  String _key(String text, double speed, double pitch, String v) => cacheKey(
+      '$_version${v == 'f' ? '' : '|$v'}|${speed.toStringAsFixed(2)}|${pitch.toStringAsFixed(2)}|$text');
+
+  /// Cất sẵn file giọng máy chủ gửi kèm câu trả lời → lần đọc câu này phát ngay.
+  void store(String text, Uint8List wav, {double speed = 1.0, double pitch = 1.0, String voice = 'f'}) {
+    if (_cacheDir.isEmpty || wav.length <= 44 || String.fromCharCodes(wav.sublist(0, 4)) != 'RIFF') return;
+    try {
+      final path = '$_cacheDir/${_key(text, speed, pitch, voice)}.wav';
+      if (File(path).existsSync()) return;
+      final tmp = File('$path.tmp');
+      tmp.writeAsBytesSync(wav, flush: true);
+      tmp.renameSync(path);
+    } catch (e) {
+      debugPrint('Không cất được giọng gửi kèm: $e');
+    }
+  }
+
   /// [cloudOnly]: chỉ xin máy chủ (tạo sẵn ở nền) – không bao giờ bắt máy tính bảng tự tạo giọng.
   Future<String?> synthFile(String text,
       {double speed = 1.0, double pitch = 1.0, String voice = 'f', bool cloudOnly = false}) async {
     if (_cacheDir.isEmpty) return null;
-    // Giọng nữ giữ khóa cũ (dùng lại file đã có); giọng nam thêm mã giọng vào khóa.
-    String keyFor(String v) => cacheKey(
-        '$_version${v == 'f' ? '' : '|$v'}|${speed.toStringAsFixed(2)}|${pitch.toStringAsFixed(2)}|$text');
+    String keyFor(String v) => _key(text, speed, pitch, v);
     var path = '$_cacheDir/${keyFor(voice)}.wav';
     final f = File(path);
     if (f.existsSync() && f.lengthSync() > 44) {

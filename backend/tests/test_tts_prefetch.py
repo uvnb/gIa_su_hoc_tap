@@ -97,3 +97,33 @@ def test_giong_khac_nhau_khong_dung_chung_bo_dem(monkeypatch):
     b = tts.synth_wav("Câu giống nhau.", 1.0, 1.0, "m45")
     c = tts.synth_wav("Câu giống nhau.", 1.0, 1.0, "m45")
     assert used == [("f", 0), ("m", 45)] and a != b and b == c
+
+
+def test_gui_kem_tieng_cau_dau(monkeypatch):
+    """Có x-voice → câu trả lời kèm tiếng câu đầu (base64 WAV) đúng câu app sẽ đọc; câu sau tạo nền."""
+    import base64
+
+    made = []
+
+    class FakeEngine:
+        def generate(self, text, sid=0, speed=1.0):
+            made.append(text)
+
+            class A:
+                samples = [0.1] * 160
+                sample_rate = 16000
+            return A()
+
+    monkeypatch.setattr(tts, "model_dir", lambda kind="f": Path("."))
+    monkeypatch.setattr(tts, "_get_engine", lambda kind="f": FakeEngine())
+    tts._cache.clear()
+    say = "Bạn giỏi quá! 🎉 Bạn kể Einstein nghe vì sao nhé?"
+    assert tts.inline_first(say) == {}  # app cũ (không gửi x-voice) → không kèm
+    tok = tts.voice_ctx.set((1.0, 1.0, "m45"))
+    try:
+        v = tts.inline_first(say)
+    finally:
+        tts.voice_ctx.reset(tok)
+    assert v["audio_text"] == "Bạn giỏi quá!" == tts.speech_parts(say)[0]
+    wav = base64.b64decode(v["audio"])
+    assert wav[:4] == b"RIFF" and "Bạn giỏi quá!" in made

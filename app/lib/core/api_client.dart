@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -41,6 +42,29 @@ class ApiClient {
           headers: {'x-app-secret': appSecret, ...aiHeaders},
         )) {
     tuneDio(_dio);
+    // Máy chủ gửi KÈM tiếng câu đầu (owl.audio / audio) → cất vào bộ đệm giọng, Einstein nói ngay khi hiện chữ.
+    _dio.interceptors.add(InterceptorsWrapper(onResponse: (r, h) {
+      _takeVoice(r.data);
+      h.next(r);
+    }));
+  }
+
+  /// Gắn trong main.dart: (câu, byte WAV) → bộ đệm giọng của TtsService.
+  static void Function(String sentence, Uint8List wav)? voiceSeed;
+
+  static void _takeVoice(Object? data) {
+    if (data is! Map) return;
+    final owl = data['owl'];
+    final src = owl is Map ? owl : data;
+    final audio = src['audio'], text = src['audio_text'];
+    if (audio is String && audio.isNotEmpty && text is String && text.isNotEmpty) {
+      try {
+        voiceSeed?.call(text, base64Decode(audio));
+      } catch (e) {
+        debugPrint('Tiếng gửi kèm lỗi: $e');
+      }
+      src.remove('audio'); // khỏi giữ ~100 KB trong bộ nhớ
+    }
   }
 
   final Dio _dio;

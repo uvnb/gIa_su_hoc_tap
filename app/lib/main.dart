@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_router.dart';
+import 'core/api_client.dart';
 import 'core/common_phrases.g.dart';
 import 'core/kiosk.dart';
 import 'core/local_store.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   // Einstein nói → nhạc nền nhỏ lại cho bé nghe rõ.
   tts.speaking.addListener(() => music.duck(tts.speaking.value));
   final parentVoice = ParentVoiceService(store, tts, music);
+  ApiClient.voiceSeed = tts.seed; // tiếng câu đầu gửi kèm câu trả lời → phát ngay
   // Tạo sẵn giọng cho các câu cố định (chạy nền khi app đã mở xong) → lần sau Einstein nói là phát ngay,
   // chữ và tiếng ra cùng lúc. Đổi giọng trong Góc phụ huynh thì tự tạo lại.
   tts.warmPhrases = [

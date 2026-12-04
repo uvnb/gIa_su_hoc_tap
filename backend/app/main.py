@@ -160,8 +160,9 @@ def _load(session_id: str) -> dict:
 
 def _turn_resp(out: dict) -> TurnResponse:
     o = out["owl"]
-    tts.prefetch(o["say"])  # tạo sẵn giọng đọc trong lúc câu trả lời đang về tới app
-    return TurnResponse(owl=Owl(say=o["say"], mood=o.get("mood", "asking")), hint_level=out["hint_level"],
+    # tiếng câu đầu gửi kèm (câu sau tạo sẵn ở nền) – app nhận chữ là có tiếng ngay
+    return TurnResponse(owl=Owl(say=o["say"], mood=o.get("mood", "asking"), **tts.inline_first(o["say"])),
+                        hint_level=out["hint_level"],
                         state=out["state"], stars_earned=out.get("stars_earned", 0),
                         ui_actions=out.get("ui_actions", []), fun_question=out.get("fun_question", ""))
 
@@ -326,11 +327,10 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
     briefs = [ProblemBrief(id=p["id"], text=p["text"]) for p in problems]
     if len(problems) == 1:
         say = _activate(sess, problems[0])
-        tts.prefetch(say)
         store.save(sid, sess)
         return StartResponse(session_id=sid, readable=True, problem_display=problems[0]["text"], problems_found=1,
                              problems=briefs, subject=subject, mode=problems[0]["mode"],
-                             owl=Owl(say=say, mood="asking"), state="tutoring")
+                             owl=Owl(say=say, mood="asking", **tts.inline_first(say)), state="tutoring")
     store.save(sid, sess)
     return StartResponse(session_id=sid, readable=True, problems_found=len(problems), problems=briefs,
                          needs_selection=True, subject=subject, state="selecting",
@@ -348,12 +348,12 @@ def select(body: SelectRequest):
     # Đổi câu → làm lại từ đầu với câu mới
     sess.update(hint_level=0, max_hint_level=0, stuck=0, turns=0, history=[], tool_shown=False, stars=0)
     say = _activate(sess, prob)
-    tts.prefetch(say)
     store.save(body.session_id, sess)
     return StartResponse(session_id=body.session_id, readable=True, problem_display=prob["text"],
                          problems_found=len(sess["problems"]),
                          problems=[ProblemBrief(id=p["id"], text=p["text"]) for p in sess["problems"]],
-                         subject=sess["subject"], mode=prob["mode"], owl=Owl(say=say, mood="asking"), state="tutoring")
+                         subject=sess["subject"], mode=prob["mode"], owl=Owl(say=say, mood="asking", **tts.inline_first(say)),
+                         state="tutoring")
 
 
 @app.post("/v1/session/confirm", response_model=TurnResponse, dependencies=[Depends(require_app)])
@@ -465,9 +465,8 @@ def friend_chat(body: FriendRequest):
             sess["safety_flags"].append(out["flag"])
             log.warning("Góc tâm sự: cảnh báo %s (thiết bị %s…)", out["flag"], body.device_id[:6])
         store.save(sid, sess)
-    tts.prefetch(out["say"])
     return FriendResponse(say=out["say"], owl_mood=out["owl_mood"], suggest_breathing=out["suggest_breathing"],
-                          crisis=out.get("crisis", ""), hotline=out.get("hotline", ""))
+                          crisis=out.get("crisis", ""), hotline=out.get("hotline", ""), **tts.inline_first(out["say"]))
 
 
 @app.get("/v1/mystery-box", response_model=MysteryBox, dependencies=[Depends(require_app)])

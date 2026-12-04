@@ -15,6 +15,9 @@ State = Literal["selecting", "confirming", "tutoring", "solved", "explaining", "
 class Owl(BaseModel):
     say: str
     mood: Mood = "asking"
+    # Tiếng câu đầu gửi kèm (base64 WAV) + đúng câu đó – app phát ngay, khỏi xin /v1/tts
+    audio: str = ""
+    audio_text: str = ""
 
 
 class ProblemBrief(BaseModel):
@@ -144,3 +147,5 @@ class FriendResponse(BaseModel):
     suggest_breathing: bool = False
     crisis: str = ""  # self_harm | abuse | "" – app hiện thẻ "nói với người lớn + gọi 111"
     hotline: str = ""
+    audio: str = ""  # tiếng câu đầu (base64 WAV) gửi kèm
+    audio_text: str = ""

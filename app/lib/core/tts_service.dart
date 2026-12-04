@@ -107,6 +107,10 @@ class TtsService with WidgetsBindingObserver {
     if (changed) unawaited(warmUp()); // giọng mới → tạo sẵn lại các câu cố định
   }
 
+  /// Cất tiếng câu đầu máy chủ gửi kèm câu trả lời (đúng tốc độ/cao độ/giọng app đang dùng – cùng x-voice).
+  void seed(String sentence, Uint8List wav) =>
+      _neural.store(sentence, wav, speed: _neuralSpeed, pitch: _neuralPitch, voice: _neuralVoice);
+
   // ------------------------------------------------------------------ hình & tiếng ra CÙNG LÚC
   /// Chuẩn bị sẵn tiếng cho câu đầu của [text] (xin máy chủ / lấy bộ nhớ đệm). Gọi TRƯỚC khi hiện chữ
   /// rồi mới [say] → chữ hiện và tiếng phát cùng lúc, không còn "hình trước, tiếng sau".
