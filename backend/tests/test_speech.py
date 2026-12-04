@@ -38,3 +38,11 @@ def test_stt_loi_ai_tra_503(monkeypatch):
     monkeypatch.setattr(speech, "transcribe", boom)
     r = TestClient(app).post("/v1/stt", files={"audio": ("s.wav", bytes(9000), "audio/wav")}, headers=_hdr())
     assert r.status_code == 503
+
+
+def test_loc_cau_bia_khi_im_lang():
+    assert speech._bogus("Hãy subscribe cho kênh Ghiền Mì Gõ để không bỏ lỡ những video hấp dẫn")
+    assert speech._bogus("Học sinh tiểu học Việt Nam đang trả lời gia sư Einstein về bài học.")
+    assert speech._bogus("12 cộng 5 bằng 17.")
+    assert not speech._bogus("con nghĩ là 12 cộng 5 bằng 18")
+    assert not speech._bogus("vì muối tan được trong nước còn cát không tan được trong nước.")

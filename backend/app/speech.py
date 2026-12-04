@@ -16,9 +16,26 @@ log = logging.getLogger("cutomo.speech")
 
 MODELS = [os.getenv("STT_MODEL", "gpt-4o-mini-transcribe"), "whisper-1"]
 # Gợi ý ngữ cảnh: bé tiểu học nói về bài học → chép số bằng chữ số, đúng chính tả tiếng Việt.
-PROMPT_VI = ("Học sinh tiểu học Việt Nam đang trả lời gia sư Einstein về bài học: toán, tiếng Việt, khoa học. "
-             "Viết số bằng chữ số, ví dụ 12 cộng 5 bằng 17.")
-PROMPT_EN = "A Vietnamese primary-school child practising simple English words and sentences."
+# Gợi ý NGẮN (gợi ý dài bị mô hình nhại lại nguyên văn khi đoạn ghi im lặng – gặp ngày 04/12).
+PROMPT_VI = "12 cộng 5 bằng 17."
+PROMPT_EN = "Hello. Apple."
+
+# Câu mô hình hay "bịa" khi không nghe thấy gì (Whisper học từ phụ đề YouTube) → coi như chưa nghe rõ.
+_HALLUCINATIONS = [
+    "subscribe", "đăng ký kênh", "ghiền mì gõ", "theo dõi kênh", "cảm ơn các bạn đã theo dõi",
+    "hẹn gặp lại các bạn", "video tiếp theo", "không bỏ lỡ", "like và share", "bấm chuông",
+    "học sinh tiểu học việt nam", "gia sư einstein", "viết số bằng chữ số", "thanks for watching",
+    "thank you for watching", "please subscribe", "vietnamese primary-school child",
+]
+
+
+def _bogus(text: str) -> bool:
+    t = " ".join(text.lower().split())
+    if not t:
+        return False
+    if t.rstrip(".") in ("12 cộng 5 bằng 17", "hello. apple", "hello apple"):
+        return True  # nhại nguyên câu gợi ý
+    return any(h in t for h in _HALLUCINATIONS)
 
 _client = None
 
@@ -50,6 +67,9 @@ def _one(model: str, audio: bytes, filename: str, lang: str) -> str:
         raise
     timing.record("stt", time.perf_counter() - t0, model)
     text = (getattr(r, "text", "") or "").strip()
+    if _bogus(text):
+        log.info("stt %s: bỏ câu bịa (%d ký tự)", model, len(text))
+        return ""
     log.info("stt %s: %d byte → %d ký tự", model, len(audio), len(text))
     return text
 

@@ -117,6 +117,7 @@ class SttService {
   void Function(String, bool)? _onResult;
   Timer? _maxTimer;
   bool _starting = false; // đang mở micro
+  double _peak = -160; // tiếng to nhất trong lần ghi (dBFS) – quá nhỏ = bé chưa nói gì
   final _recClock = Stopwatch();
   String _recExt = 'm4a';
   static bool _aacBroken = false; // máy không ghi được AAC → dùng WAV
@@ -163,6 +164,7 @@ class SttService {
         );
         _recExt = 'wav';
       }
+      _peak = -160;
       _recClock
         ..reset()
         ..start();
@@ -170,7 +172,10 @@ class SttService {
       await _amp?.cancel();
       _amp = rec
           .onAmplitudeChanged(const Duration(milliseconds: 120))
-          .listen((a) => level.value = ((a.current + 50) / 5).clamp(0.0, 10.0).toDouble());
+          .listen((a) {
+        if (a.current > _peak) _peak = a.current;
+        level.value = ((a.current + 50) / 5).clamp(0.0, 10.0).toDouble();
+      });
       listening.value = true;
       _maxTimer?.cancel();
       _maxTimer = Timer(const Duration(seconds: 20), () => _finishRecording(send: true)); // tối đa 20 giây
@@ -219,6 +224,12 @@ class SttService {
     if (!send || cb == null) return;
     if (bytes == null || bytes.length < 600 || heldMs < 350) {
       cb('', true); // chưa tới ~0,35 giây – bé chưa nói gì
+      return;
+    }
+    if (_peak < -45) {
+      // cả đoạn gần như im lặng → khỏi gửi (máy chủ hay "bịa" chữ khi không nghe thấy gì)
+      debugPrint('STT: im lặng (to nhất ${_peak.toStringAsFixed(0)} dB, $heldMs ms) → không gửi');
+      cb('', true);
       return;
     }
     transcribing.value = true;
