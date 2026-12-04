@@ -11,7 +11,7 @@ import 'english_content.dart';
 import 'english_progress.dart';
 
 /// 🏝️ Đảo Tiếng Anh: chọn chủ đề (chào hỏi, màu sắc, số đếm, con vật…) → học từ, nghe, ghép chữ, nói.
-/// Bé cũng chụp bài / hỏi Cú bằng môn Tiếng Anh từ đây.
+/// Bé cũng chụp bài / hỏi Einstein bằng môn Tiếng Anh từ đây.
 class EnglishIslandScreen extends ConsumerStatefulWidget {
   const EnglishIslandScreen({super.key});
 
@@ -87,7 +87,7 @@ class _EnglishIslandScreenState extends ConsumerState<EnglishIslandScreen> {
                           () => context.push('/capture', extra: 'english')),
                       const SizedBox(height: 10),
                       _sideButton(
-                          '🎤', 'Hỏi Cú Tiếng Anh', AppColors.sky, () => context.push('/ask', extra: 'english')),
+                          '🎤', 'Hỏi Einstein Tiếng Anh', AppColors.sky, () => context.push('/ask', extra: 'english')),
                     ]),
                   ),
                   SizedBox(width: compact ? 12 : 20),

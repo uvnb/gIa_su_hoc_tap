@@ -31,7 +31,7 @@ class GameTimeState {
     if (!enabled) return 'Bố mẹ đang tắt trò chơi.';
     if (bedtime) return 'Tới giờ đi ngủ rồi!';
     if (studyNeededSeconds > 0) {
-      return 'Học thêm ${(studyNeededSeconds / 60).ceil()} phút với Cú để mở trò chơi nhé!';
+      return 'Học thêm ${(studyNeededSeconds / 60).ceil()} phút với Einstein để mở trò chơi nhé!';
     }
     if (timeUp) return 'Hết giờ chơi hôm nay rồi. Mai chơi tiếp nhé!';
     return null;

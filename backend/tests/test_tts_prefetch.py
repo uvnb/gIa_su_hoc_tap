@@ -10,22 +10,24 @@ def test_chuan_hoa_giong_app():
         "8 > 5": "8 lớn hơn 5", "dài 12 cm": "dài 12 xăng-ti-mét", "50%": "50 phần trăm",
         "Câu 1: Mẹ có 5 quả cam": "Câu 1: Mẹ có 5 quả cam", "lúc 10:30": "lúc 10:30", "lớp 2-3 tuổi": "lớp 2-3 tuổi",
         "5 mét": "5 mét", "**Giỏi lắm!**": "Giỏi lắm!",
+        "Einstein nghe đây!": "Anh xờ tanh nghe đây!",
+        "Chào mừng đến Albert Einstein.": "Chào mừng đến An bớt Anh xờ tanh.",
     }
     for src, want in cases.items():
         assert tts.normalize_vietnamese(src) == want, src
 
 
 def test_tach_cau_giong_app():
-    assert tts.split_sentences("Chào bạn nhỏ! Tớ là Cú Tò Mò. Hôm nay mình cùng học nhé.") == [
-        "Chào bạn nhỏ!", "Tớ là Cú Tò Mò.", "Hôm nay mình cùng học nhé."]
+    assert tts.split_sentences("Chào bạn nhỏ! Tớ là Einstein Tò Mò. Hôm nay mình cùng học nhé.") == [
+        "Chào bạn nhỏ!", "Tớ là Einstein Tò Mò.", "Hôm nay mình cùng học nhé."]
     assert tts.split_sentences("Giỏi quá!") == ["Giỏi quá!"]
     assert tts.split_sentences("  ...  ") == []
     assert tts.split_sentences("Số 1.5 nhé, rồi bạn nghĩ tiếp.") == ["Số 1.5 nhé, rồi bạn nghĩ tiếp."]
 
 
 def test_bo_emoji_va_khong_tao_khi_thieu_giong(monkeypatch):
-    assert tts.speech_parts("Bạn tự tìm ra rồi! 🎉 Bạn kể Cú nghe vì sao nhé?") == [
-        "Bạn tự tìm ra rồi!", "Bạn kể Cú nghe vì sao nhé?"]
+    assert tts.speech_parts("Bạn tự tìm ra rồi! 🎉 Bạn kể Einstein nghe vì sao nhé?") == [
+        "Bạn tự tìm ra rồi!", "Bạn kể Anh xờ tanh nghe vì sao nhé?"]
     called = []
     monkeypatch.setattr(tts, "synth_wav", lambda *a: called.append(a))
     tts.prefetch("Xin chào bạn nhỏ.")  # không có x-voice → không làm gì

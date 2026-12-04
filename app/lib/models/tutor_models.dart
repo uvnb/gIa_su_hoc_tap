@@ -162,7 +162,7 @@ class ParentReport {
       );
 }
 
-/// Câu trả lời của Cú trong Góc tâm sự.
+/// Câu trả lời của Einstein trong Góc tâm sự.
 class FriendReply {
   final String say;
   final String owlMood;

@@ -7,7 +7,7 @@ import '../../core/providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/owl_view.dart';
 
-/// FR-51 / FR-52: hết giờ học hoặc tới giờ ngủ → Cú "đi ngủ", khóa phiên mới.
+/// FR-51 / FR-52: hết giờ học hoặc tới giờ ngủ → Einstein "đi ngủ", khóa phiên mới.
 /// Chỉ bố mẹ (qua mã PIN) mới mở thêm giờ được.
 class SleepScreen extends ConsumerStatefulWidget {
   const SleepScreen({super.key, this.reason = 'limit'});
@@ -22,7 +22,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
   void initState() {
     super.initState();
     if (widget.reason == 'game') {
-      // Lời nhắc của bố mẹ (nếu đã ghi âm) thay cho giọng Cú.
+      // Lời nhắc của bố mẹ (nếu đã ghi âm) thay cho giọng Einstein.
       final child = ref.read(activeChildProvider);
       ref.read(parentVoiceProvider).play('time_up', childId: child?.id, cooldown: Duration.zero).then((played) {
         if (!played) {
@@ -32,8 +32,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
       return;
     }
     ref.read(ttsProvider).say(widget.reason == 'bedtime'
-        ? 'Tới giờ đi ngủ rồi! Cú đi ngủ đây. Chúc bạn ngủ ngon nhé!'
-        : 'Hôm nay bạn học chăm lắm rồi! Cú đi ngủ đây, mai mình học tiếp nhé!');
+        ? 'Tới giờ đi ngủ rồi! Einstein đi ngủ đây. Chúc bạn ngủ ngon nhé!'
+        : 'Hôm nay bạn học chăm lắm rồi! Einstein đi ngủ đây, mai mình học tiếp nhé!');
   }
 
   @override
@@ -53,7 +53,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(bedtime ? '🌙 Tới giờ ngủ rồi' : (game ? '🎮 Hết giờ chơi rồi' : '😴 Cú buồn ngủ quá'),
+                  Text(bedtime ? '🌙 Tới giờ ngủ rồi' : (game ? '🎮 Hết giờ chơi rồi' : '😴 Einstein buồn ngủ quá'),
                       style: titleStyle(44, Colors.white)),
                   const SizedBox(height: 12),
                   SizedBox(

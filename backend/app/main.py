@@ -1,4 +1,4 @@
-"""Cú Brain – backend FastAPI của app Albert Einstein.
+"""Einstein Brain – backend FastAPI của app Albert Einstein.
 
 Chạy:  uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
 """
@@ -179,7 +179,7 @@ def _new_session(device_id: str, child_id: str, nickname: str, grade: int, subje
 
 
 def _activate(sess: dict, problem: dict) -> str:
-    """Vào bài NGAY: Cú nói luôn câu hướng dẫn đầu tiên (do AI giải bài soạn sẵn trong cùng lần gọi),
+    """Vào bài NGAY: Einstein nói luôn câu hướng dẫn đầu tiên (do AI giải bài soạn sẵn trong cùng lần gọi),
     không bắt bé xác nhận đề hay kể lại đề trước. Câu hướng dẫn vẫn qua bộ chống lộ đáp án."""
     sess["problem"] = problem
     sess["state"] = "tutoring"
@@ -310,13 +310,13 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
         result = solver.solve(jpeg, question_text, grade, subject, PROMPTS, provider, tier)
     except ProviderRefusal:
         return StartResponse(readable=False, state="unreadable",
-                             owl=Owl(say="Cú chưa giúp được bài này. Bạn hỏi bố mẹ hoặc thầy cô nhé!", mood="encouraging"))
+                             owl=Owl(say="Einstein chưa giúp được bài này. Bạn hỏi bố mẹ hoặc thầy cô nhé!", mood="encouraging"))
     except (ProviderError, ValueError) as e:
         log.error("solver lỗi: %s", e)
-        raise HTTPException(503, "Cú đang bận, thử lại sau nhé")
+        raise HTTPException(503, "Einstein đang bận, thử lại sau nhé")
     if not result.get("readable") or not result.get("problems"):
-        say = ("Ảnh hơi mờ, Cú chưa đọc được. Mình chụp lại gần hơn và sáng hơn nhé!" if jpeg
-               else "Cú chưa hiểu câu hỏi này. Bạn đọc lại rõ hơn, hoặc nhờ bố mẹ gõ giúp nhé!")
+        say = ("Ảnh hơi mờ, Einstein chưa đọc được. Mình chụp lại gần hơn và sáng hơn nhé!" if jpeg
+               else "Einstein chưa hiểu câu hỏi này. Bạn đọc lại rõ hơn, hoặc nhờ bố mẹ gõ giúp nhé!")
         return StartResponse(readable=False, state="unreadable", owl=Owl(say=say, mood="encouraging"))
     problems = result["problems"]
     sid, sess = _new_session(device_id, child_id, child_nickname, grade, subject, provider, tier, problems)
@@ -355,7 +355,7 @@ def select(body: SelectRequest):
 
 @app.post("/v1/session/confirm", response_model=TurnResponse, dependencies=[Depends(require_app)])
 def confirm(body: SessionRef):
-    """FR-15: bạn nhỏ bấm "Đúng rồi" → Cú bắt đầu hỏi gợi mở (L0)."""
+    """FR-15: bạn nhỏ bấm "Đúng rồi" → Einstein bắt đầu hỏi gợi mở (L0)."""
     sess = _load(body.session_id)
     if not sess.get("problem"):
         raise HTTPException(409, "Chưa chọn câu")
@@ -378,7 +378,7 @@ def turn(body: TurnRequest):
 
 @app.post("/v1/session/scratch", response_model=TurnResponse, dependencies=[Depends(require_app)])
 def scratch(session_id: str = Form(...), image: UploadFile = File(...)):
-    """FR-23: "Cú xem giúp" bảng nháp."""
+    """FR-23: "Einstein xem giúp" bảng nháp."""
     sess = _load(session_id)
     if not sess.get("problem"):
         raise HTTPException(409, "Chưa chọn câu")
@@ -397,7 +397,7 @@ def challenge(body: SessionRef):
         raise HTTPException(409, "Chưa có bài gốc")
     prob = solver.generate_challenge(old["problem"], old["grade"], PROMPTS, old.get("provider"), old.get("tier"))
     if not prob:
-        raise HTTPException(503, "Cú chưa nghĩ ra thử thách, thử lại sau nhé")
+        raise HTTPException(503, "Einstein chưa nghĩ ra thử thách, thử lại sau nhé")
     sid, sess = _new_session(old["device_id"], old["child_id"], old["nickname"], old["grade"], old["subject"],
                              old.get("provider"), old.get("tier"), [prob])
     sess["problem"] = prob
@@ -410,7 +410,7 @@ def challenge(body: SessionRef):
 
 @app.post("/v1/tts", dependencies=[Depends(require_app)])
 def tts_say(req: TtsRequest) -> Response:
-    """Giọng Cú tự nhiên (Piper vais1000) cho một câu → WAV. App lưu lại, lần sau phát ngay."""
+    """Giọng Einstein tự nhiên (Piper vais1000) cho một câu → WAV. App lưu lại, lần sau phát ngay."""
     if not tts.available():
         raise HTTPException(503, "Máy chủ chưa có giọng tự nhiên")
     try:
@@ -423,7 +423,7 @@ def tts_say(req: TtsRequest) -> Response:
 
 @app.post("/v1/friend/chat", response_model=FriendResponse, dependencies=[Depends(require_app)])
 def friend_chat(body: FriendRequest):
-    """💛 Góc tâm sự: Cú lắng nghe như một người bạn (nhiều lớp an toàn – xem pipeline/friend.py).
+    """💛 Góc tâm sự: Einstein lắng nghe như một người bạn (nhiều lớp an toàn – xem pipeline/friend.py).
     KHÔNG lưu nội dung; chỉ ghi số lượt, tâm trạng và loại cảnh báo theo ngày để bố mẹ biết khi cần quan tâm."""
     provider = body.provider if router.configured(body.provider) else None
     out = friend.chat(nickname=body.nickname, grade=body.grade, mood=body.mood, message=body.message,

@@ -64,7 +64,7 @@ class ParentVoiceService {
   Future<void> playOne(ParentVoice v) async {
     if (!supported) return;
     await stop();
-    await _tts.stop(); // không để giọng Cú đè lên giọng bố mẹ
+    await _tts.stop(); // không để giọng Einstein đè lên giọng bố mẹ
     _lastId = v.id;
     nowPlaying.value = v;
     _music.duck(true);

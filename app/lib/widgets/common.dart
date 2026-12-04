@@ -307,7 +307,7 @@ class _PictureChoice extends StatelessWidget {
   }
 }
 
-/// Bong bóng lời nói của Cú (dùng ở màn chính / nghỉ / ngủ).
+/// Bong bóng lời nói của Einstein (dùng ở màn chính / nghỉ / ngủ).
 class OwlSpeech extends StatelessWidget {
   const OwlSpeech({super.key, required this.text, this.maxWidth = 520});
   final String text;

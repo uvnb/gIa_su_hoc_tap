@@ -10,7 +10,7 @@ class Wish {
   final String text; // điều bé tự viết / nói
   final String status; // pending | approved | later
   final String reply; // lời nhắn bố mẹ trả lời
-  final bool replySeen; // Cú đã đọc lời trả lời cho bé chưa
+  final bool replySeen; // Einstein đã đọc lời trả lời cho bé chưa
   final int createdAt; // millisecondsSinceEpoch
 
   const Wish({

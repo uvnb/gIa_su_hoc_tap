@@ -59,7 +59,7 @@ def test_ocr_reads_vietnamese_problem():
 
 @needs_ocr
 def test_photo_start_shows_the_real_problem(client, monkeypatch):
-    """Chụp bài → Cú hiện ĐÚNG đề trong ảnh và giải được (giả lập), không còn bài mẫu."""
+    """Chụp bài → Einstein hiện ĐÚNG đề trong ảnh và giải được (giả lập), không còn bài mẫu."""
     monkeypatch.setattr(settings, "ocr_mode", "auto")
     jpeg = _render(["Bình có 8 viên bi, Bình cho bạn 3 viên.", "Hỏi Bình còn lại bao nhiêu viên bi?"])
     r = client.post("/v1/session/start", data={"grade": "2", "subject": "math"},

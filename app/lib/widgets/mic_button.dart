@@ -51,10 +51,10 @@ class _MicButtonState extends ConsumerState<MicButton> {
       return;
     }
     if (!await ensurePermission(Permission.microphone)) {
-      ref.read(ttsProvider).say('Cú cần quyền dùng micro. Nhờ bố mẹ bật giúp nhé!');
+      ref.read(ttsProvider).say('Einstein cần quyền dùng micro. Nhờ bố mẹ bật giúp nhé!');
       return;
     }
-    await ref.read(ttsProvider).stop(); // không để Cú tự nghe giọng mình
+    await ref.read(ttsProvider).stop(); // không để Einstein tự nghe giọng mình
     _held = true;
     _done = false;
     _text = '';

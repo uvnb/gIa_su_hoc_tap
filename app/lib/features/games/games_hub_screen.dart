@@ -30,7 +30,7 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
     });
   }
 
-  /// Bố mẹ đã trả lời điều ước → Cú đọc cho bé nghe (một lần).
+  /// Bố mẹ đã trả lời điều ước → Einstein đọc cho bé nghe (một lần).
   Future<void> _readReplies() async {
     final child = ref.read(activeChildProvider);
     if (child == null) return;
@@ -183,7 +183,7 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
           const SizedBox(width: 12),
           Expanded(child: Text(t.blockedReason ?? '', style: titleStyle(22))),
           if (t.studyNeededSeconds > 0)
-            ElevatedButton(onPressed: () => context.go('/home'), child: const Text('📚 Đi học với Cú')),
+            ElevatedButton(onPressed: () => context.go('/home'), child: const Text('📚 Đi học với Einstein')),
           if (t.timeUp && t.enabled && !t.bedtime)
             OutlinedButton(
               onPressed: () async {
@@ -271,7 +271,7 @@ class GameInfo {
 const gameInfos = [
   GameInfo('blocks', '🧩', 'Xếp Khối Toán', 'Xếp khối, nổ hàng, giải đố toán mở khối bí ẩn!',
       [Color(0xFFFF8FB1), Color(0xFFFFB547)]),
-  GameInfo('runner', '🦉', 'Cú Từ Ngữ', 'Đọc to từ trên màn hình để Cú nhảy qua chướng ngại!',
+  GameInfo('runner', '🧑‍🔬', 'Einstein Từ Ngữ', 'Đọc to từ trên màn hình để Einstein nhảy qua chướng ngại!',
       [Color(0xFF5EB8FF), Color(0xFF6BD49A)]),
   GameInfo('balloon', '🎈', 'Bóng Bay Phép Tính', 'Chạm thật nhanh những quả bóng đúng mục tiêu!',
       [Color(0xFFFFB547), Color(0xFFFF7A6B)]),

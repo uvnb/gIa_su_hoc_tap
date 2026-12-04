@@ -26,7 +26,7 @@ class ApiError implements Exception {
   String toString() => 'ApiError($status, $message)';
 }
 
-/// Gọi backend "Cú Brain". App KHÔNG có khóa AI và KHÔNG bao giờ nhận đáp án.
+/// Gọi backend "Einstein Brain". App KHÔNG có khóa AI và KHÔNG bao giờ nhận đáp án.
 class ApiClient {
   /// [aiHeaders]: khóa AI riêng của phụ huynh (x-ai-provider, x-ai-key, x-ai-model) – gửi kèm qua HTTPS,
   /// máy chủ chỉ dùng trong yêu cầu đó, không lưu.
@@ -205,14 +205,14 @@ class ApiClient {
   Options _parent(String token) => Options(headers: {'x-parent-token': token});
 
   /// 💛 Góc tâm sự: gửi lời bé + vài câu gần nhất (máy chủ không lưu nội dung).
-  /// "Gõ cửa" máy chủ (rất nhẹ): giữ kết nối mở và máy chủ luôn sẵn sàng → bé hỏi là Cú trả lời ngay.
+  /// "Gõ cửa" máy chủ (rất nhẹ): giữ kết nối mở và máy chủ luôn sẵn sàng → bé hỏi là Einstein trả lời ngay.
   Future<void> ping() async {
     try {
       await _dio.get('/v1/ping', options: Options(receiveTimeout: const Duration(seconds: 8)));
     } catch (_) {}
   }
 
-  /// Giọng Cú tự nhiên (Piper vais1000) do máy chủ đọc một câu → byte WAV; lỗi/mất mạng → null.
+  /// Giọng Einstein tự nhiên (Piper vais1000) do máy chủ đọc một câu → byte WAV; lỗi/mất mạng → null.
   /// Không thử lại: app sẽ tự tạo giọng trên máy.
   Future<Uint8List?> tts(String text, {double speed = 1.0, double pitch = 1.0}) async {
     try {

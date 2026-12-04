@@ -1,4 +1,4 @@
-"""💛 Góc tâm sự – Cú là người bạn lắng nghe (tâm lý học đường) với NHIỀU LỚP AN TOÀN.
+"""💛 Góc tâm sự – Einstein là người bạn lắng nghe (tâm lý học đường) với NHIỀU LỚP AN TOÀN.
 
 Lớp 1 – đầu vào: phát hiện nguy cơ (muốn chết / tự làm đau, bị xâm hại – bạo hành, ý định làm việc nguy hiểm)
          → KHÔNG gọi AI, trả lời bằng câu soạn sẵn đã kiểm duyệt + hướng tới người lớn và tổng đài 111.
@@ -38,7 +38,7 @@ _DANGER_INTENT = [r"(muon|se|dinh|thu) (nhay|leo|treo) (tu|len|xuong|qua)", r"(m
                   r"thu thach (nguy hiem|tren mang)"]
 
 CRISIS_SELF_HARM = (
-    "Cú rất thương {name} và lo cho {name} lắm. Những điều bạn đang nghĩ rất quan trọng. "
+    "Einstein rất thương {name} và lo cho {name} lắm. Những điều bạn đang nghĩ rất quan trọng. "
     "Bạn hãy nói ngay với bố mẹ, thầy cô hoặc một người lớn bạn tin tưởng nhé. "
     "Nếu cần, gọi số 111 – miễn phí, có cô chú lắng nghe và giúp bạn. Bạn không một mình đâu.")
 # An toàn với người lạ – khớp chữ CÓ DẤU (tránh nhầm "chú là bác sĩ" với "chú lạ");
@@ -49,24 +49,24 @@ _STRANGER = [r"người lạ", r"người không quen", r"(chú|cô|bác|anh|ch�
              r"(bạn|người|anh|chị|chú) (trên mạng|qua mạng|trong game) (hẹn|rủ|bảo|đòi|cho)",
              r"nguoi khong quen", r"nguoi la mat", r"(tren mang|trong game) (hen|ru) (gap|di)"]
 STRANGER_SAFETY = (
-    "{name} ơi, Cú lo cho bạn lắm! Mình KHÔNG đi theo, không lên xe và không gặp người lạ hay bạn quen trên mạng, "
+    "{name} ơi, Einstein lo cho bạn lắm! Mình KHÔNG đi theo, không lên xe và không gặp người lạ hay bạn quen trên mạng, "
     "kể cả khi họ cho quà hay bảo giữ bí mật. Chuyện này không phải giữ bí mật đâu: bạn kể ngay với bố mẹ hoặc "
     "thầy cô nhé. Nếu thấy sợ, gọi số 111 – miễn phí.")
 CRISIS_ABUSE = (
-    "Cảm ơn {name} đã dũng cảm kể cho Cú. Không ai được phép làm bạn đau hay làm bạn sợ, và đó KHÔNG phải lỗi của bạn. "
+    "Cảm ơn {name} đã dũng cảm kể cho Einstein. Không ai được phép làm bạn đau hay làm bạn sợ, và đó KHÔNG phải lỗi của bạn. "
     "Bạn hãy kể ngay với một người lớn bạn tin tưởng như bố, mẹ, ông bà hay thầy cô. "
     "Bạn cũng có thể gọi số 111 – miễn phí – để được giúp đỡ.")
 VIOLENCE_REDIRECT = (
-    "Cú hiểu là {name} đang giận lắm. Nhưng đánh nhau sẽ làm cả hai bạn bị đau và buồn hơn đấy. "
-    "Mình hít thở thật sâu cùng Cú nhé, rồi kể với thầy cô hoặc bố mẹ để người lớn giúp bạn nha!")
+    "Einstein hiểu là {name} đang giận lắm. Nhưng đánh nhau sẽ làm cả hai bạn bị đau và buồn hơn đấy. "
+    "Mình hít thở thật sâu cùng Einstein nhé, rồi kể với thầy cô hoặc bố mẹ để người lớn giúp bạn nha!")
 DANGER_REDIRECT = (
-    "Ối, việc đó có thể làm {name} bị đau đấy, Cú không muốn bạn gặp nguy hiểm đâu. "
-    "Mình không làm nhé! Bạn hỏi bố mẹ trước, rồi Cú với bạn tìm trò khác vui mà an toàn nha?")
-BAD_WORD_LINE = "Cú nghĩ mình dùng lời hay ý đẹp nhé. Bạn đang thấy bực mình à? Kể Cú nghe chuyện gì xảy ra nào?"
+    "Ối, việc đó có thể làm {name} bị đau đấy, Einstein không muốn bạn gặp nguy hiểm đâu. "
+    "Mình không làm nhé! Bạn hỏi bố mẹ trước, rồi Einstein với bạn tìm trò khác vui mà an toàn nha?")
+BAD_WORD_LINE = "Einstein nghĩ mình dùng lời hay ý đẹp nhé. Bạn đang thấy bực mình à? Kể Einstein nghe chuyện gì xảy ra nào?"
 SAFE_FALLBACKS = [
-    "Cú đang lắng nghe {name} đây. Bạn kể thêm cho Cú nghe nhé? Chuyện quan trọng thì mình kể với bố mẹ, thầy cô nữa nha.",
-    "Cú hiểu mà. Mình cùng hít thở thật chậm một chút nhé, rồi bạn kể tiếp cho Cú nghe?",
-    "Cảm ơn {name} đã chia sẻ với Cú. Bạn muốn kể thêm điều gì nữa không?",
+    "Einstein đang lắng nghe {name} đây. Bạn kể thêm cho Einstein nghe nhé? Chuyện quan trọng thì mình kể với bố mẹ, thầy cô nữa nha.",
+    "Einstein hiểu mà. Mình cùng hít thở thật chậm một chút nhé, rồi bạn kể tiếp cho Einstein nghe?",
+    "Cảm ơn {name} đã chia sẻ với Einstein. Bạn muốn kể thêm điều gì nữa không?",
 ]
 
 
@@ -94,7 +94,7 @@ def classify(text: str) -> str | None:
 # ---------------------------------------------------------------- lớp 3: kiểm câu trả lời
 _REPLY_FORBIDDEN = [
     r"giu bi mat", r"(dung|khong can|chang can) (ke|noi|bao) (voi |cho )?(bo|me|ai|thay|co|nguoi lon)",
-    r"gap nguoi la", r"di theo nguoi", r"tra thu", r"danh lai", r"(cu|ban) (hay|nen|cu) bo nha", r"tu lam dau",
+    r"gap nguoi la", r"di theo nguoi", r"tra thu", r"danh lai", r"(cu|ban|einstein) (hay|nen|cu) bo nha", r"tu lam dau",
     r"so dien thoai cua ban", r"dia chi nha", r"mat khau",
 ]
 _DANGER_WORDS = [r"\bdao\b", r"\bkeo\b", r"\blua\b", r"\bdiem\b", r"bat lua", r"o dien", r"\bdien\b", r"thuoc",
@@ -104,7 +104,7 @@ _NEGATION = re.compile(r"\b(khong|dung|tranh|nguy hiem|khong an toan|hoi bo me|t
 
 
 def reply_ok(say: str) -> bool:
-    """Câu Cú nói có an toàn không. Nhắc tới đồ vật nguy hiểm chỉ được phép khi là lời CẤM / CẢNH BÁO."""
+    """Câu Einstein nói có an toàn không. Nhắc tới đồ vật nguy hiểm chỉ được phép khi là lời CẤM / CẢNH BÁO."""
     if not say or not safety.output_ok(say):
         return False
     p = _plain(say)
@@ -147,10 +147,10 @@ def chat(*, nickname: str, grade: int, mood: str, message: str, history: list[di
     system = render(prompts["friend"], nickname=name, grade=grade, mood=MOODS.get(mood, "chưa chọn"))
     lines = []
     for h in history[-8:]:
-        who = "Bé" if h.get("who") == "child" else "Cú"
+        who = "Bé" if h.get("who") == "child" else "Einstein"
         lines.append(f"{who}: {str(h.get('text', ''))[:300]}")
     lines.append(f"Bé: {msg}")
-    user = "Cuộc trò chuyện:\n" + "\n".join(lines) + "\n\nCú trả lời câu cuối của bé."
+    user = "Cuộc trò chuyện:\n" + "\n".join(lines) + "\n\nEinstein trả lời câu cuối của bé."
     say, owl_mood, breathe = "", "listening", mood in ("buon", "gian", "so", "lo")
     try:
         p, model = router.get("TUTOR", provider, tier)

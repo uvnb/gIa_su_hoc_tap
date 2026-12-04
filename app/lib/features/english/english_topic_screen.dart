@@ -280,7 +280,7 @@ class _LearnViewState extends ConsumerState<_LearnView> {
       if (_heard.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text('Cú nghe được: “$_heard”', style: bodyStyle(16, const Color(0xFF7A5CFF), FontWeight.w700)),
+          child: Text('Einstein nghe được: “$_heard”', style: bodyStyle(16, const Color(0xFF7A5CFF), FontWeight.w700)),
         ),
     ]);
   }
@@ -378,7 +378,7 @@ class _FlashCard extends StatelessWidget {
 }
 
 // ============================================================================ khung chung cho 1 lượt
-/// Khung lượt chơi: thanh tiến độ + Cú + nội dung câu hỏi; hết câu thì gọi [onDone] với tỉ lệ đúng.
+/// Khung lượt chơi: thanh tiến độ + Einstein + nội dung câu hỏi; hết câu thì gọi [onDone] với tỉ lệ đúng.
 class _RoundFrame extends StatelessWidget {
   const _RoundFrame({required this.index, required this.total, required this.mood, required this.child});
   final int index, total;
@@ -907,7 +907,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
     final q = _qs[_i];
     setState(() => _heard = t);
     if (t.isEmpty) {
-      ref.read(ttsProvider).say('Cú chưa nghe rõ. Bạn giữ nút micro rồi nói to hơn nhé!');
+      ref.read(ttsProvider).say('Einstein chưa nghe rõ. Bạn giữ nút micro rồi nói to hơn nhé!');
       return;
     }
     _tries++;
@@ -925,7 +925,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
         _passed = true;
         _mood = 'encouraging';
       });
-      await ref.read(ttsProvider).say('Không sao! Nghe Cú đọc lại nhé.');
+      await ref.read(ttsProvider).say('Không sao! Nghe Einstein đọc lại nhé.');
       await ref.read(ttsProvider).sayEnglish(q.en, slow: true);
       _advance();
     } else {
@@ -946,7 +946,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
       total: _qs.length,
       mood: _mood,
       child: Column(children: [
-        Text('🗣️ Nói theo Cú', style: titleStyle(compact ? 24 : 30)),
+        Text('🗣️ Nói theo Einstein', style: titleStyle(compact ? 24 : 30)),
         Expanded(
           child: Center(
             child: PopIn(
@@ -993,7 +993,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
         if (_heard.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Cú nghe được: “$_heard”', style: bodyStyle(16, const Color(0xFF7A5CFF), FontWeight.w700)),
+            child: Text('Einstein nghe được: “$_heard”', style: bodyStyle(16, const Color(0xFF7A5CFF), FontWeight.w700)),
           ),
       ]),
     );

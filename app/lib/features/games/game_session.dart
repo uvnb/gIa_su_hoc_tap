@@ -156,7 +156,7 @@ class _Pill extends StatelessWidget {
       );
 }
 
-/// Phát lời bố mẹ (nếu có) cho [purpose], không có thì Cú nói [fallback].
+/// Phát lời bố mẹ (nếu có) cho [purpose], không có thì Einstein nói [fallback].
 Future<void> parentVoiceOrSay(WidgetRef ref, String purpose, String fallback) async {
   final child = ref.read(activeChildProvider);
   final played = await ref.read(parentVoiceProvider).play(purpose, childId: child?.id);

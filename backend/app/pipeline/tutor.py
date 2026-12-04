@@ -34,7 +34,7 @@ STATE_NOTES = {
     "too_hard": "Bạn nhỏ vừa bấm nút 'Khó quá'. Hãy hạ độ khó: dùng ví dụ số nhỏ hơn hoặc công cụ trực quan, giọng thật nhẹ nhàng.",
     "guessing": "Bạn nhỏ đang đoán bừa nhiều lần. KHÔNG nói lớn hơn/nhỏ hơn. Mời bạn nhỏ kể cách tính, quay lại hỏi đề cho gì.",
     "dont_know_streak": "Bạn nhỏ đã nói 'không biết' nhiều lần. Hãy dùng ví dụ thật nhỏ hoặc công cụ trực quan, khen bạn đã cố gắng.",
-    "asks_for_answer": "Bạn nhỏ đang xin đáp án. Đồng cảm, nói Cú tin bạn tự tìm được, rồi đưa ra MỘT bước nhỏ xíu.",
+    "asks_for_answer": "Bạn nhỏ đang xin đáp án. Đồng cảm, nói Einstein tin bạn tự tìm được, rồi đưa ra MỘT bước nhỏ xíu.",
     "off_topic": "Bạn nhỏ đang nói chuyện khác. Đáp lại thân thiện một câu rồi nhẹ nhàng quay về bài.",
 }
 
@@ -110,7 +110,7 @@ def _history_text(sess: dict, limit: int = 6) -> str:
         if h.get("child"):
             lines.append(f"Bạn nhỏ: {h['child']}")
         if h.get("owl"):
-            lines.append(f"Cú: {h['owl']}")
+            lines.append(f"Einstein: {h['owl']}")
     return "\n".join(lines) or "(chưa có)"
 
 
@@ -228,7 +228,7 @@ def run_turn(sess: dict, child_input: str, input_mode: str, prompts: dict[str, s
         child_input = child_input or "(Bạn nhỏ bấm nút 'Khó quá')"
     else:
         if not child_input:
-            return owl("Cú chưa nghe rõ. Bạn nói lại giúp Cú nhé?", "encouraging", sess)
+            return owl("Einstein chưa nghe rõ. Bạn nói lại giúp Einstein nhé?", "encouraging", sess)
         verdict = checker.check(p, child_input, _last_owl(sess), prompts, sess.get("provider"), sess.get("tier"))
 
     v = verdict["verdict"]
@@ -244,9 +244,9 @@ def run_turn(sess: dict, child_input: str, input_mode: str, prompts: dict[str, s
         sess["last_verdict"] = v
         value = verdict.get("detected_value") or "vậy"
         if p.get("mode") == "discovery":
-            say = "Đúng rồi, bạn giỏi quá! 🎉 Bạn kể lại cho Cú nghe bằng lời của bạn nhé?"
+            say = "Đúng rồi, bạn giỏi quá! 🎉 Bạn kể lại cho Einstein nghe bằng lời của bạn nhé?"
         else:
-            say = f"Bạn tự tìm ra rồi! 🎉 Bạn kể Cú nghe vì sao lại là {value} nhé?"
+            say = f"Bạn tự tìm ra rồi! 🎉 Bạn kể Einstein nghe vì sao lại là {value} nhé?"
         sess["history"].append({"child": child_input, "owl": say})
         return owl(say, "celebrating", sess, state="solved", stars=stars, ui_actions=[{"type": "celebrate"}])
 
@@ -345,11 +345,11 @@ def explain_turn(sess: dict, child_input: str, prompts: dict[str, str]) -> dict:
 
 
 def scratch_review(sess: dict, image: bytes, media_type: str, prompts: dict[str, str]) -> dict:
-    """FR-23: Cú xem bảng nháp – nhận xét CÁCH LÀM, không viết đáp án."""
+    """FR-23: Einstein xem bảng nháp – nhận xét CÁCH LÀM, không viết đáp án."""
     p = sess["problem"]
     system = render(prompts["scratch"], nickname=sess["nickname"], grade=sess["grade"], problem_text=p["text"],
                     steps=p["steps"], answer=p["answer"])
-    fallback = owl("Cú thấy bạn đã viết nháp rồi! Bạn kể Cú nghe bạn đã làm bước nào nhé?", "encouraging", sess)
+    fallback = owl("Einstein thấy bạn đã viết nháp rồi! Bạn kể Einstein nghe bạn đã làm bước nào nhé?", "encouraging", sess)
     try:
         provider, model = router.get("TUTOR", sess.get("provider"), sess.get("tier"))
         out = parse_json(provider.complete(system, "Đây là bảng nháp của bạn nhỏ.", model=model, role="SCRATCH",
@@ -363,7 +363,7 @@ def scratch_review(sess: dict, image: bytes, media_type: str, prompts: dict[str,
     if not say or not safety.output_ok(say) or guard.is_leak(say, p, prompts, sess.get("provider"), sess.get("tier")):
         return fallback
     if out.get("child_wrote_final") and sess["state"] == "tutoring":
-        say = say.rstrip() + " Bạn đọc to kết quả cho Cú nghe nhé?"
+        say = say.rstrip() + " Bạn đọc to kết quả cho Einstein nghe nhé?"
     mood = out.get("mood") if out.get("mood") in schemas.MOODS else "encouraging"
     sess["history"].append({"child": "(gửi bảng nháp)", "owl": say})
     return owl(say, mood, sess)

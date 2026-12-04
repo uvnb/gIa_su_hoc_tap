@@ -8,7 +8,7 @@ import '../../theme/app_theme.dart';
 
 const _sample = 'Xin chào! Chào mừng đến Albert Einstein. Hôm nay mình cùng học nhé!';
 
-/// Chọn kiểu giọng Cú (Góc phụ huynh → Cài đặt). Giọng tiếng Việt là giọng người thật chạy trên máy.
+/// Chọn kiểu giọng Einstein (Góc phụ huynh → Cài đặt). Giọng tiếng Việt là giọng người thật chạy trên máy.
 class VoicePicker extends ConsumerStatefulWidget {
   const VoicePicker({super.key});
 
@@ -61,8 +61,8 @@ class _VoicePickerState extends ConsumerState<VoicePicker> {
                     children: [
                       Text(
                         natural
-                            ? 'Cú đang dùng giọng người thật – chạy ngay trên máy, không cần mạng'
-                            : 'Đang nạp giọng người thật cho Cú (vài giây ở lần mở đầu tiên)…',
+                            ? 'Einstein đang dùng giọng người thật – chạy ngay trên máy, không cần mạng'
+                            : 'Đang nạp giọng người thật cho Einstein (vài giây ở lần mở đầu tiên)…',
                         style: bodyStyle(17, AppColors.ink, FontWeight.w800),
                       ),
                       const SizedBox(height: 4),

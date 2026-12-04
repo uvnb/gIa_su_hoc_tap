@@ -76,7 +76,7 @@ class CompatProvider(LLMProvider):
         self.preset = p
         self.supports_vision = os.getenv(f"{name.upper()}_VISION", "1" if p.vision else "0") == "1"
         base = os.getenv(f"{name.upper()}_BASE_URL", "").strip() or p.base_url
-        # Gói miễn phí hay báo quá tải (503): thử lại 1 lần, chờ tối đa 25s – lỗi thì Cú dùng câu an toàn.
+        # Gói miễn phí hay báo quá tải (503): thử lại 1 lần, chờ tối đa 25s – lỗi thì Einstein dùng câu an toàn.
         # Không để thư viện tự chờ-rồi-thử-lại (cộng thêm nhiều giây); việc thử lại do gọi dự phòng lo.
         self.client = OpenAI(api_key=key, base_url=base, timeout=20.0, max_retries=0)
         import openai

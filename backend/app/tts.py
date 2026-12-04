@@ -1,4 +1,4 @@
-"""Giọng Cú tự nhiên tạo trên máy chủ: mô hình mã nguồn mở Piper "vi_VN-vais1000-medium" (MIT,
+"""Giọng Einstein tự nhiên tạo trên máy chủ: mô hình mã nguồn mở Piper "vi_VN-vais1000-medium" (MIT,
 dữ liệu VAIS-1000 CC BY 4.0) chạy bằng sherpa-onnx (Apache-2.0).
 
 Máy tính bảng của bé (chip Cortex-A53) tạo giọng này quá chậm (1 giây giọng mất ~3 giây), còn máy chủ chỉ
@@ -89,7 +89,7 @@ _warming = False
 
 
 def warm_async() -> None:
-    """Nạp sẵn mô hình giọng ở nền (gọi từ /v1/ping) để câu đầu tiên Cú nói không phải chờ nạp."""
+    """Nạp sẵn mô hình giọng ở nền (gọi từ /v1/ping) để câu đầu tiên Einstein nói không phải chờ nạp."""
     global _warming
     if _warming or _engine is not None or _failed or model_dir() is None:
         return
@@ -206,7 +206,7 @@ def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0) -> bytes:
 
 
 # ------------------------------------------------------------------ tạo sẵn giọng đọc (prefetch)
-# App đọc lời Cú theo: _clean (bỏ emoji) → normalizeVietnamese → splitSentences (lib/core/*.dart), mỗi câu
+# App đọc lời Einstein theo: _clean (bỏ emoji) → normalizeVietnamese → splitSentences (lib/core/*.dart), mỗi câu
 # xin /v1/tts với (speed, pitch) gửi trong header x-voice. Máy chủ làm Y HỆT ngay khi có câu trả lời,
 # tạo sẵn WAV vào bộ nhớ đệm → yêu cầu /v1/tts của app tới sau ~0,2 s là có ngay (đỡ ~1 s mỗi lượt).
 import re as _re
@@ -226,6 +226,7 @@ def clean_text(text: str) -> str:
 
 def normalize_vietnamese(s: str) -> str:
     """Bản Python của normalizeVietnamese (app/lib/core/neural_tts.dart) – phải giữ GIỐNG HỆT."""
+    s = s.replace("Albert", "An bớt").replace("Einstein", "Anh xờ tanh")
     s = _re.sub(r"[*_#`]{2,}|[*#`]", " ", s)
     for _ in range(3):
         s = _re.sub(r"([0-9])\.([0-9]{3})(?![0-9])", r"\1\2", s)

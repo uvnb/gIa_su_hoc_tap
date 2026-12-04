@@ -46,7 +46,7 @@ class MemCard {
   final int pair;
   final String face; // emoji, chữ hoặc phép tính
   final bool picture; // mặt là hình (emoji)
-  final String speak; // Cú đọc khi lật ('' = im lặng)
+  final String speak; // Einstein đọc khi lật ('' = im lặng)
   bool open = false;
   bool matched = false;
   MemCard(this.pair, this.face, {this.picture = false, this.speak = ''});

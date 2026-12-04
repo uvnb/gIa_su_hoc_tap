@@ -98,7 +98,7 @@ class SecureStore {
   Future<String?> deviceId() => _s.read(key: _kDeviceId);
   Future<String?> parentToken() => _s.read(key: _kParentToken);
 
-  // ---- khóa AI riêng của phụ huynh (mã hóa trên máy, chỉ gửi kèm khi hỏi Cú) ----
+  // ---- khóa AI riêng của phụ huynh (mã hóa trên máy, chỉ gửi kèm khi hỏi Einstein) ----
   Future<String?> aiKey(String provider) => _s.read(key: 'ai_key_$provider');
   Future<String?> aiModel(String provider) => _s.read(key: 'ai_model_$provider');
   Future<void> setAiKey(String provider, String key, {String model = ''}) async {

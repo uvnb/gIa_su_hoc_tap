@@ -163,14 +163,14 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       _offline();
     } on ApiError catch (e) {
-      final msg = e.status == 429 ? e.message : 'Cú đang bận một chút. Mình thử lại sau nhé!';
+      final msg = e.status == 429 ? e.message : 'Einstein đang bận một chút. Mình thử lại sau nhé!';
       _owl(msg, 'encouraging', phase: TutorPhase.error);
       _say(msg);
     }
   }
 
   void _offline() {
-    const msg = 'Ối, mạng đang nghỉ mất rồi! Mình luyện tập với Cú không cần mạng nhé?';
+    const msg = 'Ối, mạng đang nghỉ mất rồi! Mình luyện tập với Einstein không cần mạng nhé?';
     _owl(msg, 'encouraging', phase: TutorPhase.offline);
     _say(msg);
   }
@@ -221,7 +221,7 @@ class TutorController extends StateNotifier<TutorState> {
         numberPad: false,
         bubbles: [Bubble(true, r.owl.say)],
         mood: 'asking',
-        // máy chủ mới: chọn câu xong là Cú hướng dẫn luôn (không cần bấm "Đúng rồi")
+        // máy chủ mới: chọn câu xong là Einstein hướng dẫn luôn (không cần bấm "Đúng rồi")
         phase: r.state == 'tutoring' ? TutorPhase.tutoring : TutorPhase.confirming,
         busy: false,
       );
@@ -229,11 +229,11 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       _offline();
     } on ApiError {
-      _owl('Cú chưa mở được câu này, bạn chọn lại nhé!', 'encouraging');
+      _owl('Einstein chưa mở được câu này, bạn chọn lại nhé!', 'encouraging');
     }
   }
 
-  /// FR-15: "Đúng rồi" → Cú bắt đầu hỏi gợi mở.
+  /// FR-15: "Đúng rồi" → Einstein bắt đầu hỏi gợi mở.
   Future<void> confirmProblem() async {
     final sid = state.sessionId;
     if (sid == null || state.busy) return;
@@ -243,13 +243,13 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       _offline();
     } on ApiError {
-      _owl('Cú hơi chậm một chút. Bạn bấm lại nhé!', 'encouraging', phase: TutorPhase.confirming);
+      _owl('Einstein hơi chậm một chút. Bạn bấm lại nhé!', 'encouraging', phase: TutorPhase.confirming);
     }
   }
 
   /// "Chưa đúng" → chụp lại hoặc nói lại đề.
   void rejectProblem() {
-    const msg = 'Không sao! Mình chụp lại hoặc đọc đề cho Cú nghe nhé.';
+    const msg = 'Không sao! Mình chụp lại hoặc đọc đề cho Einstein nghe nhé.';
     _owl(msg, 'encouraging', phase: TutorPhase.unreadable);
     _say(msg);
   }
@@ -270,11 +270,11 @@ class TutorController extends StateNotifier<TutorState> {
     try {
       _applyTurn(await _api.turn(sid, t, mode));
     } on ApiOffline {
-      const msg = 'Ối, mạng hơi chậm. Bạn nói lại giúp Cú nhé!';
+      const msg = 'Ối, mạng hơi chậm. Bạn nói lại giúp Einstein nhé!';
       _owl(msg, 'encouraging');
       _say(msg);
     } on ApiError {
-      const msg = 'Cú nghe chưa rõ. Bạn nói lại giúp Cú nhé!';
+      const msg = 'Einstein nghe chưa rõ. Bạn nói lại giúp Einstein nhé!';
       _owl(msg, 'encouraging');
       _say(msg);
     }
@@ -283,7 +283,7 @@ class TutorController extends StateNotifier<TutorState> {
   /// FR-28: nút "Khó quá" → backend hạ độ khó (L3/L4).
   Future<void> tooHard() => childSays('', mode: 'too_hard', display: '😵 Khó quá!');
 
-  /// FR-23: gửi ảnh bảng nháp để Cú nhận xét cách làm.
+  /// FR-23: gửi ảnh bảng nháp để Einstein nhận xét cách làm.
   Future<void> sendScratch(Uint8List png) async {
     final sid = state.sessionId;
     if (sid == null || state.busy) return;
@@ -294,7 +294,7 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       _offline();
     } on ApiError {
-      _owl('Cú chưa xem được nháp. Bạn kể Cú nghe cách làm nhé?', 'encouraging');
+      _owl('Einstein chưa xem được nháp. Bạn kể Einstein nghe cách làm nhé?', 'encouraging');
     }
   }
 
@@ -369,7 +369,7 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       _offline();
     } on ApiError {
-      _owl('Cú chưa nghĩ ra thử thách. Mình làm câu khác nhé!', 'encouraging');
+      _owl('Einstein chưa nghĩ ra thử thách. Mình làm câu khác nhé!', 'encouraging');
     }
   }
 

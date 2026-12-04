@@ -152,8 +152,8 @@ class VoicePreset {
 }
 
 const voicePresets = [
-  VoicePreset('cu_con', '🐣', 'Cú con dễ thương', 0.42, 1.35),
+  VoicePreset('cu_con', '🧒', 'Nhà khoa học nhí', 0.42, 1.35),
   VoicePreset('co_giao', '🌸', 'Cô giáo dịu dàng', 0.44, 1.12),
   VoicePreset('ban_nho', '🎈', 'Bạn nhỏ vui vẻ', 0.5, 1.55),
-  VoicePreset('ong_cu', '🦉', 'Ông Cú hiền từ', 0.4, 0.88),
+  VoicePreset('ong_cu', '👴', 'Giáo sư hiền từ', 0.4, 0.88),
 ];

@@ -8,7 +8,7 @@ import '../../core/providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/owl_view.dart';
 
-/// FR-50: Nghỉ giải lao – Cú rủ vươn vai, nhìn xa 20 giây, chớp mắt.
+/// FR-50: Nghỉ giải lao – Einstein rủ vươn vai, nhìn xa 20 giây, chớp mắt.
 class BreakTimeScreen extends ConsumerStatefulWidget {
   const BreakTimeScreen({super.key});
 

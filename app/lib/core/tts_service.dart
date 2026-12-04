@@ -9,7 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import 'neural_tts.dart';
 
-/// Giọng Cú.
+/// Giọng Einstein.
 ///
 /// TIẾNG VIỆT: giọng người thật tổng hợp bằng mô hình mã nguồn mở Piper chạy ngay trên máy
 /// ([NeuralTts]) – tự nhiên hơn hẳn giọng máy của Android, không cần mạng, không cần cài thêm gì.
@@ -30,7 +30,7 @@ class TtsService with WidgetsBindingObserver {
   bool available = false;
   bool englishAvailable = false;
 
-  /// true khi giọng tự nhiên đã sẵn sàng (Cú đang dùng giọng người thật).
+  /// true khi giọng tự nhiên đã sẵn sàng (Einstein đang dùng giọng người thật).
   final natural = ValueNotifier<bool>(false);
 
   final _ready = Completer<void>();
@@ -57,7 +57,7 @@ class TtsService with WidgetsBindingObserver {
     _voice = voice;
     _neuralStart = _neural.start().then((ok) {
       natural.value = ok;
-      debugPrint(ok ? 'Cú: dùng giọng tự nhiên (Piper)' : 'Cú: giọng tự nhiên không chạy được – dùng giọng dự phòng');
+      debugPrint(ok ? 'Einstein: dùng giọng tự nhiên (Piper)' : 'Einstein: giọng tự nhiên không chạy được – dùng giọng dự phòng');
       return ok;
     });
     if (!kIsWeb) {
@@ -66,7 +66,7 @@ class TtsService with WidgetsBindingObserver {
       p.onPlayerComplete.listen((_) => _donePlaying());
       unawaited(p
           .setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build())
-          .catchError((Object e) => debugPrint('Giọng Cú – âm thanh: $e')));
+          .catchError((Object e) => debugPrint('Giọng Einstein – âm thanh: $e')));
     }
     try {
       final ok = await _tts.isLanguageAvailable('vi-VN');
@@ -183,7 +183,7 @@ class TtsService with WidgetsBindingObserver {
   static String _clean(String text) =>
       text.replaceAll(RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]', unicode: true), '').trim();
 
-  /// Đọc to bằng giọng Cú. Bỏ emoji để không đọc tên biểu tượng. Câu mới luôn ngắt câu đang nói.
+  /// Đọc to bằng giọng Einstein. Bỏ emoji để không đọc tên biểu tượng. Câu mới luôn ngắt câu đang nói.
   Future<void> say(String text) async {
     final clean = _clean(text);
     if (clean.isEmpty) return;

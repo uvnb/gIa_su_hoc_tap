@@ -74,7 +74,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
     );
     await ref.read(wishesProvider.notifier).save(w);
     ref.read(soundProvider).tada();
-    await ref.read(ttsProvider).say('Cú đã gửi điều ước tới bố mẹ rồi! Chờ bố mẹ trả lời nhé!');
+    await ref.read(ttsProvider).say('Einstein đã gửi điều ước tới bố mẹ rồi! Chờ bố mẹ trả lời nhé!');
     if (mounted) context.go('/games');
   }
 

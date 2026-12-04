@@ -292,7 +292,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
                 itemCount: s.bubbles.length + (s.busy ? 1 : 0),
                 itemBuilder: (_, i) {
                   if (i == s.bubbles.length) {
-                    return const ChatBubble(fromOwl: true, text: 'Cú đang nghĩ… 🤔');
+                    return const ChatBubble(fromOwl: true, text: 'Einstein đang nghĩ… 🤔');
                   }
                   final b = s.bubbles[i];
                   return ChatBubble(fromOwl: b.fromOwl, text: b.text, avatar: avatar);
@@ -355,7 +355,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
     }
     switch (s.phase) {
       case TutorPhase.loading:
-        return Text('Cú đang đọc bài… 📖', style: titleStyle(26));
+        return Text('Einstein đang đọc bài… 📖', style: titleStyle(26));
       case TutorPhase.picking:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -405,7 +405,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
               onPressed: () => context.pushReplacement('/capture', extra: s.subject), child: const Text('📸 Chụp lại')),
           OutlinedButton(
               onPressed: () => context.pushReplacement('/ask', extra: s.subject),
-              child: const Text('🎤 Đọc đề cho Cú')),
+              child: const Text('🎤 Đọc đề cho Einstein')),
           OutlinedButton(onPressed: () => context.go('/home'), child: const Text('🏠 Về nhà')),
         ]);
       case TutorPhase.offline:
@@ -480,7 +480,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
                 _partial = '';
                 _pending = t.isEmpty ? null : t;
               });
-              if (t.isEmpty) ref.read(ttsProvider).say('Cú chưa nghe rõ, bạn nói lại nhé!');
+              if (t.isEmpty) ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn nói lại nhé!');
             },
           ),
           ToolButton(

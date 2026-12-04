@@ -16,8 +16,8 @@ import '../../../widgets/owl_view.dart';
 import '../game_session.dart';
 import 'word_bank.dart';
 
-/// 🦉 Cú Từ Ngữ: Cú chạy trong rừng, gặp chướng ngại vật thì bé phải ĐỌC TO từ trên màn hình
-/// (hoặc điền từ còn thiếu trong thành ngữ, tục ngữ) trước khi Cú chạm vào – đúng thì Cú nhảy qua.
+/// 🧑‍🔬 Einstein Từ Ngữ: Einstein chạy trong rừng, gặp chướng ngại vật thì bé phải ĐỌC TO từ trên màn hình
+/// (hoặc điền từ còn thiếu trong thành ngữ, tục ngữ) trước khi Einstein chạm vào – đúng thì Einstein nhảy qua.
 /// Sai/hết giờ thì mất một trái tim ❤️. Hết 3 tim là hết lượt.
 class WordRunnerScreen extends ConsumerStatefulWidget {
   const WordRunnerScreen({super.key});
@@ -103,7 +103,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     _stt.listening.addListener(_onListeningChanged);
     startGameSession();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(ttsProvider).say('Cú Từ Ngữ! Gặp chướng ngại vật, bạn đọc to từ trên màn hình để Cú nhảy qua nhé!');
+      ref.read(ttsProvider).say('Einstein Từ Ngữ! Gặp chướng ngại vật, bạn đọc to từ trên màn hình để Einstein nhảy qua nhé!');
     });
   }
 
@@ -164,7 +164,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     if (!_started || _over) return;
     _t += dt;
 
-    // tăng tốc khi bé trả lời đúng sớm → Cú "lao" tới chướng ngại để nhảy qua
+    // tăng tốc khi bé trả lời đúng sớm → Einstein "lao" tới chướng ngại để nhảy qua
     final cur = _current;
     final target = cur != null && cur.state == 1 && !cur.jumped ? 2.4 : 1.0;
     _speedMul += (target - _speedMul) * math.min(1, dt * 6);
@@ -201,7 +201,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
         _addPoints(3);
       }
     }
-    // chướng ngại đã qua khỏi Cú → tính là đã vượt
+    // chướng ngại đã qua khỏi Einstein → tính là đã vượt
     for (final o in _obs.where((o) => o.state != 0 && o.x < _owlX - 80 && identical(o, _current)).toList()) {
       _passedOne(o);
     }
@@ -237,7 +237,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
       _restarts = 0;
     });
     if (!ch.isRead) {
-      // Cú đọc câu (chỗ trống đọc là "gì") rồi mới mở micro – không để micro nghe nhầm giọng Cú.
+      // Einstein đọc câu (chỗ trống đọc là "gì") rồi mới mở micro – không để micro nghe nhầm giọng Einstein.
       ref.read(ttsProvider).say(ch.spokenPrompt).then((_) => _listenFor(o));
     } else if (!_voice) {
       ref.read(ttsProvider).say('Chạm vào chữ: ${ch.prompt}');
@@ -301,12 +301,12 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     _score += pts;
     _addPoints(pts);
     ref.read(soundProvider).ting();
-    setState(() => _feedback = close ? 'Gần đúng! Cú cho qua 😉' : (quick ? 'Nhanh quá! +$pts' : 'Đúng rồi! +$pts'));
+    setState(() => _feedback = close ? 'Gần đúng! Einstein cho qua 😉' : (quick ? 'Nhanh quá! +$pts' : 'Đúng rồi! +$pts'));
   }
 
   void _miss(_Obstacle o) {
     o.state = 2;
-    o.jumped = true; // Cú leo qua sau khi vấp
+    o.jumped = true; // Einstein leo qua sau khi vấp
     _stopListening();
     _hurtT = 0;
     _lives--;
@@ -326,8 +326,8 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
       _level++;
       if (_childId.isNotEmpty) _store.setGameLevel(_childId, 'runner', _level);
       ref.read(soundProvider).tada();
-      _showBanner('Cấp $_level! Cú chạy nhanh hơn! 🚀');
-      ref.read(ttsProvider).say('Lên cấp $_level! Cú chạy nhanh hơn rồi!');
+      _showBanner('Cấp $_level! Einstein chạy nhanh hơn! 🚀');
+      ref.read(ttsProvider).say('Lên cấp $_level! Einstein chạy nhanh hơn rồi!');
     }
     setState(() {});
   }
@@ -355,7 +355,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
       _current = null;
     });
     Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted) parentVoiceOrSay(ref, 'encourage', 'Cú mệt rồi! Bạn giỏi lắm, mình chơi lại nhé!');
+      if (mounted) parentVoiceOrSay(ref, 'encourage', 'Einstein mệt rồi! Bạn giỏi lắm, mình chơi lại nhé!');
     });
   }
 
@@ -390,7 +390,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
             Container(
               color: const Color(0xFFCDEBFF),
               child: GameTopBar(
-                title: '🦉 Cú Từ Ngữ',
+                title: '🧑‍🔬 Einstein Từ Ngữ',
                 onBack: leaveGame,
                 extra: [
                   Text(List.generate(_hearts, (i) => i < _lives ? '❤️' : '🤍').join(),
@@ -460,7 +460,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     final done = o.state != 0;
     final showOptions = !ch.isRead || !_voice || o.tapHint;
     final label =
-        ch.isRead ? (_voice ? '🗣️ Đọc to từ này!' : '👂 Nghe Cú đọc, chạm đúng chữ!') : '🧩 Điền từ còn thiếu';
+        ch.isRead ? (_voice ? '🗣️ Đọc to từ này!' : '👂 Nghe Einstein đọc, chạm đúng chữ!') : '🧩 Điền từ còn thiếu';
     final border = o.state == 1 ? AppColors.success : (o.state == 2 ? AppColors.think : AppColors.sky);
     return Container(
       width: math.min(820, _size.width - 40),
@@ -513,7 +513,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
             _proverbText(ch, done),
           if (showOptions && !done) ...[
             if (ch.isRead && _voice)
-              Text('Cú chưa nghe rõ? Chạm vào chữ đúng nhé!', style: bodyStyle(_f(18, 15), Colors.grey.shade700)),
+              Text('Einstein chưa nghe rõ? Chạm vào chữ đúng nhé!', style: bodyStyle(_f(18, 15), Colors.grey.shade700)),
             SizedBox(height: _f(10, 6)),
             Wrap(
               spacing: 14,
@@ -528,7 +528,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
               child: ValueListenableBuilder<bool>(
                 valueListenable: _stt.listening,
                 builder: (_, on, __) => Text(
-                  on ? '👂 Cú đang nghe…${_heard.isEmpty ? '' : '  “$_heard”'}' : '🎤 Chuẩn bị nghe…',
+                  on ? '👂 Einstein đang nghe…${_heard.isEmpty ? '' : '  “$_heard”'}' : '🎤 Chuẩn bị nghe…',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: bodyStyle(_f(19, 16), const Color(0xFF7A5CFF), FontWeight.w700),
@@ -608,10 +608,10 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               OwlView(mood: 'celebrating', size: _f(130, 86)),
-              Text('Cú Từ Ngữ', style: titleStyle(_f(40, 32))),
+              Text('Einstein Từ Ngữ', style: titleStyle(_f(40, 32))),
               const SizedBox(height: 8),
               for (final line in const [
-                '🗣️ ĐỌC TO từ để Cú nhảy qua',
+                '🗣️ ĐỌC TO từ để Einstein nhảy qua',
                 '🧩 Thiếu từ? Nói hoặc chạm từ đúng',
                 '⭐ Đúng: nhặt sao · Sai: mất ❤️',
               ])
@@ -643,7 +643,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             OwlView(mood: 'sleepy', size: _f(130, 90)),
-            Text('Cú mệt rồi! 😴', style: titleStyle(_f(38, 32))),
+            Text('Einstein mệt rồi! 😴', style: titleStyle(_f(38, 32))),
             const SizedBox(height: 8),
             Text('Chạy được ${(_dist / 50).round()} m · ⭐ $_score điểm',
                 style: bodyStyle(24, AppColors.ink, FontWeight.w800)),
@@ -759,7 +759,7 @@ class _RunnerPainter extends CustomPainter {
       }
     }
 
-    // Cú chạy / nhảy / vấp
+    // Einstein chạy / nhảy / vấp
     var y = ground - 128.0;
     var mood = 'idle';
     final cur = g._current;
@@ -789,7 +789,7 @@ class _RunnerPainter extends CustomPainter {
     canvas.translate(g._owlX + 60, y + 66);
     canvas.rotate(tilt);
     canvas.translate(-60, -66);
-    OwlPainter(mood: mood, t: (g._t * 0.6) % 1, stage: 3, waving: false).paint(canvas, const Size(120, 132));
+    ScientistPainter(mood: mood, t: (g._t * 0.6) % 1, stage: 3, waving: false).paint(canvas, const Size(120, 132));
     canvas.restore();
   }
 

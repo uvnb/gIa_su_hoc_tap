@@ -29,7 +29,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
   ImageQuality? _quality;
   bool _sending = false;
 
-  // GỬI TRƯỚC: ngay khi mở màn này, cắt theo khung mặc định và gửi cho Cú ở nền, trong lúc bé còn đang xem
+  // GỬI TRƯỚC: ngay khi mở màn này, cắt theo khung mặc định và gửi cho Einstein ở nền, trong lúc bé còn đang xem
   // ảnh. Bé bấm "Gửi" mà không đổi khung → dùng luôn kết quả đang chạy (đỡ 5–7 giây chờ).
   static const _defaultCrop = Rect.fromLTRB(0.05, 0.05, 0.95, 0.95);
   Future<StartResult>? _spec;
@@ -79,7 +79,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     } else if (q.blurry) {
       tts.say('Ảnh hơi mờ, mình chụp lại nhé!');
     } else {
-      tts.say('Bạn kéo khung để chọn câu muốn làm, rồi bấm Gửi cho Cú nhé!');
+      tts.say('Bạn kéo khung để chọn câu muốn làm, rồi bấm Gửi cho Einstein nhé!');
     }
   }
 
@@ -123,7 +123,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
                   const SizedBox(height: 8),
                   Text(
                     q == null
-                        ? 'Cú đang xem ảnh…'
+                        ? 'Einstein đang xem ảnh…'
                         : q.dark
                             ? 'Ảnh hơi tối. Mình chụp lại nhé!'
                             : q.blurry

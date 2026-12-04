@@ -59,7 +59,7 @@ class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
     final child = ref.watch(activeChildProvider);
     return Scaffold(
       body: SkyBackground(
-        theme: SkyTheme.ocean,
+        theme: SkyTheme.space,
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(compact ? 10 : 18),
@@ -75,7 +75,7 @@ class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text('⚛️ Vật lý – STEM', style: titleStyle(compact ? 30 : 38, const Color(0xFF3949AB))),
+                    child: Text('⚛️ Vật lý – STEM', style: titleStyle(compact ? 30 : 38, Colors.white)),
                   ),
                 ),
                 if (child != null) StarBadge(stars: child.stars),
@@ -92,7 +92,7 @@ class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 64)),
                           onPressed: () => context.push('/ask', extra: 'physics'),
-                          child: const Text('🎤 Hỏi Cú'),
+                          child: const Text('🎤 Hỏi Einstein'),
                         ),
                       ),
                     ]),

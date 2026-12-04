@@ -31,7 +31,7 @@ Future<void> main() async {
   sound.init().catchError((Object e) => debugPrint('Âm thanh: $e'));
   final music = MusicService()..enabled = settings.gameMusic;
   music.init().catchError((Object e) => debugPrint('Nhạc: $e'));
-  // Cú nói → nhạc nền nhỏ lại cho bé nghe rõ.
+  // Einstein nói → nhạc nền nhỏ lại cho bé nghe rõ.
   tts.speaking.addListener(() => music.duck(tts.speaking.value));
   final parentVoice = ParentVoiceService(store, tts, music);
 
@@ -53,7 +53,7 @@ class CuToMoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    // Giọng Cú tự nhiên: xin máy chủ đọc từng câu (luôn dùng địa chỉ máy chủ đang chọn).
+    // Giọng Einstein tự nhiên: xin máy chủ đọc từng câu (luôn dùng địa chỉ máy chủ đang chọn).
     ref.read(ttsProvider).cloud = (text, speed, pitch) => ref.read(apiProvider).tts(text, speed: speed, pitch: pitch);
     ref.read(warmerProvider); // giữ kết nối máy chủ luôn sẵn sàng
     return MaterialApp.router(

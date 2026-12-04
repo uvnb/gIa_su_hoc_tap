@@ -135,7 +135,7 @@ CROSS_AFTER_HEAVY = float(os.getenv("FALLBACK_AFTER_HEAVY", "0"))
 
 class _CrossHedge:
     """Nhà cung cấp chính + dự phòng: chính lỗi → gọi ngay dự phòng; chính chậm quá ngưỡng → gọi thêm
-    dự phòng, lấy câu trả lời về trước. Bé không bao giờ phải chờ lâu hay gặp "Cú đang bận"."""
+    dự phòng, lấy câu trả lời về trước. Bé không bao giờ phải chờ lâu hay gặp "Einstein đang bận"."""
 
     def __init__(self, primary, backup, backup_model: str):
         self._p, self._b, self._bm = primary, backup, backup_model

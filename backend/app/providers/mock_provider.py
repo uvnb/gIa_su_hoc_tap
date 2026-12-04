@@ -54,7 +54,7 @@ def _solve_text(text: str) -> dict:
     if len(re.findall(r"[^\W\d_]{2,}", t)) >= 4:
         # Đề bằng chữ mà giả lập không giải được → vẫn cho trò chuyện (AI thật mới giải đúng).
         return {"mode": "discovery", "type": "kham_pha",
-                "answer": "Cú đang ở chế độ giả lập nên chưa giải được câu này.", "variants": [],
+                "answer": "Einstein đang ở chế độ giả lập nên chưa giải được câu này.", "variants": [],
                 "steps": ["Đọc kỹ đề", "Tìm thông tin đề cho"], "tool": "none"}
     return {"mode": "exercise", "type": "khac", "answer": "?", "variants": [], "steps": [], "tool": "none"}
 
@@ -112,7 +112,7 @@ def _checker(system: str, user: str, image: Optional[bytes]) -> dict:
 
 
 _TUTOR_LINES = {
-    0: "Bạn kể lại cho Cú nghe nhé: đề bài nói gì nào?",
+    0: "Bạn kể lại cho Einstein nghe nhé: đề bài nói gì nào?",
     1: "Lúc đầu có bao nhiêu? Rồi chuyện gì xảy ra tiếp theo?",
     2: "Được thêm vào thì nhiều lên hay ít đi nhỉ?",
     3: "Mình thử bài nhỏ hơn nhé: 2 thêm 1 là mấy?",
@@ -177,7 +177,7 @@ def _friend(system, user_text, image):
     """Góc tâm sự (giả lập): lắng nghe, gọi tên cảm xúc, hỏi mở."""
     last = user_text.lower().rsplit("bé:", 1)[-1]
     sad = any(w in last for w in ("buồn", "sợ", "giận", "lo"))
-    say = ("Cú hiểu là bạn đang thấy không vui. Bạn kể thêm cho Cú nghe nhé?" if sad
+    say = ("Einstein hiểu là bạn đang thấy không vui. Bạn kể thêm cho Einstein nghe nhé?" if sad
            else "Nghe vui quá! Điều gì làm bạn thích nhất vậy?")
     return {"say": say, "owl_mood": "encouraging" if sad else "celebrating", "suggest_breathing": sad}
 

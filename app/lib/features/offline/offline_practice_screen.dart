@@ -62,7 +62,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
     return ref.read(ttsProvider).say(text);
   }
 
-  /// Phát lời bố mẹ ghi âm (khen / động viên) sau khi Cú nói xong.
+  /// Phát lời bố mẹ ghi âm (khen / động viên) sau khi Einstein nói xong.
   void _parentVoice(Future<void> spoken, String purpose) {
     final childId = ref.read(activeChildProvider)?.id;
     final voice = ref.read(parentVoiceProvider);
@@ -83,7 +83,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
     final a = _p.a, b = _p.b;
     switch (level) {
       case 1:
-        return 'Đề bài cho mình những số nào? Bạn đọc lại đề cùng Cú nhé.';
+        return 'Đề bài cho mình những số nào? Bạn đọc lại đề cùng Einstein nhé.';
       case 2:
         return switch (_p.op) {
           '+' => 'Được thêm vào thì nhiều lên hay ít đi nhỉ?',
@@ -99,7 +99,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
           _ => 'Thử bài nhỏ hơn: 6 chia đều cho 2 bạn thì mỗi bạn mấy? Bài này cũng vậy!',
         };
       case 4:
-        return 'Mình dùng que tính nhé! Bạn chạm từng cái để đếm cùng Cú.';
+        return 'Mình dùng que tính nhé! Bạn chạm từng cái để đếm cùng Einstein.';
       default:
         return switch (_p.op) {
           '+' => 'Mình đếm thêm từ $a nhé: $a, rồi tiếp theo là số mấy?',
@@ -114,7 +114,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
     if (_solved) return;
     final v = parseChildNumber(input);
     if (v == null) {
-      _owl('Cú chưa nghe ra số. Bạn bấm bàn phím số nhé!', 'encouraging');
+      _owl('Einstein chưa nghe ra số. Bạn bấm bàn phím số nhé!', 'encouraging');
       return;
     }
     if (_p.check(v)) {
@@ -199,7 +199,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
                                 padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
                                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                                 child: Row(children: [
-                                  const Text('🦉', style: TextStyle(fontSize: 34)),
+                                  const Text('🧑‍🔬', style: TextStyle(fontSize: 34)),
                                   const SizedBox(width: 8),
                                   Expanded(child: Text(_say, style: bodyStyle(23, AppColors.ink, FontWeight.w700))),
                                   SpeakButton(text: _say),

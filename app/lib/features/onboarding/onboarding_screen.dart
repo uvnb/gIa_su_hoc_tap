@@ -10,7 +10,7 @@ import '../../widgets/web_help.dart';
 import 'profile_form.dart';
 
 /// Lần đầu mở app (FR-01, FR-02, FR-04):
-/// 1) Cú chào  2) Phụ huynh đồng ý điều khoản + đặt PIN  3) Tạo hồ sơ bé.
+/// 1) Einstein chào  2) Phụ huynh đồng ý điều khoản + đặt PIN  3) Tạo hồ sơ bé.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -29,7 +29,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      ref.read(ttsProvider).say('Xin chào! Chào mừng đến với Albert Einstein. Tớ là Cú. Bố mẹ giúp tớ cài đặt một chút nhé!');
+      ref.read(ttsProvider).say('Xin chào! Chào mừng đến với Albert Einstein. Tớ là Einstein. Bố mẹ giúp tớ cài đặt một chút nhé!');
     });
   }
 
@@ -180,12 +180,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
 }
 
-const _consentText = '''Albert Einstein là ứng dụng gia sư AI (bạn Cú) cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
+const _consentText = '''Albert Einstein là ứng dụng gia sư AI (bạn Einstein) cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
 
-• Cú KHÔNG BAO GIỜ nói đáp án. Cú chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
+• Einstein KHÔNG BAO GIỜ nói đáp án. Einstein chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
 • Dữ liệu thu thập tối thiểu: biệt danh, lớp, lịch sử học. KHÔNG thu tên thật, ngày sinh, ảnh khuôn mặt, vị trí.
 • Ảnh bài tập và câu bé hỏi được máy chủ của ứng dụng gửi tới AI ChatGPT (OpenAI), dự phòng Google Gemini (hoặc Claude nếu bố mẹ tự nhập khóa riêng) để đọc đề và trò chuyện; KHÔNG lưu ảnh. Chữ của đề bài và lịch sử học được giữ tối đa 30 ngày để làm báo cáo cho bố mẹ. Nội dung Góc tâm sự KHÔNG được lưu.
-• Giọng nói của bé được nhận dạng ngay trên máy tính bảng; chỉ chữ đã nhận dạng được gửi đi. Câu Cú nói được máy chủ chuyển thành giọng đọc.
+• Giọng nói của bé được nhận dạng ngay trên máy tính bảng; chỉ chữ đã nhận dạng được gửi đi. Câu Einstein nói được máy chủ chuyển thành giọng đọc.
 • Không quảng cáo, không mua bán trong ứng dụng, không trò chuyện với người lạ, không mở trình duyệt.
 • Bố mẹ có thể xem báo cáo học, đặt giới hạn thời gian, giờ ngủ và xóa toàn bộ dữ liệu của bé bất cứ lúc nào trong Góc phụ huynh.
 • Việc xử lý dữ liệu cá nhân của trẻ em tuân theo quy định về bảo vệ dữ liệu cá nhân của Việt Nam (Nghị định 13/2023/NĐ-CP và văn bản cập nhật), cần sự đồng ý của cha mẹ hoặc người giám hộ.

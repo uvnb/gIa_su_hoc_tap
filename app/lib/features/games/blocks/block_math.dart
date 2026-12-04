@@ -3,11 +3,11 @@ import 'dart:math';
 import 'block_logic.dart';
 
 /// Câu đố toán trên "khối bí ẩn" – độ khó theo lớp của bé và cấp trò chơi.
-/// Bé chọn trong 3–4 đáp án; chọn sai thì thử lại (Cú không nói đáp án).
+/// Bé chọn trong 3–4 đáp án; chọn sai thì thử lại (Einstein không nói đáp án).
 class MathQ {
   final String kind;
   final String text; // hiển thị
-  final String spoken; // Cú đọc
+  final String spoken; // Einstein đọc
   final List<String> options;
   final String answer;
   final bool showShape; // câu hỏi về chính hình khối → vẽ khối to trong hộp đố

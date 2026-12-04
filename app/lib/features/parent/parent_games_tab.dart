@@ -46,7 +46,7 @@ class _ParentGamesTabState extends ConsumerState<ParentGamesTab> {
               maxLength: 120,
               style: bodyStyle(19),
               decoration: InputDecoration(
-                labelText: 'Nhắn lại cho bé (không bắt buộc) – Cú sẽ đọc cho bé nghe',
+                labelText: 'Nhắn lại cho bé (không bắt buộc) – Einstein sẽ đọc cho bé nghe',
                 hintText: status == 'approved' ? 'Cuối tuần mình đi ăn kem nhé!' : 'Tuần sau mình đi nhé con!',
               ),
             ),
@@ -116,7 +116,7 @@ class _ParentGamesTabState extends ConsumerState<ParentGamesTab> {
         Text('💌 Điều ước của bé', style: titleStyle(28)),
         Text(
             'Khi bé đạt ${s.gameDailyGoal} điểm trò chơi trong ngày, bé được tự viết một điều ước gửi bố mẹ. '
-            'Bố mẹ đồng ý hoặc hẹn dịp khác, có thể nhắn lại – Cú sẽ đọc lời nhắn cho bé.',
+            'Bố mẹ đồng ý hoặc hẹn dịp khác, có thể nhắn lại – Einstein sẽ đọc lời nhắn cho bé.',
             style: bodyStyle(17, Colors.grey.shade700, FontWeight.w500)),
         const SizedBox(height: 8),
         if (wishes.isEmpty)
@@ -177,7 +177,7 @@ class _ParentGamesTabState extends ConsumerState<ParentGamesTab> {
           'Phải học trước khi chơi',
           _choices<int>(s.gameNeedStudyMinutes, {0: 'Không cần', 10: '10 phút', 20: '20 phút', 30: '30 phút'},
               (v) => _save(s.copyWith(gameNeedStudyMinutes: v))),
-          note: 'Học đủ số phút với Cú trong ngày mới mở trò chơi',
+          note: 'Học đủ số phút với Einstein trong ngày mới mở trò chơi',
         ),
         _row(
           'Điểm để mở điều ước',

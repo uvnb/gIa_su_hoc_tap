@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/common.dart';
 
-/// Bong bóng bo tròn, chữ ≥ 22sp, có nút 🔊 nghe lại trên mọi lời Cú (FR-27).
+/// Bong bóng bo tròn, chữ ≥ 22sp, có nút 🔊 nghe lại trên mọi lời Einstein (FR-27).
 class ChatBubble extends StatelessWidget {
   const ChatBubble({super.key, required this.fromOwl, required this.text, this.avatar = '🧒'});
 
@@ -40,7 +40,7 @@ class ChatBubble extends StatelessWidget {
     );
     final face = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(fromOwl ? '🦉' : avatar, style: const TextStyle(fontSize: 34)),
+      child: Text(fromOwl ? '🧑‍🔬' : avatar, style: const TextStyle(fontSize: 34)),
     );
     return Row(
       mainAxisAlignment: fromOwl ? MainAxisAlignment.start : MainAxisAlignment.end,

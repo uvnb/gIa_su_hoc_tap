@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
 
 /// Nhạc nền vui nhộn cho trò chơi (tự tổng hợp bằng tool/gen_music.py → không lo bản quyền).
-/// Tự nhỏ lại khi Cú nói hoặc khi phát lời của bố mẹ; tạm dừng khi app chạy nền.
+/// Tự nhỏ lại khi Einstein nói hoặc khi phát lời của bố mẹ; tạm dừng khi app chạy nền.
 class MusicService with WidgetsBindingObserver {
   MusicService() {
     WidgetsBinding.instance.addObserver(this);
@@ -12,7 +12,7 @@ class MusicService with WidgetsBindingObserver {
   bool enabled = true;
   String? _track; // bài đang (hoặc lẽ ra đang) phát
   bool _playing = false;
-  int _duckers = 0; // số nguồn đang yêu cầu nhỏ nhạc (Cú nói, lời bố mẹ)
+  int _duckers = 0; // số nguồn đang yêu cầu nhỏ nhạc (Einstein nói, lời bố mẹ)
   static const _volume = 0.30;
   static const _duckedVolume = 0.07;
 
@@ -20,7 +20,7 @@ class MusicService with WidgetsBindingObserver {
 
   Future<void> init() async {
     try {
-      // Trộn cùng giọng Cú: không giành "audio focus" để TTS không làm nhạc tắt hẳn (và ngược lại).
+      // Trộn cùng giọng Einstein: không giành "audio focus" để TTS không làm nhạc tắt hẳn (và ngược lại).
       await _player.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
       await _player.setReleaseMode(ReleaseMode.loop);
     } catch (e) {

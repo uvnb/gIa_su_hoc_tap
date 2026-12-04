@@ -138,7 +138,7 @@ class _MysteryBoxScreenState extends ConsumerState<MysteryBoxScreen> with Single
                                     subject: '${item['subject'] ?? 'math'}',
                                     fromMysteryBox: true,
                                   )),
-                              child: const Text('🦉 Cùng Cú tìm hiểu'),
+                              child: const Text('🧑‍🔬 Cùng Einstein tìm hiểu'),
                             ),
                           ],
                         ),

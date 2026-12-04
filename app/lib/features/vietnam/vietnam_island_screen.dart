@@ -12,7 +12,7 @@ import '../../widgets/sky_background.dart';
 import '../tutor/widgets/celebration_overlay.dart';
 import 'vietnam_content.dart';
 
-/// 🇻🇳 Đảo "Việt Nam quê em": Lịch sử · Địa lý · Văn hóa – Cú kể chuyện ngắn rồi đố bé.
+/// 🇻🇳 Đảo "Việt Nam quê em": Lịch sử · Địa lý · Văn hóa – Einstein kể chuyện ngắn rồi đố bé.
 /// Tính vào thời gian học; mỗi thẻ trả lời đúng lần đầu được 1 ⭐.
 class VietnamIslandScreen extends ConsumerStatefulWidget {
   const VietnamIslandScreen({super.key, this.initialTopic = 'history'});
@@ -33,7 +33,7 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
     _timer = ref.read(studyTimerProvider.notifier);
     _timer.enter();
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(ttsProvider).say('Chào mừng bạn đến đảo Việt Nam quê em! Chọn một thẻ để Cú kể chuyện nhé.'));
+        (_) => ref.read(ttsProvider).say('Chào mừng bạn đến đảo Việt Nam quê em! Chọn một thẻ để Einstein kể chuyện nhé.'));
   }
 
   @override
@@ -151,7 +151,7 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
                                 width: double.infinity,
                                 height: 64,
                                 child: Center(
-                                  child: Text('🎤 Hỏi Cú',
+                                  child: Text('🎤 Hỏi Einstein',
                                       style: bodyStyle(compact ? 16 : 18, Colors.white, FontWeight.w800)),
                                 ),
                               ),
@@ -253,7 +253,7 @@ class _CardTile extends StatelessWidget {
   }
 }
 
-/// Cú kể chuyện (đọc to) → câu đố. Trả về true nếu bé trả lời đúng.
+/// Einstein kể chuyện (đọc to) → câu đố. Trả về true nếu bé trả lời đúng.
 class _StoryDialog extends ConsumerStatefulWidget {
   const _StoryDialog({required this.card});
   final VnCard card;
@@ -278,7 +278,7 @@ class _StoryDialogState extends ConsumerState<_StoryDialog> {
 
   void _toQuiz() {
     setState(() => _quiz = true);
-    ref.read(ttsProvider).say('Cú đố bạn nhé: ${widget.card.question}');
+    ref.read(ttsProvider).say('Einstein đố bạn nhé: ${widget.card.question}');
   }
 
   Future<void> _pick(String o) async {
@@ -325,7 +325,7 @@ class _StoryDialogState extends ConsumerState<_StoryDialog> {
                         child: Text(c.story, style: bodyStyle(compact ? 20 : 23, AppColors.ink, FontWeight.w600)),
                       ),
                       const SizedBox(height: 14),
-                      ElevatedButton(onPressed: _toQuiz, child: const Text('🦉 Cú đố bạn nè!')),
+                      ElevatedButton(onPressed: _toQuiz, child: const Text('🧑‍🔬 Einstein đố bạn nè!')),
                     ])
                   : Column(key: const ValueKey('quiz'), children: [
                       Text(c.question, textAlign: TextAlign.center, style: titleStyle(compact ? 26 : 30)),

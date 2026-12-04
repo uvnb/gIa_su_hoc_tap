@@ -25,7 +25,7 @@ def test_rule_leak_detects(candidate):
 @pytest.mark.parametrize("candidate", [
     "Lúc đầu Lan có mấy cái kẹo? Mẹ cho thêm 5 cái thì sao?",
     "Mình thử bài nhỏ hơn: 2 thêm 1 là mấy?",
-    "Bạn đọc lại đề cùng Cú nhé. Đề hỏi gì nào?",
+    "Bạn đọc lại đề cùng Einstein nhé. Đề hỏi gì nào?",
     "Mình có 7 que và 5 que, bạn đếm thử nhé?",
 ])
 def test_rule_leak_allows_safe(candidate):
@@ -52,7 +52,7 @@ def test_text_answer_rule():
 
 
 def test_smart_mode_skips_llm_without_numbers():
-    assert not guard.needs_llm_check("Bạn kể lại đề cho Cú nghe nhé?", PROBLEM)
+    assert not guard.needs_llm_check("Bạn kể lại đề cho Einstein nghe nhé?", PROBLEM)
     # nhắc lại số có trong đề / hỏi phép tính: không lộ (đúng tiêu chí của giám khảo) → khỏi gọi AI, nhanh hơn
     assert not guard.needs_llm_check("Bạn thử 7 cộng 5 xem", PROBLEM)
     # có số MỚI (có thể là kết quả trung gian) → vẫn hỏi AI giám khảo

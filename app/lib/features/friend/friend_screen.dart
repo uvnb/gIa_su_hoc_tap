@@ -11,7 +11,7 @@ import '../../widgets/mic_button.dart';
 import '../../widgets/owl_view.dart';
 import '../../widgets/sky_background.dart';
 
-/// 💛 Góc tâm sự – Cú là người bạn lắng nghe (tâm lý học đường).
+/// 💛 Góc tâm sự – Einstein là người bạn lắng nghe (tâm lý học đường).
 /// NGUYÊN TẮC: lắng nghe, không phán xét; không bao giờ xúi bé làm việc nguy hiểm; không bảo bé giữ bí mật
 /// với bố mẹ; chuyện nguy hiểm → hướng bé tới bố mẹ, thầy cô và Tổng đài bảo vệ trẻ em 111.
 /// Cuộc trò chuyện CHỈ nằm trên màn hình này (không lưu); bố mẹ chỉ thấy số lượt và cảnh báo.
@@ -153,9 +153,9 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
       if (crisis.isNotEmpty) _crisis = crisis;
     });
     _owl(crisis.isNotEmpty
-        ? 'Cú thương bạn lắm. Bạn hãy kể ngay với bố mẹ, thầy cô hoặc người lớn bạn tin tưởng nhé. '
+        ? 'Einstein thương bạn lắm. Bạn hãy kể ngay với bố mẹ, thầy cô hoặc người lớn bạn tin tưởng nhé. '
             'Nếu cần, gọi số 111, miễn phí, có cô chú giúp bạn.'
-        : 'Mạng đang chập chờn một chút, nhưng Cú vẫn ở đây với bạn. Mình hít thở cùng nhau nhé, '
+        : 'Mạng đang chập chờn một chút, nhưng Einstein vẫn ở đây với bạn. Mình hít thở cùng nhau nhé, '
             'và kể chuyện này với bố mẹ nữa nha.');
   }
 
@@ -185,7 +185,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8BC5FF)),
                       onPressed: () => setState(() => _breathing = true),
-                      child: const Text('🍃 Thở cùng Cú'),
+                      child: const Text('🍃 Thở cùng Einstein'),
                     ),
                   ),
                 ]),
@@ -251,14 +251,14 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
             padding: const EdgeInsets.all(12),
             itemCount: _msgs.length + (_busy || _offerBreath ? 1 : 0),
             itemBuilder: (_, i) {
-              if (i == _msgs.length && _busy) return _bubble(const _Msg(false, 'Cú đang lắng nghe… 💭'), compact);
+              if (i == _msgs.length && _busy) return _bubble(const _Msg(false, 'Einstein đang lắng nghe… 💭'), compact);
               if (i == _msgs.length) {
                 return Align(
                   alignment: Alignment.centerLeft,
                   child: PopIn(
                     child: ActionChip(
                       backgroundColor: const Color(0xFFBDE3FF),
-                      label: Text('🍃 Thở cùng Cú nhé?',
+                      label: Text('🍃 Thở cùng Einstein nhé?',
                           style: bodyStyle(compact ? 16 : 18, AppColors.ink, FontWeight.w800)),
                       onPressed: () => setState(() {
                         _offerBreath = false;
@@ -307,7 +307,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                 maxLines: 2,
                 maxLength: 300,
                 style: bodyStyle(compact ? 18 : 20),
-                decoration: const InputDecoration(hintText: 'Kể cho Cú nghe…', counterText: ''),
+                decoration: const InputDecoration(hintText: 'Kể cho Einstein nghe…', counterText: ''),
                 onSubmitted: _send,
               ),
             ),
@@ -341,7 +341,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
             ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (!m.child) const Text('🦉 ', style: TextStyle(fontSize: 22)),
+            if (!m.child) const Text('🧑‍🔬 ', style: TextStyle(fontSize: 22)),
             Flexible(child: Text(m.text, style: bodyStyle(compact ? 18 : 20, AppColors.ink, FontWeight.w600))),
           ]),
         ),
@@ -372,7 +372,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
       );
 }
 
-/// 🌬️ Thở cùng Cú: vòng tròn phồng lên (hít vào 4 nhịp) rồi xẹp xuống (thở ra 4 nhịp), 3 lần.
+/// 🌬️ Thở cùng Einstein: vòng tròn phồng lên (hít vào 4 nhịp) rồi xẹp xuống (thở ra 4 nhịp), 3 lần.
 class _Breathing extends ConsumerStatefulWidget {
   const _Breathing({required this.onDone});
   final VoidCallback onDone;
@@ -437,7 +437,7 @@ class _BreathingState extends ConsumerState<_Breathing> with SingleTickerProvide
                 gradient: const RadialGradient(colors: [Color(0xFFBDE3FF), Color(0xFF5EB8FF)]),
                 boxShadow: [BoxShadow(color: const Color(0xFF5EB8FF).withValues(alpha: 0.6), blurRadius: s / 4)],
               ),
-              child: const Text('🦉', style: TextStyle(fontSize: 56)),
+              child: const Text('🧑‍🔬', style: TextStyle(fontSize: 56)),
             );
           },
         ),

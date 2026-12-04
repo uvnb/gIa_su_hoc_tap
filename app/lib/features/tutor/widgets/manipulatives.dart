@@ -202,7 +202,7 @@ class _CountingToolState extends ConsumerState<CountingTool> {
       case ':':
         hint = 'Chạm từng cái để chia đều vào ${widget.b} nhóm.';
       default:
-        hint = 'Chạm vào từng ${widget.sticks ? 'que' : 'chấm'} để đếm cùng Cú!';
+        hint = 'Chạm vào từng ${widget.sticks ? 'que' : 'chấm'} để đếm cùng Einstein!';
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

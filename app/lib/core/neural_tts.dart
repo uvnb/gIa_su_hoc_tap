@@ -77,7 +77,7 @@ class NeuralTts {
     try {
       final support = await getApplicationSupportDirectory();
       // CHỐNG VĂNG APP: nếu lần trước app bị tắt đột ngột lúc đang nạp / thử giọng (máy không chạy
-      // được bộ mô hình), lần này không dùng giọng tự nhiên nữa – Cú dùng giọng dự phòng.
+      // được bộ mô hình), lần này không dùng giọng tự nhiên nữa – Einstein dùng giọng dự phòng.
       final disabled = File('${support.path}/tts_disabled');
       final probe = File('${support.path}/tts_probe');
       if (disabled.existsSync() && disabled.readAsStringSync() == _engine) return false;
@@ -119,7 +119,7 @@ class NeuralTts {
         if (msg is SendPort) {
           _toWorker = msg;
         } else if (msg is List && msg.length == 2 && msg[0] == 'ready') {
-          debugPrint('Cú: nạp + thử giọng tự nhiên mất ${msg[1]} ms');
+          debugPrint('Einstein: nạp + thử giọng tự nhiên mất ${msg[1]} ms');
           try {
             if (probe.existsSync()) probe.deleteSync();
           } catch (_) {}
@@ -131,7 +131,7 @@ class NeuralTts {
         } else if (msg is List && msg.length == 4) {
           _pending.remove(msg[0] as int)?.complete(msg[1] == true);
           if (_pending.isEmpty) _clearSynthProbe(success: msg[1] == true);
-          debugPrint('Cú giọng tự nhiên: tạo ${msg[3]} ms âm thanh mất ${msg[2]} ms');
+          debugPrint('Einstein giọng tự nhiên: tạo ${msg[3]} ms âm thanh mất ${msg[2]} ms');
         }
       });
       probe.writeAsStringSync(_engine, flush: true);
@@ -195,7 +195,7 @@ class NeuralTts {
         final tmp = File('$path.tmp');
         tmp.writeAsBytesSync(bytes, flush: true);
         tmp.renameSync(path);
-        debugPrint('Cú giọng tự nhiên (máy chủ): ${((bytes.length - 44) / 44.1).round()} ms âm thanh, chờ ${sw.elapsedMilliseconds} ms');
+        debugPrint('Einstein giọng tự nhiên (máy chủ): ${((bytes.length - 44) / 44.1).round()} ms âm thanh, chờ ${sw.elapsedMilliseconds} ms');
         return path;
       }
       // không tới được máy chủ: 1 phút tới dùng bộ tạo giọng trên máy, khỏi chờ mạng mỗi câu
@@ -339,7 +339,7 @@ Uint8List wavBytes(Float32List samples, int sampleRate) {
   return data.buffer.asUint8List();
 }
 
-/// Tách đoạn dài thành câu ngắn để vừa phát câu trước vừa tạo câu sau (Cú bắt đầu nói sớm hơn).
+/// Tách đoạn dài thành câu ngắn để vừa phát câu trước vừa tạo câu sau (Einstein bắt đầu nói sớm hơn).
 /// Câu quá dài thì tách thêm ở dấu phẩy.
 List<String> splitSentences(String text) {
   final parts = <String>[];
@@ -370,7 +370,8 @@ List<String> splitSentences(String text) {
 /// Đổi ký hiệu toán và cách viết số sang chữ để giọng đọc đúng kiểu cô giáo đọc:
 /// "15 + 6 = 21" → "15 cộng 6 bằng 21", "3/4" → "3 phần 4", "1,5" → "1 phẩy 5", "5 × 3" → "5 nhân 3"…
 String normalizeVietnamese(String input) {
-  var s = input;
+  // tên riêng đọc theo kiểu Việt (giọng Piper đọc tiếng Việt)
+  var s = input.replaceAll('Albert', 'An bớt').replaceAll('Einstein', 'Anh xờ tanh');
   s = s.replaceAll(RegExp(r'[*_#`]{2,}|[*#`]'), ' '); // dấu định dạng markdown
   for (var i = 0; i < 3; i++) {
     s = s.replaceAllMapped(RegExp(r'(\d)\.(\d{3})(?!\d)'), (m) => '${m[1]}${m[2]}'); // 1.000.000 → 1000000

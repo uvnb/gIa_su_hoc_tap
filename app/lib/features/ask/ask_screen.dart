@@ -27,7 +27,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(ttsProvider).say('Bạn giữ nút micro rồi đọc câu hỏi cho Cú nghe nhé!');
+    ref.read(ttsProvider).say('Bạn giữ nút micro rồi đọc câu hỏi cho Einstein nghe nhé!');
   }
 
   @override
@@ -56,7 +56,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                 children: [
                   OutlinedButton(onPressed: () => context.pop(), child: const Text('← Về')),
                   const SizedBox(width: 20),
-                  Text('Hỏi Cú', style: titleStyle(34)),
+                  Text('Hỏi Einstein', style: titleStyle(34)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: FittedBox(
@@ -123,9 +123,9 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                                 onFinal: (t) {
                                   setState(() => _text.text = t);
                                   if (t.isNotEmpty) {
-                                    ref.read(ttsProvider).say('Cú nghe được: $t. Đúng chưa nào?');
+                                    ref.read(ttsProvider).say('Einstein nghe được: $t. Đúng chưa nào?');
                                   } else {
-                                    ref.read(ttsProvider).say('Cú chưa nghe rõ, bạn nói lại nhé!');
+                                    ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn nói lại nhé!');
                                   }
                                 },
                               ),
@@ -134,7 +134,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                                   onPressed: _send,
-                                  child: const Text('✅ Hỏi Cú'),
+                                  child: const Text('✅ Hỏi Einstein'),
                                 ),
                                 const SizedBox(width: 12),
                                 OutlinedButton(

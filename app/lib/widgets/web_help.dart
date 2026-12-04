@@ -56,7 +56,7 @@ Future<void> showWebPermissionHelp(BuildContext context) {
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.cream,
-      title: Text('Bật micro & camera cho Cú (làm 1 lần)', style: titleStyle(26)),
+      title: Text('Bật micro & camera cho Einstein (làm 1 lần)', style: titleStyle(26)),
       content: SizedBox(
         width: 640,
         child: SingleChildScrollView(

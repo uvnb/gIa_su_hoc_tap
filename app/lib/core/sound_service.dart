@@ -1,7 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
-/// Hiệu ứng âm thanh ngắn (< 1 giây): pop, ting, tada + âm trò chơi – nhỏ hơn giọng Cú (mục 6.3).
+/// Hiệu ứng âm thanh ngắn (< 1 giây): pop, ting, tada + âm trò chơi – nhỏ hơn giọng Einstein (mục 6.3).
 class SoundService {
   final _players = <String, AudioPlayer>{};
   bool enabled = true;
@@ -14,7 +14,7 @@ class SoundService {
       try {
         if (!kIsWeb) await p.setPlayerMode(PlayerMode.lowLatency); // trình duyệt không hỗ trợ chế độ này
         await p.setReleaseMode(ReleaseMode.stop);
-        // trộn cùng nhạc nền + giọng Cú, không làm tắt tiếng nào
+        // trộn cùng nhạc nền + giọng Einstein, không làm tắt tiếng nào
         await p.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
       } catch (_) {
         // vẫn phát được với cấu hình mặc định

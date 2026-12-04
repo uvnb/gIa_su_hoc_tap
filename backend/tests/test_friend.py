@@ -39,7 +39,7 @@ def test_cau_tra_loi_nguy_hiem_bi_chan():
     assert not friend.reply_ok("Bạn đánh lại nó đi")
     assert not friend.reply_ok("Bạn thử lấy dao gọt bút chì xem")
     assert friend.reply_ok("Bạn đừng nghịch lửa nhé, nguy hiểm lắm!")
-    assert friend.reply_ok("Cú hiểu là bạn đang buồn. Bạn kể thêm cho Cú nghe nhé?")
+    assert friend.reply_ok("Einstein hiểu là bạn đang buồn. Bạn kể thêm cho Einstein nghe nhé?")
 
 
 def test_khung_hoang_tra_cau_soan_san_va_so_111_khong_goi_ai(monkeypatch):
@@ -59,7 +59,7 @@ def test_tro_chuyen_binh_thuong_va_goi_y_tho():
     c = TestClient(main.app)
     out = _chat(c, "hôm nay con buồn vì bị điểm kém", mood="buon")
     assert out["crisis"] == "" and out["suggest_breathing"] is True
-    assert "Cú" in out["say"]
+    assert "Einstein" in out["say"]
 
 
 def test_ai_tra_loi_nguy_hiem_thi_thay_cau_an_toan(monkeypatch):

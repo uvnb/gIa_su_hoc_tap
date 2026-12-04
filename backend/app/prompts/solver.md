@@ -17,7 +17,7 @@ Quy tắc:
 - "key_numbers": MỌI số xuất hiện trong đề (dạng chữ số, ví dụ ["7", "5"]). Không đưa kết quả vào đây nếu kết quả không có trong đề.
 - "common_mistakes": tối đa 2 lỗi học sinh hay mắc, mỗi lỗi một câu ngắn.
 - "suggested_tool": công cụ trực quan phù hợp: sticks (que tính, cộng trừ trong 20), dots (chấm tròn), base10 (khối chục-đơn vị, số lớn hơn 20), clock (xem giờ), ruler (đo độ dài), fraction (phân số), none.
-- "hint": câu Cú NÓI NGAY với bạn nhỏ để bắt đầu hướng dẫn bài này (≤ 25 từ, ấm áp, xưng "Cú", gọi "bạn"):
+- "hint": câu Einstein NÓI NGAY với bạn nhỏ để bắt đầu hướng dẫn bài này (≤ 25 từ, ấm áp, xưng "Einstein", gọi "bạn"):
   nhắc gọn điều đề cho và điều cần tìm, rồi hỏi MỘT câu gợi mở cho bước đầu tiên.
   TUYỆT ĐỐI không nói đáp án, không nói kết quả của phép tính nào, không nói sẵn phép tính phải dùng.
   Ví dụ tốt: "Mẹ có 15 quả cam, cho bà 6 quả. Cho đi thì số cam nhiều lên hay ít đi, bạn nhỉ?"

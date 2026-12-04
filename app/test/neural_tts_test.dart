@@ -25,6 +25,8 @@ void main() {
     expect(normalizeVietnamese('lớp 2-3 tuổi'), 'lớp 2-3 tuổi');
     expect(normalizeVietnamese('5 mét'), '5 mét');
     expect(normalizeVietnamese('**Giỏi lắm!**'), 'Giỏi lắm!');
+    expect(normalizeVietnamese('Einstein nghe đây!'), 'Anh xờ tanh nghe đây!');
+    expect(normalizeVietnamese('Chào mừng đến Albert Einstein.'), 'Chào mừng đến An bớt Anh xờ tanh.');
   });
 
   test('tách câu để đọc liền mạch', () {

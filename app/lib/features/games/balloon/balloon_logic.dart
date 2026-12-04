@@ -13,7 +13,7 @@ class BalloonItem {
 class BalloonGoal {
   final String kind; // equal | even | odd | greater | less | div
   final String title; // hiện cho bé, vd "Bằng 10"
-  final String spoken; // Cú đọc
+  final String spoken; // Einstein đọc
   final int target;
   const BalloonGoal(this.kind, this.title, this.spoken, this.target);
 

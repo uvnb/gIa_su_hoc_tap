@@ -1,4 +1,4 @@
-"""Giọng Cú tự nhiên trên máy chủ (/v1/tts)."""
+"""Giọng Einstein tự nhiên trên máy chủ (/v1/tts)."""
 import struct
 
 from fastapi.testclient import TestClient

@@ -1,5 +1,5 @@
 /// 🇻🇳 "Việt Nam quê em" – Lịch sử, Địa lý, Văn hóa cho học sinh tiểu học.
-/// Mỗi thẻ: chuyện ngắn Cú kể (3–4 câu, từ ngữ đơn giản) + một câu đố 3 lựa chọn.
+/// Mỗi thẻ: chuyện ngắn Einstein kể (3–4 câu, từ ngữ đơn giản) + một câu đố 3 lựa chọn.
 /// Chỉ dùng sự kiện, số liệu phổ biến trong sách giáo khoa; truyền thuyết ghi rõ là truyền thuyết.
 library;
 

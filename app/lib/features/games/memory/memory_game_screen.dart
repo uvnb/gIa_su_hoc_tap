@@ -289,7 +289,7 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with GameSe
       );
 }
 
-/// Thẻ lật 3D: mặt sau có Cú, mặt trước là hình / chữ / phép tính.
+/// Thẻ lật 3D: mặt sau có Einstein, mặt trước là hình / chữ / phép tính.
 class _FlipCard extends StatelessWidget {
   const _FlipCard({required this.card, required this.width, required this.height, required this.onTap});
   final MemCard card;
@@ -346,7 +346,7 @@ class _FlipCard extends StatelessWidget {
               left: 8, top: 6, child: Text('✦', style: TextStyle(color: Colors.white70, fontSize: height * 0.12))),
           Positioned(
               right: 10, bottom: 6, child: Text('✦', style: TextStyle(color: Colors.white70, fontSize: height * 0.1))),
-          Text('🦉', style: TextStyle(fontSize: math.min(width, height) * 0.42)),
+          Text('🧑‍🔬', style: TextStyle(fontSize: math.min(width, height) * 0.42)),
         ]),
       );
 

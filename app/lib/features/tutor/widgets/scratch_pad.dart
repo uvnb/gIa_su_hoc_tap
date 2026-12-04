@@ -45,7 +45,7 @@ class ScratchController extends ChangeNotifier {
   }
 }
 
-/// FR-23: bảng nháp vẽ tay – 4 màu bút, tẩy, hoàn tác, "Cú xem giúp" (gửi ảnh PNG).
+/// FR-23: bảng nháp vẽ tay – 4 màu bút, tẩy, hoàn tác, "Einstein xem giúp" (gửi ảnh PNG).
 class ScratchPadScreen extends StatefulWidget {
   const ScratchPadScreen({super.key, required this.controller, required this.onSend, this.problem = ''});
 
@@ -192,7 +192,7 @@ class _ScratchPadScreenState extends State<ScratchPadScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                           onPressed: _sending ? null : _send,
-                          child: Text(_sending ? 'Cú đang xem…' : '🦉 Cú xem giúp'),
+                          child: Text(_sending ? 'Einstein đang xem…' : '🧑‍🔬 Einstein xem giúp'),
                         ),
                       ],
                     ),

@@ -32,7 +32,7 @@ def test_auth_required(client):
 def test_start_never_returns_answer(client):
     s = start_text(client, "Lan có 7 cái kẹo, mẹ cho thêm 5 cái. Hỏi Lan có tất cả bao nhiêu cái kẹo?")
     assert not FORBIDDEN_KEYS & set(_keys(s))
-    # Vào bài ngay: Cú hướng dẫn luôn, không bắt bé xác nhận đề
+    # Vào bài ngay: Einstein hướng dẫn luôn, không bắt bé xác nhận đề
     assert s["readable"] and s["state"] == "tutoring" and s["problems_found"] == 1
     assert s["owl"]["say"] and "12" not in s["owl"]["say"]
 

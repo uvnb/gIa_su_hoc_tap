@@ -21,7 +21,7 @@ const _ais = [
 ];
 
 /// Góc phụ huynh → Cài đặt → 🤖 Trí tuệ nhân tạo: chọn AI và NHẬP KHÓA API ngay trên máy tính bảng.
-/// Khóa lưu mã hóa trên máy, chỉ gửi kèm (HTTPS) khi hỏi Cú; máy chủ dùng trong lượt đó rồi bỏ, không lưu.
+/// Khóa lưu mã hóa trên máy, chỉ gửi kèm (HTTPS) khi hỏi Einstein; máy chủ dùng trong lượt đó rồi bỏ, không lưu.
 class AiSettingsSection extends ConsumerStatefulWidget {
   const AiSettingsSection({super.key});
 
@@ -86,7 +86,7 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
     setState(() {
       _busy = false;
       _statusOk = ok;
-      _status = ok ? '✅ Khóa dùng được! Cú sẽ dùng AI này${model.isNotEmpty ? ' (model $model)' : ''}.' : '❌ $err';
+      _status = ok ? '✅ Khóa dùng được! Einstein sẽ dùng AI này${model.isNotEmpty ? ' (model $model)' : ''}.' : '❌ $err';
       if (ok) {
         _saved = key.substring(key.length - 4);
         _key.clear();
@@ -99,7 +99,7 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
     await ref.read(aiCredProvider.notifier).reload();
     setState(() {
       _saved = '';
-      _status = 'Đã xóa khóa. Cú dùng AI mặc định của máy chủ.';
+      _status = 'Đã xóa khóa. Einstein dùng AI mặc định của máy chủ.';
       _statusOk = true;
     });
   }
@@ -117,13 +117,13 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
       Text('🤖 Trí tuệ nhân tạo', style: titleStyle(26)),
       const SizedBox(height: 4),
       Text(
-          'Mặc định Cú dùng AI của máy chủ: ChatGPT (khóa đã cài trên máy chủ), tự chuyển sang Gemini miễn phí '
+          'Mặc định Einstein dùng AI của máy chủ: ChatGPT (khóa đã cài trên máy chủ), tự chuyển sang Gemini miễn phí '
           'khi ChatGPT lỗi hoặc chậm. Muốn dùng khóa riêng trên máy này thì chọn bên dưới và dán khóa API.',
           style: bodyStyle(16, Colors.grey.shade700, FontWeight.w500)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [
         ChoiceChip(
-          label: Text('🦉 Mặc định (máy chủ)', style: bodyStyle(18)),
+          label: Text('🧑‍🔬 Mặc định (máy chủ)', style: bodyStyle(18)),
           selected: provider.isEmpty,
           onSelected: (_) => _pick(''),
         ),
@@ -210,8 +210,8 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
               ),
             const SizedBox(height: 6),
             Text(
-                '🔒 Khóa được lưu mã hóa trên máy tính bảng này. Khi bé hỏi Cú, khóa được gửi kèm qua kết nối bảo mật; '
-                'máy chủ chỉ dùng cho lượt đó, không lưu lại. Chưa có khóa hợp lệ thì Cú tự dùng AI mặc định.',
+                '🔒 Khóa được lưu mã hóa trên máy tính bảng này. Khi bé hỏi Einstein, khóa được gửi kèm qua kết nối bảo mật; '
+                'máy chủ chỉ dùng cho lượt đó, không lưu lại. Chưa có khóa hợp lệ thì Einstein tự dùng AI mặc định.',
                 style: bodyStyle(14, Colors.grey.shade600, FontWeight.w500)),
           ]),
         ),

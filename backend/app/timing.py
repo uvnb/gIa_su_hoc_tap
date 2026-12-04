@@ -1,6 +1,6 @@
 """Đo thời gian từng bước trong một yêu cầu (gọi AI, đọc/ghi dữ liệu) → header `Server-Timing` + log.
 
-Giúp biết chính xác chỗ nào làm Cú trả lời chậm, kể cả khi chạy trên cloud.
+Giúp biết chính xác chỗ nào làm Einstein trả lời chậm, kể cả khi chạy trên cloud.
 """
 from __future__ import annotations
 

@@ -17,7 +17,7 @@ final currentSubjectProvider = StateProvider<String>((ref) => 'math');
 
 bool _greetedThisLaunch = false;
 
-/// Màn chính (mục 6.4): Cú chào → [Chụp bài] [Hỏi Cú] [Hộp bí ẩn] + các hòn đảo môn học.
+/// Màn chính (mục 6.4): Einstein chào → [Chụp bài] [Hỏi Einstein] [Hộp bí ẩn] + các hòn đảo môn học.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -47,7 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  /// Lời chào: lần mở app đầu tiên trong ngày phát lời chào bố mẹ ghi âm (nếu có), còn lại Cú chào.
+  /// Lời chào: lần mở app đầu tiên trong ngày phát lời chào bố mẹ ghi âm (nếu có), còn lại Einstein chào.
   Future<void> _greet(ChildProfile child) async {
     final store = ref.read(localStoreProvider);
     final key = 'greet|${child.id}|${LocalStore.dayKey(DateTime.now())}';
@@ -59,7 +59,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.read(ttsProvider).say('Chào ${child.nickname}! Hôm nay mình học gì nào?');
   }
 
-  /// Hết giờ học / giờ ngủ → Cú đi ngủ, khóa phiên mới (FR-51, FR-52).
+  /// Hết giờ học / giờ ngủ → Einstein đi ngủ, khóa phiên mới (FR-51, FR-52).
   bool _guard() {
     final st = ref.read(studyTimerProvider);
     if (st.bedtime) {
@@ -88,6 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     return Scaffold(
       body: SkyBackground(
+        theme: SkyTheme.space,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
@@ -156,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           width: double.infinity,
                           height: 150,
                           emoji: '🎤',
-                          label: 'Hỏi Cú',
+                          label: 'Hỏi Einstein',
                           color: AppColors.sky,
                           onTap: () {
                             if (_guard()) context.push('/ask', extra: subject);
@@ -195,7 +196,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                _islands(subject),
+                _subjectButton(subject),
               ],
             ),
           ),
@@ -206,7 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _topBar(ChildProfile child, List<ChildProfile> profiles) => Row(
         children: [
-          Text('🦉 Chào ${child.nickname}!', style: titleStyle(34)),
+          Text('🧑‍🔬 Chào ${child.nickname}!', style: titleStyle(34, Colors.white)),
           const SizedBox(width: 16),
           const WebPermissionBanner(),
           const Spacer(),
@@ -269,7 +270,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(f.emoji, style: const TextStyle(fontSize: 26)),
             const SizedBox(width: 8),
-            // Ít chữ: chỉ nhãn ngắn – chạm vào là Cú đọc cho bé nghe.
+            // Ít chữ: chỉ nhãn ngắn – chạm vào là Einstein đọc cho bé nghe.
             Text('💡 Bạn có biết?', style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
             const SizedBox(width: 6),
             const Text('🔊', style: TextStyle(fontSize: 18)),
@@ -308,134 +309,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _islands(String subject) {
-    void open(String key, String label) {
-      ref.read(currentSubjectProvider.notifier).state = key;
-      ref.read(soundProvider).pop();
-      if (key == 'english') {
-        context.push('/english');
-      } else if (key == 'vietnam') {
-        context.push('/vietnam');
-      } else if (key == 'friend') {
-        context.push('/friend');
-      } else if (key == 'physics') {
-        context.push('/physics');
-      } else {
-        ref.read(ttsProvider).say('Đảo $label');
-      }
-    }
-
-    final practice = subject == 'english'
-        ? ('🇬🇧 Học ngay', () => context.push('/english'))
-        : (
-            '🧩 Luyện tập',
-            () {
-              if (_guard()) context.push('/practice', extra: 'math');
-            }
-          );
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _Island(emoji: '🔢', label: 'Toán', selected: subject == 'math', phase: 0, onTap: () => open('math', 'Toán')),
-          const SizedBox(width: 12),
-          _Island(
-              emoji: '📖',
-              label: 'Tiếng Việt',
-              selected: subject == 'vietnamese',
-              phase: 0.33,
-              onTap: () => open('vietnamese', 'Tiếng Việt')),
-          const SizedBox(width: 12),
-          _Island(
-              emoji: '🔤',
-              label: 'Tiếng Anh',
-              selected: subject == 'english',
-              phase: 0.66,
-              onTap: () => open('english', 'Tiếng Anh')),
-          const SizedBox(width: 12),
-          _Island(
-              emoji: '🇻🇳',
-              label: 'Việt Nam',
-              selected: false,
-              phase: 0.2,
-              onTap: () => open('vietnam', 'Việt Nam')),
-          const SizedBox(width: 12),
-          _Island(
-              emoji: '⚛️',
-              label: 'Vật lý',
-              selected: false,
-              phase: 0.8,
-              onTap: () => open('physics', 'Vật lý')),
-          const SizedBox(width: 12),
-          _Island(
-              emoji: '💛',
-              label: 'Tâm sự',
-              selected: false,
-              phase: 0.5,
-              onTap: () => open('friend', 'Tâm sự')),
-          const SizedBox(width: 18),
-          PressBounce(
-            child: TextButton(
-              onPressed: practice.$2,
-              style: TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.75)),
-              child: Text(practice.$1, style: bodyStyle(20, AppColors.sky, FontWeight.w800)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Hòn đảo môn học: nhún nhẹ trên sóng; đảo đang chọn nổi lên, có viền sáng.
-class _Island extends StatelessWidget {
-  const _Island({
-    required this.emoji,
-    required this.label,
-    required this.selected,
-    required this.phase,
-    required this.onTap,
-  });
-  final String emoji, label;
-  final bool selected;
-  final double phase;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressBounce(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Bobbing(
-          phase: phase,
-          amplitude: selected ? 4 : 2,
-          period: 2400,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutBack,
-            padding: const EdgeInsets.fromLTRB(14, 6, 18, 6),
+  /// 📚 Một nút "Môn học" thay cho hàng đảo: chạm → trang chứa mọi môn.
+  Widget _subjectButton(String subject) {
+    return Center(
+      child: PressBounce(
+        child: GestureDetector(
+          onTap: () {
+            ref.read(soundProvider).pop();
+            context.push('/subjects');
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 10),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors:
-                    selected ? const [Color(0xFF8BE3A9), AppColors.success] : const [Colors.white, Color(0xFFEAF6FF)],
-              ),
+              gradient: const LinearGradient(colors: [Color(0xFF7C4DFF), Color(0xFF448AFF)]),
               borderRadius: BorderRadius.circular(40),
-              border: Border.all(color: selected ? Colors.white : const Color(0xFFBFE3FF), width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: (selected ? AppColors.success : AppColors.sky).withValues(alpha: selected ? 0.45 : 0.15),
-                  blurRadius: selected ? 14 : 6,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
+              boxShadow: [BoxShadow(color: const Color(0xFF7C4DFF).withValues(alpha: 0.5), blurRadius: 16)],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(emoji, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 6),
-              Text(label, style: bodyStyle(20, selected ? Colors.white : AppColors.ink, FontWeight.w800)),
+              const Text('📚', style: TextStyle(fontSize: 30)),
+              const SizedBox(width: 10),
+              Text('Môn học', style: titleStyle(26, Colors.white)),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                decoration:
+                    BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(20)),
+                child: Text(subjectName(subject), style: bodyStyle(18, Colors.white, FontWeight.w800)),
+              ),
             ]),
           ),
         ),

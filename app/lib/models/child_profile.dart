@@ -32,7 +32,7 @@ class ChildProfile {
         stars: (m['stars'] as int?) ?? 0,
       );
 
-  /// FR-41: Cú lớn lên theo số sao – trứng → cú con → cú biết bay → cú thông thái.
+  /// FR-41: Einstein lớn lên theo số sao – tí hon → nhà khoa học nhí → nhà vật lý → thiên tài vũ trụ.
   int get owlStage {
     if (stars >= 300) return 3;
     if (stars >= 120) return 2;
@@ -41,7 +41,7 @@ class ChildProfile {
   }
 
   static const stageThresholds = [0, 30, 120, 300];
-  static const stageNames = ['Trứng Cú', 'Cú con', 'Cú biết bay', 'Cú thông thái'];
+  static const stageNames = ['Nhà khoa học tí hon', 'Nhà khoa học nhí', 'Nhà vật lý', 'Thiên tài vũ trụ'];
 
   /// Tiến độ tới giai đoạn kế tiếp (0..1).
   double get stageProgress {

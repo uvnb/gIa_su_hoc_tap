@@ -42,7 +42,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> with WidgetsBindi
       return;
     }
     if (!await ensurePermission(Permission.camera)) {
-      setState(() => _error = 'Cú cần quyền dùng camera. Nhờ bố mẹ bật quyền Camera cho ứng dụng nhé!');
+      setState(() => _error = 'Einstein cần quyền dùng camera. Nhờ bố mẹ bật quyền Camera cho ứng dụng nhé!');
       return;
     }
     try {

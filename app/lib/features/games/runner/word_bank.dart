@@ -1,6 +1,6 @@
 import 'dart:math';
 
-/// Kho từ cho trò "Cú Từ Ngữ": đọc to từ hiện trên màn hình, hoặc điền từ còn thiếu
+/// Kho từ cho trò "Einstein Từ Ngữ": đọc to từ hiện trên màn hình, hoặc điền từ còn thiếu
 /// trong thành ngữ / tục ngữ. Độ khó tăng theo cấp và lớp của bé.
 class WordChallenge {
   final String type; // read | fill
@@ -18,7 +18,7 @@ class WordChallenge {
 
   bool get isRead => type == 'read';
 
-  /// Câu Cú đọc cho bé nghe (chỗ trống đọc là "gì").
+  /// Câu Einstein đọc cho bé nghe (chỗ trống đọc là "gì").
   String get spokenPrompt => isRead ? prompt : '${prompt.replaceAll('___', 'gì')}?';
 }
 

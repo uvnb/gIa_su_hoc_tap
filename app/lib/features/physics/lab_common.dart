@@ -10,8 +10,8 @@ import '../../widgets/sky_background.dart';
 import '../tutor/widgets/celebration_overlay.dart';
 import 'engine3d.dart';
 
-/// Một nhiệm vụ trong hoạt cảnh: [short] hiện trên màn hình (ít chữ), [say] Cú đọc khi bắt đầu,
-/// [explain] Cú giải thích kiến thức khi bé làm được.
+/// Một nhiệm vụ trong hoạt cảnh: [short] hiện trên màn hình (ít chữ), [say] Einstein đọc khi bắt đầu,
+/// [explain] Einstein giải thích kiến thức khi bé làm được.
 class LabMission {
   final String id, short, say, explain;
   const LabMission(this.id, this.short, this.say, this.explain);
@@ -26,7 +26,7 @@ int labDoneCount(WidgetRef ref, String lab, List<LabMission> missions) {
   return missions.where((m) => store.metaString(_missionKey(child, lab, m.id)) != null).length;
 }
 
-/// Phần dùng chung của các hoạt cảnh: thời gian học, nhiệm vụ, thưởng sao, Cú nói.
+/// Phần dùng chung của các hoạt cảnh: thời gian học, nhiệm vụ, thưởng sao, Einstein nói.
 mixin LabProgress<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   String get labId;
   List<LabMission> get missions;
@@ -72,7 +72,7 @@ mixin LabProgress<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (speak) ref.read(ttsProvider).say(text);
   }
 
-  /// Bé hoàn thành nhiệm vụ [id] → +1 ⭐ (lần đầu), Cú giải thích, sang nhiệm vụ sau.
+  /// Bé hoàn thành nhiệm vụ [id] → +1 ⭐ (lần đầu), Einstein giải thích, sang nhiệm vụ sau.
   Future<void> complete(String id) async {
     if (allDone || current.id != id) return;
     final m = current;
@@ -130,7 +130,7 @@ class LabShell extends ConsumerWidget {
     final child = ref.watch(activeChildProvider);
     return Scaffold(
       body: SkyBackground(
-        theme: SkyTheme.ocean,
+        theme: SkyTheme.space,
         child: SafeArea(
           child: Stack(children: [
             Padding(
@@ -143,7 +143,7 @@ class LabShell extends ConsumerWidget {
                     child: const Text('← Về'),
                   ),
                   const SizedBox(width: 10),
-                  Text('$emoji $title', style: titleStyle(compact ? 24 : 30, const Color(0xFF3949AB))),
+                  Text('$emoji $title', style: titleStyle(compact ? 24 : 30, Colors.white)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Align(

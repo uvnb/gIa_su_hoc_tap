@@ -76,7 +76,7 @@ final aiCredProvider = StateNotifierProvider<AiCredNotifier, AiCred?>((ref) {
 final apiProvider = Provider<ApiClient>((ref) {
   final url = ref.watch(settingsProvider.select((s) => s.serverUrl));
   final cred = ref.watch(aiCredProvider);
-  // Giọng Cú đang dùng → máy chủ tạo sẵn giọng đọc đúng tốc độ/cao độ ngay khi có câu trả lời.
+  // Giọng Einstein đang dùng → máy chủ tạo sẵn giọng đọc đúng tốc độ/cao độ ngay khi có câu trả lời.
   final rate = ref.watch(settingsProvider.select((s) => s.ttsRate));
   final pitch = ref.watch(settingsProvider.select((s) => s.ttsPitch));
   final voice = '${TtsService.neuralSpeedFor(rate)},${TtsService.neuralPitchFor(pitch)}';

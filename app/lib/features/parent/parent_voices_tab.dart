@@ -78,7 +78,7 @@ class _ParentVoicesTabState extends ConsumerState<ParentVoicesTab> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Giọng của bố mẹ là phần thưởng lớn nhất!', style: titleStyle(26)),
                 Text(
-                    'Ghi lại lời khen, lời động viên kèm chú thích. Cú sẽ phát đúng lúc: khi bé tự làm xong bài, '
+                    'Ghi lại lời khen, lời động viên kèm chú thích. Einstein sẽ phát đúng lúc: khi bé tự làm xong bài, '
                     'khi bé gặp bài khó, khi hết giờ chơi, khi bé mở app đầu ngày. Mỗi đoạn tối đa 30 giây.',
                     style: bodyStyle(17)),
               ]),
@@ -98,7 +98,7 @@ class _ParentVoicesTabState extends ConsumerState<ParentVoicesTab> {
           if (_list.where((v) => v.purpose == p.id).isEmpty)
             Padding(
               padding: const EdgeInsets.only(left: 8, top: 4),
-              child: Text('Chưa có – Cú sẽ tự nói.', style: bodyStyle(17, Colors.grey.shade600)),
+              child: Text('Chưa có – Einstein sẽ tự nói.', style: bodyStyle(17, Colors.grey.shade600)),
             ),
           for (final v in _list.where((v) => v.purpose == p.id))
             Card(

@@ -22,7 +22,7 @@ class ConnectionWarmer with WidgetsBindingObserver {
     _timer = Timer.periodic(const Duration(seconds: 45), (_) => unawaited(_api().ping()));
   }
 
-  /// Gọi khi bé sắp hỏi Cú (mở màn hình học, Góc tâm sự…).
+  /// Gọi khi bé sắp hỏi Einstein (mở màn hình học, Góc tâm sự…).
   void nudge() => unawaited(_api().ping());
 
   @override
