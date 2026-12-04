@@ -5,6 +5,7 @@ import '../../core/neural_tts.dart';
 import '../../core/providers.dart';
 import '../../models/app_settings.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/space/space_art.dart';
 
 const _sample = 'Xin chào! Chào mừng đến Albert Einstein. Hôm nay mình cùng học nhé!';
 
@@ -28,6 +29,21 @@ class _VoicePickerState extends ConsumerState<VoicePicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text('Giọng đọc (chạm để nghe thử)', style: bodyStyle(20, AppColors.ink, FontWeight.w800)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final v in neuralVoices)
+              ChoiceChip(
+                label: Text('${v.emoji} ${v.label}', style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
+                selected: s.neuralVoice == v.id,
+                onSelected: (_) => _save(s.copyWith(neuralVoice: v.id)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
         Text('Kiểu giọng (chạm để nghe thử)', style: bodyStyle(20, AppColors.ink, FontWeight.w800)),
         const SizedBox(height: 8),
         Wrap(
@@ -61,12 +77,13 @@ class _VoicePickerState extends ConsumerState<VoicePicker> {
                     children: [
                       Text(
                         natural
-                            ? 'Einstein đang dùng giọng người thật – chạy ngay trên máy, không cần mạng'
+                            ? 'Einstein đang dùng giọng người thật (mất mạng thì tạm dùng giọng nữ trên máy)'
                             : 'Đang nạp giọng người thật cho Einstein (vài giây ở lần mở đầu tiên)…',
                         style: bodyStyle(17, AppColors.ink, FontWeight.w800),
                       ),
                       const SizedBox(height: 4),
                       Text(NeuralTts.credit, style: bodyStyle(13, Colors.grey.shade700, FontWeight.w500)),
+                      Text(SpaceArt.credit, style: bodyStyle(13, Colors.grey.shade700, FontWeight.w500)),
                     ],
                   ),
                 ),

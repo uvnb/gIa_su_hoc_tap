@@ -22,6 +22,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "cu-to-mo-brain"
+MALE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-vi_VN-vivos-x_low.tar.bz2"
+
+
+def fetch_male_voice(dest: Path) -> None:
+    """Giọng nam: Piper vi_VN-vivos-x_low (sherpa-onnx) → dest/vi_male.onnx + tokens_male.txt (tải một lần)."""
+    import tarfile
+    import urllib.request
+
+    if (dest / "vi_male.onnx").exists() and (dest / "tokens_male.txt").exists():
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="cu-male-")) / "m.tar.bz2"
+    print("Đang tải giọng nam (33 MB)…")
+    urllib.request.urlretrieve(MALE_URL, tmp)
+    with tarfile.open(tmp, "r:bz2") as t:
+        for m in t.getmembers():
+            name = m.name.rsplit("/", 1)[-1]
+            target = {"vi_VN-vivos-x_low.onnx": "vi_male.onnx", "tokens.txt": "tokens_male.txt"}.get(name)
+            if target and m.isfile():
+                (dest / target).write_bytes(t.extractfile(m).read())
 
 # Vercel tự nhận đây là dự án FastAPI và chạy `app` trong app/main.py – không cần rewrites
 # (rewrites sẽ đổi đường dẫn mà FastAPI nhận được → 404).
@@ -67,6 +87,10 @@ def main() -> None:
     if not (voice / "vi.onnx").exists():
         subprocess.run([sys.executable, str(ROOT.parent / "app" / "tool" / "fetch_tts_model.py")], check=True)
     shutil.copytree(voice, stage / "app" / "tts_model")
+    # Giọng nam (Piper vivos, 28 MB) – dùng chung espeak-ng-data với giọng nữ
+    fetch_male_voice(ROOT / "tts_male")
+    for f in ("vi_male.onnx", "tokens_male.txt"):
+        shutil.copy2(ROOT / "tts_male" / f, stage / "app" / "tts_model" / f)
     # Vercel bỏ các file .so đi kèm gói sherpa-onnx khi đóng gói → tự mang theo (app/tts.py nạp trước)
     sherpa_ver = next(l.split("==")[1].strip() for l in (ROOT / "requirements-cloud.txt").read_text(
         encoding="utf-8").splitlines() if l.startswith("sherpa-onnx=="))

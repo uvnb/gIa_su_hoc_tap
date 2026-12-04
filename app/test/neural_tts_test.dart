@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cu_to_mo/core/neural_tts.dart';
+import 'package:cu_to_mo/core/tts_service.dart';
+import 'package:cu_to_mo/models/app_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -50,5 +53,19 @@ void main() {
     expect(w.length, 44 + (22050 + 1323) * 2);
     expect(resample(s, 1.1).length, (22050 / 1.1).floor());
     expect(identical(resample(s, 1.0), s), isTrue);
+  });
+
+  test('giọng nam: mặc định, không nâng cao độ quá 5%, đọc đúng tần số mẫu WAV', () {
+    expect(const AppSettings().neuralVoice, 'm45');
+    expect(AppSettings.fromMap({'ttsRate': 0.4}).neuralVoice, 'm45');
+    expect(AppSettings.fromMap({'neuralVoice': 'f'}).neuralVoice, 'f');
+    expect(TtsService.neuralPitchFor(1.35, 'm45'), 1.05);
+    expect(TtsService.neuralPitchFor(1.35, 'f'), closeTo(1.105, 1e-9));
+    expect(TtsService.neuralPitchFor(0.88, 'm51'), closeTo(0.964, 1e-9));
+    final dir = Directory.systemTemp.createTempSync('wav');
+    final f = File('${dir.path}/a.wav')..writeAsBytesSync(wavBytes(Float32List(1600), 16000));
+    expect(wavSampleRate(f.path), 16000);
+    expect(wavSampleRate('${dir.path}/khong_co.wav'), 22050);
+    dir.deleteSync(recursive: true);
   });
 }

@@ -6,6 +6,10 @@ mất ~0,1 giây – nên app xin máy chủ đọc từng câu rồi lưu lại
 
 Mô hình (64 MB) không nằm trong git: khi triển khai, scripts/deploy_vercel.py chép từ app/assets/tts/vi
 (tải bằng app/tool/fetch_tts_model.py) vào app/tts_model/.
+
+GIỌNG NAM: Piper "vi_VN-vivos-x_low" (65 người đọc, dữ liệu VIVOS – CC BY-NC-SA 4.0) → vi_male.onnx +
+tokens_male.txt cùng thư mục (dùng chung espeak-ng-data). Mã giọng: "f" = nữ (vais1000), "m<số>" = nam vivos
+người đọc số <số> (đo cao độ: 45 ≈ 128 Hz trầm, 51 ≈ 136 Hz ấm, 25 ≈ 143 Hz trẻ).
 """
 from __future__ import annotations
 
@@ -24,20 +28,35 @@ _CANDIDATES = [
     Path(os.environ["TTS_MODEL_DIR"]) if os.environ.get("TTS_MODEL_DIR") else None,
     _HERE / "tts_model",
     _HERE.parent.parent / "app" / "assets" / "tts" / "vi",  # chạy từ kho mã trên máy tính
+    _HERE.parent / "tts_male",  # giọng nam khi chạy trên máy tính (scripts/deploy_vercel.py tự tải)
 ]
 
 _lock = threading.Lock()
-_engine = None
-_failed = False
+_engines: dict[str, object] = {}  # "f" (nữ) | "m" (nam) → bộ tạo giọng
+_failed_kinds: set[str] = set()
+_failed = False  # giọng nữ (mặc định) hỏng → coi như máy chủ không có giọng tự nhiên
+_FILES = {"f": ("vi.onnx", "tokens.txt"), "m": ("vi_male.onnx", "tokens_male.txt")}
+DEFAULT_VOICE = "m45"
 _cache: OrderedDict[tuple, bytes] = OrderedDict()
 _CACHE_MAX = 300
 
 
-def model_dir() -> Path | None:
-    for d in _CANDIDATES:
-        if d is not None and (d / "vi.onnx").exists() and (d / "tokens.txt").exists():
+def model_dir(kind: str = "f") -> Path | None:
+    onnx, tokens = _FILES[kind]
+    extra = [Path(os.environ["TTS_MALE_DIR"])] if os.environ.get("TTS_MALE_DIR") else []
+    for d in _CANDIDATES + extra:
+        if d is not None and (d / onnx).exists() and (d / tokens).exists():
             return d
     return None
+
+
+def parse_voice_id(v: str | None) -> tuple[str, int]:
+    """Mã giọng → (loại mô hình, số người đọc). Sai mã / máy chủ chưa có giọng nam → giọng nữ."""
+    v = (v or "f").strip()
+    if (len(v) >= 2 and v[0] == "m" and v[1:].isdigit() and int(v[1:]) < 65
+            and "m" not in _failed_kinds and model_dir("m") is not None):
+        return "m", int(v[1:])
+    return "f", 0
 
 
 _preloaded = False
@@ -82,45 +101,61 @@ def status() -> dict:
         lib = "ok"
     except Exception as e:  # noqa: BLE001
         lib = f"{type(e).__name__}: {e}"[:160]
-    return {"model": d is not None, "lib": lib, "loaded": _engine is not None, "failed": _failed}
+    return {"model": d is not None, "male": model_dir("m") is not None, "lib": lib,
+            "loaded": sorted(_engines), "failed": _failed or sorted(_failed_kinds)}
 
 
 _warming = False
 
 
 def warm_async() -> None:
-    """Nạp sẵn mô hình giọng ở nền (gọi từ /v1/ping) để câu đầu tiên Einstein nói không phải chờ nạp."""
+    """Nạp sẵn mô hình giọng ở nền (gọi từ /v1/ping) để câu đầu tiên Einstein nói không phải chờ nạp.
+    Nạp giọng app đang dùng trước (theo x-voice), rồi giọng còn lại."""
     global _warming
-    if _warming or _engine is not None or _failed or model_dir() is None:
+    if _warming or _failed or model_dir() is None:
+        return
+    ctx = voice_ctx.get()
+    first = parse_voice_id(ctx[2] if ctx else DEFAULT_VOICE)[0]
+    kinds = [k for k in dict.fromkeys([first, "f", "m"]) if k not in _engines and model_dir(k) is not None]
+    if not kinds:
         return
     _warming = True
 
     def run():
+        global _warming
         try:
-            with _gen_lock:
-                _get_engine()
+            for k in kinds:
+                with _gen_lock:
+                    _get_engine(k)
         except Exception as e:  # noqa: BLE001
             log.warning("Nạp sẵn giọng lỗi: %s", e)
+        finally:
+            _warming = False
 
     threading.Thread(target=run, daemon=True).start()
 
 
-def _get_engine():
-    global _engine, _failed
-    if _engine is not None:
-        return _engine
-    d = model_dir()
+def _get_engine(kind: str = "f"):
+    global _failed
+    eng = _engines.get(kind)
+    if eng is not None:
+        return eng
+    d = model_dir(kind)
     if d is None:
         raise RuntimeError("chưa có mô hình giọng")
+    onnx, tokens = _FILES[kind]
+    espeak = d / "espeak-ng-data"
+    if not espeak.is_dir() and model_dir("f") is not None:
+        espeak = model_dir("f") / "espeak-ng-data"  # giọng nam dùng chung dữ liệu phát âm
     try:
         sherpa_onnx = _sherpa()
         cfg = sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(
                 vits=sherpa_onnx.OfflineTtsVitsModelConfig(
-                    model=str(d / "vi.onnx"),
+                    model=str(d / onnx),
                     lexicon="",
-                    tokens=str(d / "tokens.txt"),
-                    data_dir=str(d / "espeak-ng-data"),
+                    tokens=str(d / tokens),
+                    data_dir=str(espeak),
                     noise_scale=0.6,
                     noise_scale_w=0.75,
                 ),
@@ -129,11 +164,14 @@ def _get_engine():
             ),
             max_num_sentences=1,
         )
-        _engine = sherpa_onnx.OfflineTts(cfg)
-        log.info("Đã nạp giọng Piper vais1000 từ %s", d)
-        return _engine
+        eng = sherpa_onnx.OfflineTts(cfg)
+        _engines[kind] = eng
+        log.info("Đã nạp giọng Piper %s từ %s", onnx, d)
+        return eng
     except Exception:
-        _failed = True
+        if kind == "f":
+            _failed = True
+        _failed_kinds.add(kind)
         raise
 
 
@@ -168,10 +206,11 @@ _gen_lock = threading.Lock()  # bộ tạo giọng: mỗi lúc một câu
 _inflight: dict[tuple, threading.Event] = {}  # câu đang được tạo → yêu cầu trùng chờ, không tạo lại
 
 
-def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0) -> bytes:
+def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | None = "f") -> bytes:
     from . import timing
 
-    key = (text, round(speed, 2), round(pitch, 2))
+    kind, sid = parse_voice_id(voice)
+    key = (text, round(speed, 2), round(pitch, 2), "f" if kind == "f" else f"m{sid}")
     for _ in range(3):
         with _lock:
             hit = _cache.get(key)
@@ -192,7 +231,7 @@ def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0) -> bytes:
         raise RuntimeError("tts: chờ quá lâu")
     try:
         with _gen_lock:
-            audio = _get_engine().generate(text, sid=0, speed=speed / pitch)
+            audio = _get_engine(kind).generate(text, sid=sid, speed=speed / pitch)
         wav = wav_bytes(resample(audio.samples, pitch), audio.sample_rate)
         with _lock:
             _cache[key] = wav
@@ -212,7 +251,7 @@ def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0) -> bytes:
 import re as _re
 from contextvars import ContextVar
 
-voice_ctx: ContextVar[tuple[float, float] | None] = ContextVar("cu_voice", default=None)
+voice_ctx: ContextVar[tuple[float, float, str] | None] = ContextVar("cu_voice", default=None)
 
 _EMOJI = _re.compile("[\U0001F300-\U0001FAFF☀-➿️‍]")
 _UNITS = {"cm²": "xăng-ti-mét vuông", "m²": "mét vuông", "km": "ki-lô-mét", "cm": "xăng-ti-mét",
@@ -297,14 +336,14 @@ def prefetch(say: str, max_parts: int = 2) -> None:
     parts = speech_parts(say)[:max_parts]
     if not parts:
         return
-    speed, pitch = voice
+    speed, pitch, vid = voice
 
     def run() -> None:
         global _prefetched
         _prefetched += 1
         for p in parts:
             try:
-                synth_wav(p, speed, pitch)
+                synth_wav(p, speed, pitch, vid)
             except Exception as e:  # noqa: BLE001
                 log.debug("prefetch lỗi: %s", e)
                 return

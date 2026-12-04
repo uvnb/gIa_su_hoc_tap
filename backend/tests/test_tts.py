@@ -35,9 +35,14 @@ def test_endpoint_requires_secret_and_validates():
 def test_endpoint_returns_wav_or_503(monkeypatch):
     c = TestClient(app)
     monkeypatch.setattr(tts, "available", lambda: True)
-    monkeypatch.setattr(tts, "synth_wav", lambda text, speed, pitch: tts.wav_bytes([0.1] * 100, 22050))
+    got = []
+    monkeypatch.setattr(tts, "synth_wav",
+                        lambda text, speed, pitch, voice: got.append(voice) or tts.wav_bytes([0.1] * 100, 22050))
     r = c.post("/v1/tts", json={"text": "Xin chào bạn nhỏ.", "speed": 0.9, "pitch": 1.1}, headers=_hdr())
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and r.content[:4] == b"RIFF"
+    r = c.post("/v1/tts", json={"text": "Xin chào.", "voice": "m45"}, headers=_hdr())
+    assert r.status_code == 200 and got == ["f", "m45"]  # app cũ không gửi giọng → giọng nữ
+    assert c.post("/v1/tts", json={"text": "Xin chào.", "voice": "../x"}, headers=_hdr()).status_code == 422
     monkeypatch.setattr(tts, "available", lambda: False)
     assert c.post("/v1/tts", json={"text": "Xin chào."}, headers=_hdr()).status_code == 503
 

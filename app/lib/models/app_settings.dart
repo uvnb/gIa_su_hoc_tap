@@ -12,6 +12,7 @@ class AppSettings {
   final String serverUrl; // "" = dùng API_BASE_URL lúc build
   final String voiceName; // giọng TTS tiếng Việt trên máy ("" = mặc định)
   final String voicePreset; // kiểu giọng: cu_con | co_giao | ban_nho | ong_cu | "" (tự chỉnh)
+  final String neuralVoice; // giọng người thật (máy chủ): m45 | m51 | m25 (nam) | f (nữ)
   // ---- Góc trò chơi (bố mẹ chỉnh) ----
   final bool gamesEnabled; // cho phép chơi trò chơi
   final int gameMinutes; // số phút chơi mỗi ngày
@@ -32,6 +33,7 @@ class AppSettings {
     this.serverUrl = '',
     this.voiceName = '',
     this.voicePreset = 'cu_con',
+    this.neuralVoice = 'm45',
     this.gamesEnabled = true,
     this.gameMinutes = 60,
     this.gameNeedStudyMinutes = 0,
@@ -52,6 +54,7 @@ class AppSettings {
     String? serverUrl,
     String? voiceName,
     String? voicePreset,
+    String? neuralVoice,
     bool? gamesEnabled,
     int? gameMinutes,
     int? gameNeedStudyMinutes,
@@ -71,6 +74,7 @@ class AppSettings {
         serverUrl: serverUrl ?? this.serverUrl,
         voiceName: voiceName ?? this.voiceName,
         voicePreset: voicePreset ?? this.voicePreset,
+        neuralVoice: neuralVoice ?? this.neuralVoice,
         gamesEnabled: gamesEnabled ?? this.gamesEnabled,
         gameMinutes: gameMinutes ?? this.gameMinutes,
         gameNeedStudyMinutes: gameNeedStudyMinutes ?? this.gameNeedStudyMinutes,
@@ -91,6 +95,7 @@ class AppSettings {
         'serverUrl': serverUrl,
         'voiceName': voiceName,
         'voicePreset': voicePreset,
+        'neuralVoice': neuralVoice,
         'gamesEnabled': gamesEnabled,
         'gameMinutes': gameMinutes,
         'gameNeedStudyMinutes': gameNeedStudyMinutes,
@@ -114,6 +119,7 @@ class AppSettings {
       serverUrl: (m['serverUrl'] as String?) ?? d.serverUrl,
       voiceName: (m['voiceName'] as String?) ?? d.voiceName,
       voicePreset: (m['voicePreset'] as String?) ?? '',
+      neuralVoice: (m['neuralVoice'] as String?) ?? d.neuralVoice,
       gamesEnabled: (m['gamesEnabled'] as bool?) ?? d.gamesEnabled,
       gameMinutes: (m['gameMinutes'] as int?) ?? d.gameMinutes,
       gameNeedStudyMinutes: (m['gameNeedStudyMinutes'] as int?) ?? d.gameNeedStudyMinutes,
@@ -156,4 +162,18 @@ const voicePresets = [
   VoicePreset('co_giao', '🌸', 'Cô giáo dịu dàng', 0.44, 1.12),
   VoicePreset('ban_nho', '🎈', 'Bạn nhỏ vui vẻ', 0.5, 1.55),
   VoicePreset('ong_cu', '👴', 'Giáo sư hiền từ', 0.4, 0.88),
+];
+
+/// Giọng người thật của Einstein (máy chủ đọc bằng Piper). Nam: bộ VIVOS (65 người đọc) – chọn theo cao độ đo được.
+class NeuralVoice {
+  final String id, emoji, label;
+  const NeuralVoice(this.id, this.emoji, this.label);
+  bool get male => id.startsWith('m');
+}
+
+const neuralVoices = [
+  NeuralVoice('m45', '👨', 'Nam trầm'),
+  NeuralVoice('m51', '🧔', 'Nam ấm'),
+  NeuralVoice('m25', '👦', 'Nam trẻ'),
+  NeuralVoice('f', '👩', 'Nữ'),
 ];

@@ -123,6 +123,7 @@ class TtsRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=400)
     speed: float = Field(1.0, ge=0.6, le=1.6)
     pitch: float = Field(1.0, ge=0.85, le=1.25)
+    voice: str = Field("f", pattern=r"^(f|m[0-9]{1,2})$")  # "f" nữ | "m45" nam (vivos, người đọc số 45)
 
 
 class FriendRequest(BaseModel):

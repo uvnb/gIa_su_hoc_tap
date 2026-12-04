@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'space/space_art.dart';
+
 /// Bảng màu nền theo từng khu.
 class SkyTheme {
   final List<Color> gradient;
@@ -148,9 +150,19 @@ class _SkyPainter extends CustomPainter {
     }
   }
 
-  /// Trời sao: sao nhỏ nhấp nháy, hành tinh có vành đai, mặt trăng, quỹ đạo nét đứt, sao băng thỉnh thoảng.
+  /// Vũ trụ: ảnh tinh vân thật (nếu đã nạp), sao nhấp nháy, Sao Thổ + Mặt Trăng thật xoay chậm, sao băng.
   void _space(Canvas c, Size size, double t) {
     final w = size.width, h = size.height;
+    final art = SpaceArt.current;
+    if (art != null) {
+      final img = art.nebula;
+      final sc = math.max(w / img.width, h / img.height);
+      c.drawImageRect(
+          img,
+          Rect.fromCenter(center: Offset(img.width / 2, img.height / 2), width: w / sc, height: h / sc),
+          Offset.zero & size,
+          Paint()..filterQuality = FilterQuality.low);
+    }
     final rnd = math.Random(42);
     for (var i = 0; i < 90; i++) {
       final x = rnd.nextDouble() * w, y = rnd.nextDouble() * h;
@@ -165,45 +177,12 @@ class _SkyPainter extends CustomPainter {
       _sparkle(c, Offset(x, y), 3 + 5 * tw,
           Paint()..color = theme.sparkles[i % theme.sparkles.length].withValues(alpha: 0.35 + 0.5 * tw));
     }
-    // quỹ đạo nét đứt quanh "mặt trời" ngoài khung bên trái
-    final orbit = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (final r in [w * 0.55, w * 0.8]) {
-      c.drawOval(Rect.fromCenter(center: Offset(-w * 0.1, h * 1.05), width: r * 2, height: r * 1.2), orbit);
+    if (art != null) {
+      // Sao Thổ (góc trên phải) và Mặt Trăng (góc dưới trái) thật, xoay chậm
+      final secs = DateTime.now().millisecondsSinceEpoch % 10000000 / 1000.0; // liên tục, không giật khi t quay vòng
+      paintPlanet(c, Offset(w * 0.87, h * 0.2 + math.sin(t * 2 * math.pi) * 6), h * 0.07, voyagePlanets[5], secs);
+      paintPlanet(c, Offset(w * 0.05, h * 0.64), h * 0.04, voyagePlanets[1], secs);
     }
-    // hành tinh có vành đai (góc trên phải), lơ lửng nhẹ
-    final pc = Offset(w * 0.86, h * 0.2 + math.sin(t * 2 * math.pi) * 6);
-    final pr = h * 0.075;
-    final ring = Paint()
-      ..color = const Color(0xFFFFCC80).withValues(alpha: 0.75)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = pr * 0.22;
-    c.save();
-    c.translate(pc.dx, pc.dy);
-    c.rotate(-0.35);
-    c.drawArc(Rect.fromCenter(center: Offset.zero, width: pr * 3.4, height: pr * 0.9), math.pi, math.pi, false, ring);
-    c.drawCircle(
-        Offset.zero,
-        pr,
-        Paint()
-          ..shader = const RadialGradient(colors: [Color(0xFFFFB74D), Color(0xFFE65100)], center: Alignment(-0.4, -0.4))
-              .createShader(Rect.fromCircle(center: Offset.zero, radius: pr)));
-    c.drawArc(Rect.fromCenter(center: Offset.zero, width: pr * 3.4, height: pr * 0.9), 0, math.pi, false, ring);
-    c.restore();
-    // mặt trăng nhỏ quay quanh hành tinh
-    final ma = t * 2 * math.pi * 2;
-    c.drawCircle(pc + Offset(math.cos(ma) * pr * 2.2, math.sin(ma) * pr * 0.7), pr * 0.22,
-        Paint()..color = const Color(0xFFCFD8DC));
-    // hành tinh xanh nhỏ (góc dưới trái)
-    final bc = Offset(w * 0.06, h * 0.62);
-    c.drawCircle(
-        bc,
-        h * 0.035,
-        Paint()
-          ..shader = const RadialGradient(colors: [Color(0xFF80D8FF), Color(0xFF0277BD)], center: Alignment(-0.4, -0.4))
-              .createShader(Rect.fromCircle(center: bc, radius: h * 0.035)));
     // sao băng: lướt qua trong 1/8 chu kỳ
     final sp = (t * 3) % 1.0;
     if (sp < 0.12) {

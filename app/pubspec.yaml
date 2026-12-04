@@ -41,6 +41,7 @@ flutter:
   assets:
     - assets/sounds/
     - assets/music/
+    - assets/space/
     - assets/tts/vi/
     - assets/tts/vi/espeak-ng-data/
     - assets/tts/vi/espeak-ng-data/lang/aav/

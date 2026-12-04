@@ -37,6 +37,7 @@ class TtsService with WidgetsBindingObserver {
   double _rate = 0.42;
   double _pitch = 1.35;
   String _voice = '';
+  String _neuralVoice = 'm45'; // giọng người thật: m45 (nam) … | f (nữ)
   bool _dirty = true; // cần áp lại giọng tiếng Việt dự phòng trước câu nói tới
   DateTime _appliedAt = DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _lock = Future.value(); // tuần tự hóa các lệnh nói / đổi giọng
@@ -46,15 +47,17 @@ class TtsService with WidgetsBindingObserver {
   late final Future<bool> _neuralStart;
 
   /// Máy chủ đọc giúp từng câu (cùng giọng, nhanh hơn tablet rất nhiều). Gắn trong main.dart.
-  set cloud(Future<Uint8List?> Function(String text, double speed, double pitch)? f) => _neural.cloud = f;
+  set cloud(Future<Uint8List?> Function(String text, double speed, double pitch, String voice)? f) =>
+      _neural.cloud = f;
 
   /// Xong khi đã áp giọng đã lưu lần đầu.
   Future<void> get ready => _ready.future;
 
-  Future<void> init({double rate = 0.42, double pitch = 1.35, String voice = ''}) async {
+  Future<void> init({double rate = 0.42, double pitch = 1.35, String voice = '', String neuralVoice = 'm45'}) async {
     _rate = rate;
     _pitch = pitch;
     _voice = voice;
+    _neuralVoice = neuralVoice;
     _neuralStart = _neural.start().then((ok) {
       natural.value = ok;
       debugPrint(ok ? 'Einstein: dùng giọng tự nhiên (Piper)' : 'Einstein: giọng tự nhiên không chạy được – dùng giọng dự phòng');
@@ -93,10 +96,11 @@ class TtsService with WidgetsBindingObserver {
   }
 
   /// Đổi tốc độ / cao độ (Góc phụ huynh). Lưu lại để áp cho mọi câu sau.
-  Future<void> apply({required double rate, required double pitch, String voice = ''}) async {
+  Future<void> apply({required double rate, required double pitch, String voice = '', String? neuralVoice}) async {
     _rate = rate;
     _pitch = pitch;
     _voice = voice;
+    if (neuralVoice != null) _neuralVoice = neuralVoice;
     await _run(_applyVietnamese);
   }
 
@@ -104,10 +108,12 @@ class TtsService with WidgetsBindingObserver {
   static double neuralSpeedFor(double rate) => (rate / 0.46).clamp(0.7, 1.4).toDouble();
 
   /// Cao độ cho giọng tự nhiên – nâng nhẹ hơn giọng máy để không bị "the thé".
-  static double neuralPitchFor(double pitch) => (1 + (pitch - 1) * 0.3).clamp(0.9, 1.2).toDouble();
+  /// Giọng nam chỉ nâng tối đa 5% (nâng nhiều nghe như giọng nam bị "méo").
+  static double neuralPitchFor(double pitch, [String voice = 'f']) =>
+      (1 + (pitch - 1) * 0.3).clamp(0.9, voice.startsWith('m') ? 1.05 : 1.2).toDouble();
 
   double get _neuralSpeed => neuralSpeedFor(_rate);
-  double get _neuralPitch => neuralPitchFor(_pitch);
+  double get _neuralPitch => neuralPitchFor(_pitch, _neuralVoice);
 
   Future<void> _applyVietnamese() async {
     await _tts.setLanguage('vi-VN');
@@ -218,12 +224,15 @@ class TtsService with WidgetsBindingObserver {
     final pitch = _neuralPitch;
     speaking.value = true;
     try {
-      Future<String?>? next = _neural.synthFile(parts.first, speed: speed, pitch: pitch);
+      final voice = _neuralVoice;
+      Future<String?>? next = _neural.synthFile(parts.first, speed: speed, pitch: pitch, voice: voice);
       for (var i = 0; i < parts.length; i++) {
         final path = await next;
         if (gen != _gen) return true;
         if (path == null) return i > 0;
-        next = i + 1 < parts.length ? _neural.synthFile(parts[i + 1], speed: speed, pitch: pitch) : null;
+        next = i + 1 < parts.length
+            ? _neural.synthFile(parts[i + 1], speed: speed, pitch: pitch, voice: voice)
+            : null;
         await _playFile(player, path, gen);
         if (gen != _gen) return true;
       }
@@ -239,8 +248,8 @@ class TtsService with WidgetsBindingObserver {
   Future<void> _playFile(AudioPlayer player, String path, int gen) async {
     final done = Completer<void>();
     _playing = done;
-    // thời lượng = (kích thước - 44 byte đầu) / 2 byte / 22050 mẫu mỗi giây
-    final ms = ((File(path).lengthSync() - 44) / 2 / 22.05).round();
+    // thời lượng = (kích thước - 44 byte đầu) / 2 byte / số mẫu mỗi giây (giọng nữ 22050, giọng nam 16000)
+    final ms = ((File(path).lengthSync() - 44) / 2 / (wavSampleRate(path) / 1000)).round();
     await player.play(DeviceFileSource(path), volume: 1.0);
     await done.future.timeout(Duration(milliseconds: ms + 2500), onTimeout: () {});
     if (identical(_playing, done)) _playing = null;

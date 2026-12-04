@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/astronaut_store.dart';
 import '../../core/local_store.dart';
 import '../../core/providers.dart';
 import '../../models/child_profile.dart';
@@ -9,6 +10,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/owl_view.dart';
 import '../../widgets/sky_background.dart';
+import '../../widgets/space/astronaut_art.dart';
+import '../../widgets/space/space_voyage.dart';
 import '../../widgets/web_help.dart';
 import '../vietnam/vietnam_content.dart';
 
@@ -86,9 +89,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
     }
+    final face = ref.watch(astronautFaceProvider(child.id));
     return Scaffold(
-      body: SkyBackground(
-        theme: SkyTheme.space,
+      // 🚀 Nền sống: tàu vũ trụ của bé (mặt bé trong buồng lái) bay qua Mặt Trăng, Sao Hỏa, Sao Mộc…
+      body: SpaceVoyage(
+        face: face.valueOrNull,
+        shipHint: face.hasValue && face.value == null ? '👆 Hóa thân phi hành gia' : null,
+        onShipTap: () {
+          ref.read(soundProvider).pop();
+          context.push('/astronaut');
+        },
+        onPlanetTap: (p) {
+          ref.read(soundProvider).ting();
+          ref.read(ttsProvider).say('${p.name}! ${p.fact}');
+        },
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
@@ -98,9 +112,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Expanded(
                   child: Row(
                     children: [
+                      // Einstein bên trái; phần còn lại để trống cho tàu vũ trụ và hành tinh (vẽ ở nền).
                       // FittedBox: màn thấp (trình duyệt có thanh địa chỉ) thì thu nhỏ, không đè lên các nút lớn.
-                      Expanded(
-                        flex: 5,
+                      SizedBox(
+                        width: 290,
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: FittedBox(
@@ -111,10 +126,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Bobbing(
                                   amplitude: 7,
                                   period: 2600,
-                                  child: OwlView(mood: _waving ? 'celebrating' : 'idle', size: 230, waving: _waving),
+                                  child: OwlView(mood: _waving ? 'celebrating' : 'idle', size: 190, waving: _waving),
                                 ),
-                                const SizedBox(height: 8),
-                                const OwlSpeech(text: 'Hôm nay mình học gì nào?', maxWidth: 460),
+                                const SizedBox(height: 6),
+                                const OwlSpeech(text: 'Hôm nay mình học gì nào?', maxWidth: 290),
                                 const SizedBox(height: 8),
                                 _factChip(),
                               ],
@@ -122,13 +137,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       ),
-                      Expanded(
-                        flex: 4,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: FittedBox(fit: BoxFit.scaleDown, child: _growthCard(child)),
-                        ),
-                      ),
+                      const Spacer(),
                     ],
                   ),
                 ),
@@ -211,14 +220,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(width: 16),
           const WebPermissionBanner(),
           const Spacer(),
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: _stageChip(child))),
+          const SizedBox(width: 12),
           StarBadge(stars: child.stars),
           const SizedBox(width: 16),
-          // FR-03: chuyển hồ sơ bằng chạm avatar
+          // FR-03: chuyển hồ sơ bằng chạm avatar; chạm avatar của bé đang dùng → hóa thân phi hành gia
           for (final p in profiles)
             Padding(
               padding: const EdgeInsets.only(left: 6),
               child: GestureDetector(
                 onTap: () {
+                  if (p.id == child.id) {
+                    context.push('/astronaut');
+                    return;
+                  }
                   ref.read(profilesProvider.notifier).setActive(p.id);
                   ref.read(studyTimerProvider.notifier).refresh();
                   ref.read(ttsProvider).say('Chào ${p.nickname}!');
@@ -232,7 +247,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: p.id == child.id ? AppColors.orange : Colors.grey.shade300, width: 3),
                   ),
-                  child: Text(p.avatar, style: const TextStyle(fontSize: 34)),
+                  child: switch (ref.watch(astronautFaceProvider(p.id)).valueOrNull) {
+                    final f? => AstronautHead(face: f, size: 58),
+                    null => Text(p.avatar, style: const TextStyle(fontSize: 34)),
+                  },
                 ),
               ),
             ),
@@ -280,32 +298,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _growthCard(ChildProfile child) {
+  /// Cấp độ nhà khoa học của bé (gọn trên thanh trên cùng, kính mờ trên nền vũ trụ).
+  Widget _stageChip(ChildProfile child) {
     final stage = child.owlStage;
     final next = stage < 3 ? ChildProfile.stageThresholds[stage + 1] : null;
     return Container(
-      width: 360,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OwlView(mood: 'idle', size: 130, stage: stage),
-          Text(ChildProfile.stageNames[stage], style: titleStyle(26, AppColors.sky)),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: child.stageProgress,
-              minHeight: 16,
-              backgroundColor: AppColors.softSky,
-              color: AppColors.success,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(next == null ? '🎓' : 'Còn ${next - child.stars} ⭐', style: bodyStyle(20, AppColors.ink, FontWeight.w700)),
-        ],
+      padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
       ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        OwlView(mood: 'idle', size: 50, stage: stage),
+        const SizedBox(width: 6),
+        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(ChildProfile.stageNames[stage], style: bodyStyle(16, Colors.white, FontWeight.w800)),
+          const SizedBox(height: 4),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(
+              width: 120,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: child.stageProgress,
+                  minHeight: 9,
+                  backgroundColor: Colors.white.withValues(alpha: 0.25),
+                  color: AppColors.success,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(next == null ? '🎓' : '${next - child.stars}⭐', style: bodyStyle(15, Colors.white, FontWeight.w800)),
+          ]),
+        ]),
+      ]),
     );
   }
 

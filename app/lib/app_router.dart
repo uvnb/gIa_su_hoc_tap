@@ -22,6 +22,7 @@ import 'features/home/home_screen.dart';
 import 'features/vietnam/vietnam_island_screen.dart';
 import 'features/physics/physics_island_screen.dart';
 import 'features/subjects/subjects_screen.dart';
+import 'features/astronaut/astronaut_screen.dart';
 import 'features/mystery/mystery_box_screen.dart';
 import 'features/offline/offline_practice_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -61,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/friend', builder: (_, __) => const FriendScreen()),
       GoRoute(path: '/physics', builder: (_, __) => const PhysicsIslandScreen()),
       GoRoute(path: '/subjects', builder: (_, __) => const SubjectsScreen()),
+      GoRoute(path: '/astronaut', builder: (_, __) => const AstronautScreen()),
       GoRoute(path: '/physics/lab', builder: (_, s) => physicsLabScreen((s.extra as String?) ?? 'circuit')),
       GoRoute(
         path: '/english/topic',

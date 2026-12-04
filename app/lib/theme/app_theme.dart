@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'portal_transition.dart';
+
 /// Bảng màu mục 6.2. KHÔNG dùng màu đỏ cho trạng thái "sai" – dùng tím "suy nghĩ thêm".
 class AppColors {
   static const sky = Color(0xFF4FA3FF); // chính
@@ -46,9 +48,9 @@ ThemeData buildTheme() {
       error: AppColors.think,
     ),
     scaffoldBackgroundColor: AppColors.cream,
-    // Chuyển màn mềm mại: mờ dần + phóng nhẹ (thay cho trượt ngang mặc định)
+    // Chuyển trang kiểu "cổng không gian": vòng tròn sáng mở ra từ chỗ bé chạm
     pageTransitionsTheme: PageTransitionsTheme(
-      builders: {for (final p in TargetPlatform.values) p: const CuteTransitionsBuilder()},
+      builders: {for (final p in TargetPlatform.values) p: const PortalTransitionsBuilder()},
     ),
   );
   final text = GoogleFonts.nunitoTextTheme(base.textTheme).apply(
@@ -92,19 +94,4 @@ ThemeData buildTheme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
     ),
   );
-}
-
-/// Hiệu ứng chuyển màn dễ thương: màn mới mờ dần hiện ra và "phồng" nhẹ từ 94% lên 100%.
-class CuteTransitionsBuilder extends PageTransitionsBuilder {
-  const CuteTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
-    final a = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
-    return FadeTransition(
-      opacity: a,
-      child: ScaleTransition(scale: Tween<double>(begin: 0.94, end: 1).animate(a), child: child),
-    );
-  }
 }

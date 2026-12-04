@@ -1,4 +1,6 @@
 """Bản Python của chuẩn hóa / tách câu phải GIỐNG HỆT app (app/test/neural_tts_test.dart)."""
+from pathlib import Path
+
 from app import tts
 
 
@@ -50,7 +52,7 @@ def test_cau_dang_tao_thi_cho_khong_tao_lai(monkeypatch):
                 sample_rate = 22050
             return A()
 
-    monkeypatch.setattr(tts, "_get_engine", lambda: FakeEngine())
+    monkeypatch.setattr(tts, "_get_engine", lambda kind="f": FakeEngine())
     tts._cache.clear()
     out = []
     th = [threading.Thread(target=lambda: out.append(tts.synth_wav("Câu thử.", 0.9, 1.1))) for _ in range(3)]
@@ -59,3 +61,39 @@ def test_cau_dang_tao_thi_cho_khong_tao_lai(monkeypatch):
     for t in th:
         t.join()
     assert len(calls) == 1 and len(out) == 3 and out[0] == out[1] == out[2]
+
+
+def test_ma_giong_nam_nu(monkeypatch):
+    """"m45" = giọng nam vivos người đọc 45; máy chủ chưa có giọng nam / mã sai → giọng nữ."""
+    real = tts.model_dir
+    monkeypatch.setattr(tts, "model_dir", lambda kind="f": None if kind == "m" else real("f"))
+    assert tts.parse_voice_id("m45") == ("f", 0)
+    monkeypatch.setattr(tts, "model_dir", lambda kind="f": Path("."))
+    assert tts.parse_voice_id("m45") == ("m", 45)
+    assert tts.parse_voice_id("m99") == ("f", 0)
+    assert tts.parse_voice_id("x") == ("f", 0)
+    assert tts.parse_voice_id(None) == ("f", 0)
+
+
+def test_giong_khac_nhau_khong_dung_chung_bo_dem(monkeypatch):
+    used = []
+
+    class FakeEngine:
+        def __init__(self, kind):
+            self.kind = kind
+
+        def generate(self, text, sid=0, speed=1.0):
+            used.append((self.kind, sid))
+
+            class A:
+                samples = [0.1 if self.kind == "m" else 0.0] * 100
+                sample_rate = 16000 if self.kind == "m" else 22050
+            return A()
+
+    monkeypatch.setattr(tts, "model_dir", lambda kind="f": Path("."))
+    monkeypatch.setattr(tts, "_get_engine", lambda kind="f": FakeEngine(kind))
+    tts._cache.clear()
+    a = tts.synth_wav("Câu giống nhau.", 1.0, 1.0, "f")
+    b = tts.synth_wav("Câu giống nhau.", 1.0, 1.0, "m45")
+    c = tts.synth_wav("Câu giống nhau.", 1.0, 1.0, "m45")
+    assert used == [("f", 0), ("m", 45)] and a != b and b == c

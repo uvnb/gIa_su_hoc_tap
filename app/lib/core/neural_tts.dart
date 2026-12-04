@@ -15,7 +15,8 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 /// Mô hình chạy trong một isolate riêng để giao diện không bị giật. Câu đã đọc được lưu thành
 /// file WAV (bộ nhớ đệm) nên những câu hay lặp lại (lời khen, lời chào) phát ngay lập tức.
 class NeuralTts {
-  static const credit = 'Giọng đọc: Piper vi_VN vais1000 (MIT) · dữ liệu VAIS-1000 (CC BY 4.0) · sherpa-onnx';
+  static const credit = 'Giọng đọc: Piper vi_VN vais1000 (nữ) & vivos (nam) · dữ liệu VAIS-1000 (CC BY 4.0), '
+      'VIVOS (CC BY-NC-SA 4.0) · sherpa-onnx';
   static const _assetDir = 'assets/tts/vi';
   static const _version = 'vais1000-medium-2';
 
@@ -45,7 +46,7 @@ class NeuralTts {
   String _cacheDir = '';
 
   /// Xin máy chủ đọc một câu (cùng giọng Piper, máy chủ tạo nhanh gấp ~30 lần tablet) → byte WAV.
-  Future<Uint8List?> Function(String text, double speed, double pitch)? cloud;
+  Future<Uint8List?> Function(String text, double speed, double pitch, String voice)? cloud;
   DateTime _cloudDownUntil = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Bộ tạo giọng ngay trên máy đã sẵn sàng (dùng khi mất mạng).
@@ -170,10 +171,12 @@ class NeuralTts {
 
   /// Tạo (hoặc lấy từ bộ nhớ đệm) file WAV cho một câu. [speed] > 1 nói nhanh hơn,
   /// [pitch] > 1 giọng cao, trong trẻo hơn. Trả null nếu không tạo được.
-  Future<String?> synthFile(String text, {double speed = 1.0, double pitch = 1.0}) async {
+  Future<String?> synthFile(String text, {double speed = 1.0, double pitch = 1.0, String voice = 'f'}) async {
     if (_cacheDir.isEmpty) return null;
-    final key = cacheKey('$_version|${speed.toStringAsFixed(2)}|${pitch.toStringAsFixed(2)}|$text');
-    final path = '$_cacheDir/$key.wav';
+    // Giọng nữ giữ khóa cũ (dùng lại file đã có); giọng nam thêm mã giọng vào khóa.
+    String keyFor(String v) => cacheKey(
+        '$_version${v == 'f' ? '' : '|$v'}|${speed.toStringAsFixed(2)}|${pitch.toStringAsFixed(2)}|$text');
+    var path = '$_cacheDir/${keyFor(voice)}.wav';
     final f = File(path);
     if (f.existsSync() && f.lengthSync() > 44) {
       try {
@@ -187,7 +190,7 @@ class NeuralTts {
       final sw = Stopwatch()..start();
       Uint8List? bytes;
       try {
-        bytes = await c0(text, speed, pitch).timeout(const Duration(seconds: 12), onTimeout: () => null);
+        bytes = await c0(text, speed, pitch, voice).timeout(const Duration(seconds: 12), onTimeout: () => null);
       } catch (_) {
         bytes = null;
       }
@@ -201,7 +204,13 @@ class NeuralTts {
       // không tới được máy chủ: 1 phút tới dùng bộ tạo giọng trên máy, khỏi chờ mạng mỗi câu
       _cloudDownUntil = DateTime.now().add(const Duration(minutes: 1));
     }
-    // 2) ngay trên máy (mất mạng): chưa nạp thì nạp nền, câu này tạm dùng giọng dự phòng
+    // 2) ngay trên máy (mất mạng): chỉ có giọng nữ → lưu vào khóa giọng nữ (không lẫn với giọng nam).
+    //    Chưa nạp thì nạp nền, câu này tạm dùng giọng dự phòng.
+    if (voice != 'f') {
+      path = '$_cacheDir/${keyFor('f')}.wav';
+      final lf = File(path);
+      if (lf.existsSync() && lf.lengthSync() > 44) return path;
+    }
     final port = _toWorker;
     if (port == null) {
       unawaited(startLocal());
@@ -274,6 +283,23 @@ class NeuralTts {
         toMain.send([id, false, 0, 0]);
       }
     });
+  }
+}
+
+/// Số mẫu mỗi giây ghi trong đầu file WAV (byte 24–27); đọc lỗi → 22050.
+int wavSampleRate(String path) {
+  try {
+    final raf = File(path).openSync();
+    try {
+      raf.setPositionSync(24);
+      final b = raf.readSync(4);
+      final sr = b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
+      return sr >= 8000 && sr <= 48000 ? sr : 22050;
+    } finally {
+      raf.closeSync();
+    }
+  } catch (_) {
+    return 22050;
   }
 }
 

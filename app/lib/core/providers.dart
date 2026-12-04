@@ -9,6 +9,7 @@ import '../models/app_settings.dart';
 import '../models/child_profile.dart';
 import '../models/game_models.dart';
 import 'api_client.dart';
+import 'astronaut_store.dart';
 import 'connection_warmer.dart';
 import 'local_store.dart';
 import 'music_service.dart';
@@ -35,7 +36,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> save(AppSettings s) async {
     state = s;
     await _ref.read(localStoreProvider).saveSettings(s);
-    await _ref.read(ttsProvider).apply(rate: s.ttsRate, pitch: s.ttsPitch, voice: s.voiceName);
+    await _ref
+        .read(ttsProvider)
+        .apply(rate: s.ttsRate, pitch: s.ttsPitch, voice: s.voiceName, neuralVoice: s.neuralVoice);
     _ref.read(soundProvider).enabled = s.soundEffects;
     final music = _ref.read(musicProvider);
     if (music.enabled != s.gameMusic) await music.setEnabled(s.gameMusic);
@@ -79,7 +82,8 @@ final apiProvider = Provider<ApiClient>((ref) {
   // Giọng Einstein đang dùng → máy chủ tạo sẵn giọng đọc đúng tốc độ/cao độ ngay khi có câu trả lời.
   final rate = ref.watch(settingsProvider.select((s) => s.ttsRate));
   final pitch = ref.watch(settingsProvider.select((s) => s.ttsPitch));
-  final voice = '${TtsService.neuralSpeedFor(rate)},${TtsService.neuralPitchFor(pitch)}';
+  final nv = ref.watch(settingsProvider.select((s) => s.neuralVoice));
+  final voice = '${TtsService.neuralSpeedFor(rate)},${TtsService.neuralPitchFor(pitch, nv)},$nv';
   return ApiClient(
     url.trim().isNotEmpty ? url.trim() : AppConfig.apiBaseUrl,
     AppConfig.appSecret,
@@ -130,6 +134,7 @@ class ProfilesNotifier extends StateNotifier<ProfilesState> {
   }
 
   Future<void> remove(String id) async {
+    await AstronautFaces.delete(id); // ảnh mặt phi hành gia của bé
     await _store.deleteProfile(id);
     await _store.clearChildUsage(id);
     final list = state.list.where((e) => e.id != id).toList();

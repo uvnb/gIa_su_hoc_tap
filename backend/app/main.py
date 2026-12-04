@@ -107,12 +107,15 @@ async def _parent_ai_key(request: Request, call_next):
 _INSTANCE = __import__("secrets").token_hex(3)  # mã của bản máy chủ đang chạy (để chẩn đoán)
 
 
-def _parse_voice(v: Optional[str]) -> Optional[tuple[float, float]]:
-    """x-voice: "<speed>,<pitch>" – tốc độ/cao độ giọng app đang dùng (để tạo sẵn đúng giọng)."""
+def _parse_voice(v: Optional[str]) -> Optional[tuple[float, float, str]]:
+    """x-voice: "<speed>,<pitch>[,<giọng>]" – tốc độ/cao độ/giọng app đang dùng (để tạo sẵn đúng giọng).
+    Thiếu mã giọng (app cũ) → giọng nữ."""
     try:
-        a, b = (float(x) for x in (v or "").split(",")[:2])
-        return (a, b) if 0.5 <= a <= 2 and 0.8 <= b <= 1.3 else None
-    except ValueError:
+        parts = (v or "").split(",")
+        a, b = float(parts[0]), float(parts[1])
+        vid = parts[2].strip() if len(parts) > 2 else "f"
+        return (a, b, vid) if 0.5 <= a <= 2 and 0.8 <= b <= 1.3 else None
+    except (ValueError, IndexError):
         return None
 
 
@@ -414,7 +417,7 @@ def tts_say(req: TtsRequest) -> Response:
     if not tts.available():
         raise HTTPException(503, "Máy chủ chưa có giọng tự nhiên")
     try:
-        wav = tts.synth_wav(req.text.strip(), req.speed, req.pitch)
+        wav = tts.synth_wav(req.text.strip(), req.speed, req.pitch, req.voice)
     except Exception as e:  # noqa: BLE001
         log.warning("TTS lỗi: %s", e)
         raise HTTPException(503, "Không tạo được giọng") from e
