@@ -21,6 +21,7 @@ class PhetScreen extends ConsumerStatefulWidget {
 class _PhetScreenState extends ConsumerState<PhetScreen> {
   WebViewController? _web;
   bool _loading = true;
+  bool _triedPlain = false;
   late final StudyTimer _timer;
 
   PhetSim get _sim => phetSims.firstWhere((s) => s.id == widget.simId, orElse: () => phetSims.first);
@@ -36,16 +37,27 @@ class _PhetScreenState extends ConsumerState<PhetScreen> {
         ..setBackgroundColor(Colors.black)
         ..setNavigationDelegate(NavigationDelegate(
           onPageFinished: (_) {
-            if (mounted) setState(() => _loading = false);
+            if (!mounted || !_loading) return;
+            setState(() => _loading = false);
+            ref.read(ttsProvider).say(_sim.say); // mở xong mới hướng dẫn cách chơi
+          },
+          // máy không mở được kiểu có tham số → mở file thường (vẫn chạy, chỉ chậm hơn)
+          onWebResourceError: (e) {
+            if (_triedPlain || !(e.isForMainFrame ?? true)) return;
+            _triedPlain = true;
+            _web?.loadFlutterAsset(_sim.asset);
           },
           // chỉ cho chạy file trong app; link ra web (Giới thiệu PhET…) bị chặn
           onNavigationRequest: (r) => r.url.startsWith('file:') || r.url.startsWith('about:') || r.url.startsWith('data:')
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
         ))
-        ..loadFlutterAsset(_sim.asset);
+        // screens=1: chỉ dựng màn đầu tiên (máy yếu dựng mọi màn mất ~18 giây) và vào thẳng thí nghiệm,
+        // không qua trang chọn màn; allowLinks=false: tắt link ra Internet trong mô phỏng.
+        ..loadRequest(Uri.parse('file:///android_asset/flutter_assets/${_sim.asset}?screens=1&allowLinks=false'));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(ttsProvider).say('${_sim.title}! ${_sim.say}'));
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref.read(ttsProvider).say('${_sim.title}! Phòng thí nghiệm đang mở, bạn chờ Einstein một chút nhé!'));
   }
 
   @override
