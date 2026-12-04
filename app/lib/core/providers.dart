@@ -167,14 +167,17 @@ class DeviceService {
   final Ref _ref;
 
   /// Trả device_id; đăng ký lần đầu nếu chưa có (cần mạng). Lỗi mạng → null (thử lại lần sau).
+  String? _id; // nhớ trong bộ nhớ: đọc kho mã hóa trên máy yếu mất vài trăm ms mỗi lần
+
   Future<String?> ensureRegistered() async {
+    if (_id != null) return _id;
     final sec = _ref.read(secureStoreProvider);
     final existing = await sec.deviceId();
-    if (existing != null) return existing;
+    if (existing != null) return _id = existing;
     try {
       final (id, token) = await _ref.read(apiProvider).registerDevice();
       await sec.saveDevice(id, token);
-      return id;
+      return _id = id;
     } catch (_) {
       return null;
     }

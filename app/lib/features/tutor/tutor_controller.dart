@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -157,7 +158,9 @@ class TutorController extends StateNotifier<TutorState> {
           if (l.jpeg == null) rethrow; // lượt gửi trước lỗi → gửi lại bằng ảnh đã cắt
         }
       }
+      final sw = Stopwatch()..start();
       final deviceId = await _ref.read(deviceServiceProvider).ensureRegistered() ?? '';
+      final tId = sw.elapsedMilliseconds;
       final r = await _api.startSession(
         jpeg: l.jpeg == null ? null : Uint8List.fromList(l.jpeg!),
         questionText: l.questionText,
@@ -169,7 +172,10 @@ class TutorController extends StateNotifier<TutorState> {
         provider: settings.provider,
         tier: settings.tier,
       );
+      final tNet = sw.elapsedMilliseconds;
       await _applyStart(r);
+      debugPrint('⏱ hỏi Einstein: mã máy $tId ms · máy chủ trả lời ${tNet - tId} ms · '
+          'chuẩn bị tiếng + hiện ${sw.elapsedMilliseconds - tNet} ms');
     } on ApiOffline {
       await _offline();
     } on ApiError catch (e) {
@@ -278,7 +284,11 @@ class TutorController extends StateNotifier<TutorState> {
       numberPad: false,
     );
     try {
-      await _applyTurn(await _api.turn(sid, t, mode));
+      final sw = Stopwatch()..start();
+      final r = await _api.turn(sid, t, mode);
+      final tNet = sw.elapsedMilliseconds;
+      await _applyTurn(r);
+      debugPrint('⏱ lượt gia sư: máy chủ trả lời $tNet ms · chuẩn bị tiếng + hiện ${sw.elapsedMilliseconds - tNet} ms');
     } on ApiOffline {
       const msg = 'Ối, mạng hơi chậm. Bạn nói lại giúp Einstein nhé!';
       await _owlSay(msg, 'encouraging');

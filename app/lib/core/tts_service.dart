@@ -249,10 +249,15 @@ class TtsService with WidgetsBindingObserver {
   /// Đọc to bằng giọng Einstein. Bỏ emoji để không đọc tên biểu tượng. Câu mới luôn ngắt câu đang nói.
   DateTime _lastSayAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  final _sayClock = Stopwatch();
+
   Future<void> say(String text) async {
     final clean = _clean(text);
     if (clean.isEmpty) return;
     _lastSayAt = DateTime.now();
+    _sayClock
+      ..reset()
+      ..start();
     final gen = ++_gen;
     await _stopOutput();
     await ready.timeout(const Duration(seconds: 6), onTimeout: () {});
@@ -265,6 +270,7 @@ class TtsService with WidgetsBindingObserver {
       if (gen != _gen) return;
       await _ensureVietnamese();
       speaking.value = true;
+      _androidUsed = true;
       try {
         await _tts.speak(clean);
       } finally {
@@ -323,6 +329,10 @@ class TtsService with WidgetsBindingObserver {
       _preparing = false;
     }
     if (gen != _gen) return; // đã có câu mới trong lúc mở file → bỏ câu này, không phát
+    if (_sayClock.isRunning) {
+      debugPrint('⏱ giọng: từ lúc gọi nói tới lúc phát ${_sayClock.elapsedMilliseconds} ms');
+      _sayClock.stop();
+    }
     speaking.value = true; // Einstein "đang nói" đúng lúc tiếng phát (không phải lúc còn chờ tải giọng)
     await player.resume();
     await done.future.timeout(Duration(milliseconds: ms + 2500), onTimeout: () {});
@@ -334,12 +344,15 @@ class TtsService with WidgetsBindingObserver {
     if (p != null && !p.isCompleted) p.complete();
   }
 
+  bool _androidUsed = false; // giọng Android (dự phòng / tiếng Anh) đã từng nói → mới cần gọi dừng
+
   Future<void> _stopOutput() async {
     try {
       // Đang mở file thì để mở xong (≤ vài trăm ms) – câu đó tự bỏ vì _gen đã đổi.
       if (!_preparing) await _player?.stop();
     } catch (_) {}
     _donePlaying();
+    if (!_androidUsed) return; // gọi dừng giọng Android tốn ~0,1–0,3 s trên máy yếu – chỉ gọi khi có dùng
     try {
       await _tts.stop();
     } catch (_) {}
@@ -366,6 +379,7 @@ class TtsService with WidgetsBindingObserver {
         await _tts.setSpeechRate(slow ? 0.3 : 0.4);
         await _tts.setPitch(1.1);
         speaking.value = true;
+        _androidUsed = true;
         await _tts.speak(clean);
       } catch (e) {
         debugPrint('TTS tiếng Anh lỗi: $e');
