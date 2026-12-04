@@ -189,8 +189,21 @@ class NeuralTts {
     }
   }
 
+  /// Câu đang được tạo/tải → yêu cầu trùng dùng chung (không xin máy chủ 2 lần cùng một câu).
+  final _inflight = <String, Future<String?>>{};
+
   /// [cloudOnly]: chỉ xin máy chủ (tạo sẵn ở nền) – không bao giờ bắt máy tính bảng tự tạo giọng.
   Future<String?> synthFile(String text,
+      {double speed = 1.0, double pitch = 1.0, String voice = 'f', bool cloudOnly = false}) {
+    final k = '${_key(text, speed, pitch, voice)}|$cloudOnly';
+    final running = _inflight[k];
+    if (running != null) return running;
+    final f = _synthFile(text, speed: speed, pitch: pitch, voice: voice, cloudOnly: cloudOnly);
+    _inflight[k] = f;
+    return f.whenComplete(() => _inflight.remove(k));
+  }
+
+  Future<String?> _synthFile(String text,
       {double speed = 1.0, double pitch = 1.0, String voice = 'f', bool cloudOnly = false}) async {
     if (_cacheDir.isEmpty) return null;
     String keyFor(String v) => _key(text, speed, pitch, v);

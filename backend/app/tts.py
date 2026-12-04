@@ -101,7 +101,8 @@ def status() -> dict:
         lib = "ok"
     except Exception as e:  # noqa: BLE001
         lib = f"{type(e).__name__}: {e}"[:160]
-    return {"model": d is not None, "male": model_dir("m") is not None, "lib": lib,
+    return {"model": d is not None, "male": model_dir("m") is not None, "lib": lib, "cpus": _cpus(),
+            "threads": _threads(),
             "loaded": sorted(_engines), "failed": _failed or sorted(_failed_kinds)}
 
 
@@ -159,7 +160,7 @@ def _get_engine(kind: str = "f"):
                     noise_scale=0.6,
                     noise_scale_w=0.75,
                 ),
-                num_threads=max(1, min(4, os.cpu_count() or 1)),
+                num_threads=_threads(),
                 provider="cpu",
             ),
             max_num_sentences=1,
@@ -173,6 +174,19 @@ def _get_engine(kind: str = "f"):
             _failed = True
         _failed_kinds.add(kind)
         raise
+
+
+def _cpus() -> int:
+    """Số CPU thật được dùng (Vercel: os.cpu_count() báo số lõi của máy chủ lớn, không phải phần được cấp)."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return os.cpu_count() or 1
+
+
+def _threads() -> int:
+    # Giọng nhỏ (vivos x_low / vais1000) chạy nhanh nhất với 1–2 luồng; nhiều luồng hơn số CPU được cấp → chậm đi.
+    return int(os.getenv("TTS_THREADS", "0")) or max(1, min(2, _cpus()))
 
 
 def resample(samples, factor: float) -> list[float]:
@@ -206,7 +220,12 @@ _gen_lock = threading.Lock()  # bộ tạo giọng: mỗi lúc một câu
 _inflight: dict[tuple, threading.Event] = {}  # câu đang được tạo → yêu cầu trùng chờ, không tạo lại
 
 
-def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | None = "f") -> bytes:
+_urgent = 0  # số câu "đọc ngay" (bé đang chờ) đang xếp hàng → câu tạo nền nhường
+
+
+def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | None = "f",
+              background: bool = False) -> bytes:
+    """[background]=True (tạo sẵn ở nền): nhường các câu bé đang chờ nghe."""
     from . import timing
 
     kind, sid = parse_voice_id(voice)
@@ -230,8 +249,21 @@ def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | No
     else:
         raise RuntimeError("tts: chờ quá lâu")
     try:
-        with _gen_lock:
-            audio = _get_engine(kind).generate(text, sid=sid, speed=speed / pitch)
+        global _urgent
+        if background:
+            deadline = time.perf_counter() + 5
+            while _urgent > 0 and time.perf_counter() < deadline:
+                time.sleep(0.02)
+        else:
+            with _lock:
+                _urgent += 1
+        try:
+            with _gen_lock:
+                audio = _get_engine(kind).generate(text, sid=sid, speed=speed / pitch)
+        finally:
+            if not background:
+                with _lock:
+                    _urgent -= 1
         wav = wav_bytes(resample(audio.samples, pitch), audio.sample_rate)
         with _lock:
             _cache[key] = wav
@@ -353,7 +385,7 @@ def inline_first(say: str, timeout: float = 3.0) -> dict:
     import contextvars
 
     fut = _INLINE_POOL.submit(contextvars.copy_context().run, synth_wav, parts[0], speed, pitch, vid)
-    prefetch(say, skip=1)  # câu thứ hai: nền
+    prefetch(say, skip=1, max_parts=6)  # các câu còn lại: tạo nền (nhường câu bé đang chờ)
     try:
         wav = fut.result(timeout=timeout)
     except Exception as e:  # noqa: BLE001 – chậm/lỗi: app tự xin sau (câu này vẫn đang tạo → vào bộ đệm)
@@ -377,7 +409,7 @@ def prefetch(say: str, max_parts: int = 2, skip: int = 0) -> None:
         _prefetched += 1
         for p in parts:
             try:
-                synth_wav(p, speed, pitch, vid)
+                synth_wav(p, speed, pitch, vid, background=True)
             except Exception as e:  # noqa: BLE001
                 log.debug("prefetch lỗi: %s", e)
                 return
