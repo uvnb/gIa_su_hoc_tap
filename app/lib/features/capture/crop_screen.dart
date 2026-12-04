@@ -24,14 +24,43 @@ class CropScreen extends ConsumerStatefulWidget {
 class _CropScreenState extends ConsumerState<CropScreen> {
   Uint8List? _preview; // ảnh đã xoay đúng chiều + thu nhỏ
   Size? _imgSize;
-  Rect _crop = const Rect.fromLTRB(0.05, 0.05, 0.95, 0.95); // tỉ lệ 0..1
+  Rect _crop = _defaultCrop; // tỉ lệ 0..1
   ImageQuality? _quality;
   bool _sending = false;
+
+  // GỬI TRƯỚC: ngay khi mở màn này, cắt theo khung mặc định và gửi cho Cú ở nền, trong lúc bé còn đang xem
+  // ảnh. Bé bấm "Gửi" mà không đổi khung → dùng luôn kết quả đang chạy (đỡ 5–7 giây chờ).
+  static const _defaultCrop = Rect.fromLTRB(0.05, 0.05, 0.95, 0.95);
+  Future<StartResult>? _spec;
+  Uint8List? _specJpeg;
 
   @override
   void initState() {
     super.initState();
+    _spec = _speculate();
     _prepare();
+  }
+
+  Future<StartResult> _speculate() async {
+    final r = _defaultCrop;
+    final jpeg = await cropInBackground(CropRequest(widget.bytes, r.left, r.top, r.right, r.bottom));
+    _specJpeg = jpeg;
+    final child = ref.read(activeChildProvider);
+    final settings = ref.read(settingsProvider);
+    final deviceId = await ref.read(deviceServiceProvider).ensureRegistered() ?? '';
+    final f = ref.read(apiProvider).startSession(
+          jpeg: jpeg,
+          questionText: '',
+          grade: child?.grade ?? 1,
+          subject: widget.subject,
+          nickname: child?.nickname ?? 'bạn',
+          deviceId: deviceId,
+          childId: child?.id ?? '',
+          provider: settings.provider,
+          tier: settings.tier,
+        );
+    f.ignore(); // bé đổi khung thì bỏ kết quả này – không báo lỗi thừa
+    return f;
   }
 
   Future<void> _prepare() async {
@@ -59,6 +88,11 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     if (_sending) return;
     setState(() => _sending = true);
     final r = whole ? const Rect.fromLTRB(0, 0, 1, 1) : _crop;
+    final spec = _spec;
+    if (!whole && spec != null && r == _defaultCrop) {
+      context.pushReplacement('/tutor', extra: TutorLaunch(subject: widget.subject, pending: spec, jpeg: _specJpeg));
+      return;
+    }
     final jpeg = await cropInBackground(CropRequest(widget.bytes, r.left, r.top, r.right, r.bottom));
     if (!mounted) return;
     context.pushReplacement('/tutor', extra: TutorLaunch(jpeg: jpeg, subject: widget.subject));

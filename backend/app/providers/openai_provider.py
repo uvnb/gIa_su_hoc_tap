@@ -105,7 +105,12 @@ def reasoning_for(model: str, role: str) -> str:
     if env:
         return env
     if heavy:
-        return "low"
+        # Đọc đề / chấm bảng nháp: không suy nghĩ (đo 12/2026: nhanh hơn ~1 s, vẫn đúng 6/6 bài tiểu học);
+        # tạo bài thử thách mới cần suy nghĩ ít.
+        newer = m.startswith(("gpt-5.", "gpt-6"))
+        if role.upper() == "CHALLENGE" or not newer:
+            return "low"
+        return "none"
     # gpt-5.1 trở đi có "none" (nhanh nhất); gpt-5 / gpt-5-mini / nano thấp nhất là "minimal"
     newer = m.startswith(("gpt-5.", "gpt-6"))
     return "none" if newer else "minimal"

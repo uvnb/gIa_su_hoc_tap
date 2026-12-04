@@ -137,8 +137,17 @@ class TutorController extends StateNotifier<TutorState> {
     final child = _ref.read(activeChildProvider);
     final settings = _ref.read(settingsProvider);
     state = TutorState(subject: l.subject, mood: 'thinking', busy: true, phase: TutorPhase.loading);
-    final deviceId = await _ref.read(deviceServiceProvider).ensureRegistered() ?? '';
     try {
+      final pending = l.pending;
+      if (pending != null) {
+        try {
+          _applyStart(await pending); // màn cắt ảnh đã gửi sẵn → thường đã có (hoặc sắp có) kết quả
+          return;
+        } catch (_) {
+          if (l.jpeg == null) rethrow; // lượt gửi trước lỗi → gửi lại bằng ảnh đã cắt
+        }
+      }
+      final deviceId = await _ref.read(deviceServiceProvider).ensureRegistered() ?? '';
       final r = await _api.startSession(
         jpeg: l.jpeg == null ? null : Uint8List.fromList(l.jpeg!),
         questionText: l.questionText,

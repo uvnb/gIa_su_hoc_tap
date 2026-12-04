@@ -104,7 +104,11 @@ class TutorLaunch {
   final String questionText;
   final String subject;
   final bool fromMysteryBox;
-  const TutorLaunch({this.jpeg, this.questionText = '', this.subject = 'math', this.fromMysteryBox = false});
+
+  /// Yêu cầu đã gửi trước (màn cắt ảnh gửi sẵn khi bé còn đang xem ảnh) – dùng luôn, khỏi gửi lại.
+  final Future<StartResult>? pending;
+  const TutorLaunch(
+      {this.jpeg, this.questionText = '', this.subject = 'math', this.fromMysteryBox = false, this.pending});
 }
 
 class ParentReport {

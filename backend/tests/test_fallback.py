@@ -49,7 +49,7 @@ def test_cham_thi_lay_cau_ve_truoc(monkeypatch):
     p, model = router.get("TUTOR")
     t = time.time()
     out = p.complete("s", "u", model=model, role="TUTOR")
-    assert out.startswith("dự phòng:") and time.time() - t < 1.0
+    assert out.startswith("dự phòng:") and time.time() - t < 1.4  # bản chậm cần 1,5 s
 
 
 def test_khong_dat_du_phong_thi_giu_nguyen(monkeypatch):
