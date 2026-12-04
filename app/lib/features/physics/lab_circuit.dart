@@ -155,7 +155,7 @@ class _CircuitLabState extends ConsumerState<CircuitLab> with SingleTickerProvid
   List<Mesh> _meshes() {
     final out = <Mesh>[
       box(const V3(0, -0.15, 0), const V3(6.2, 0.3, 4.2), const Color(0xFFCFA46A)).layer(-2),
-      shadow(const V3(0, -0.3, 0), 3.4, sz: 0.7, opacity: 0.12),
+      shadow(const V3(0, -0.3, 0), 3.4, sz: 0.7, opacity: 0.12).layer(-3), // bóng của bảng: dưới bảng
     ];
     // dây điện quanh mạch (màu đỏ / đen)
     const y = 0.12;

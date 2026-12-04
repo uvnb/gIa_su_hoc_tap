@@ -138,7 +138,7 @@ class _FloatLabState extends ConsumerState<FloatLab> with SingleTickerProviderSt
   List<Mesh> _meshes() {
     final out = <Mesh>[
       box(const V3(0, -0.15, 0), const V3(7, 0.3, 4.4), const Color(0xFFBCAAA4)).layer(-2),
-      shadow(const V3(0, -0.29, 0), 2.6, sz: 0.6, opacity: 0.14),
+      shadow(const V3(0, -0.29, 0), 2.6, sz: 0.6, opacity: 0.14).layer(-3), // bóng của bàn: dưới bàn
       box(const V3(0, 0.03, 0), const V3(4.3, 0.06, 2.5), const Color(0xFF90A4AE)).layer(-1), // đáy bể
     ];
     for (final o in _inTank) {
