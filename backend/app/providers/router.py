@@ -128,8 +128,10 @@ def get(role: str, override: str | None = None, tier: str | None = None) -> tupl
 
 
 _POOL = ThreadPoolExecutor(max_workers=12, thread_name_prefix="xai")
-CROSS_AFTER = float(os.getenv("FALLBACK_AFTER", "1.2"))  # trò chuyện / kiểm tra: quá 1,2 s → đua thêm Gemini
-# Đọc đề / giải bài: chạy ChatGPT và Gemini (miễn phí) CÙNG LÚC ngay từ đầu, lấy kết quả về trước.
+# Mọi lượt (gia sư, chấm bài, tâm sự, đọc đề…): chạy ChatGPT và Gemini (miễn phí) CÙNG LÚC ngay từ đầu,
+# lấy câu trả lời về trước. Đo 04/12: ChatGPT 1,2–2,0 s/lần, Gemini flash-lite ~0,8 s → lượt gia sư nhanh ~1–1,5 s.
+# Chi phí ChatGPT không đổi (vẫn gọi như trước). Đặt FALLBACK_AFTER=1.2 để quay lại kiểu "chậm mới gọi thêm".
+CROSS_AFTER = float(os.getenv("FALLBACK_AFTER", "0"))
 CROSS_AFTER_HEAVY = float(os.getenv("FALLBACK_AFTER_HEAVY", "0"))
 
 
