@@ -16,7 +16,11 @@ from .jsonutil import parse_json, render
 
 log = logging.getLogger("cutomo.checker")
 
-_DONT_KNOW = re.compile(r"^(con |em |tớ |mình )?(không biết|ko biết|hông biết|chịu|chịu thôi|khó quá|không hiểu)[\s.!?]*$")
+_DONT_KNOW = re.compile(
+    r"^(con |em |tớ |mình |cháu )?(không biết|ko biết|k biết|hông biết|chưa biết|chịu|chịu thôi|khó quá|"
+    r"không hiểu|chưa hiểu|không làm được)"
+    r"( làm| gì| đâu| ạ| à| nữa| cả| hết| thôi| cách làm| làm sao| làm thế nào| làm như thế nào| bài này| câu này)*"
+    r"[\s.!?]*$")
 
 
 def fast_check(problem: dict, child_input: str) -> dict | None:

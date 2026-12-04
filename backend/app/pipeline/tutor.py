@@ -170,7 +170,7 @@ def _generate(sess: dict, child_input: str, verdict: dict, notes: list[str], pro
         if not say or not safety.output_ok(say):
             retry = "\nLƯU Ý: câu trước không phù hợp. Hãy nói ngắn, thân thiện, đúng bài học."
             continue
-        if guard.is_leak(say, p, prompts, sess.get("provider"), sess.get("tier")):
+        if guard.is_leak(say, p, prompts, sess.get("provider"), sess.get("tier"), child_said=child_input):
             log.info("guard chặn câu lộ đáp án (lần %d)", attempt + 1)
             retry = ("\nLƯU Ý: câu trước đã làm lộ đáp án. Hãy hỏi gợi mở, KHÔNG nhắc tới kết quả cuối, "
                      "không đánh vần, không xác nhận lần đoán.")

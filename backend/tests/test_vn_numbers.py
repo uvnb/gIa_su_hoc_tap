@@ -40,3 +40,17 @@ def test_numeric_value_and_same_number():
     assert vn.same_number("0.5", "1/2")
     assert vn.same_number("2.50", "2.5")
     assert not vn.same_number("12", "21")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("1 863 m²", ["1863"]),                 # cách hàng nghìn bằng khoảng trắng
+    ("2 851,875 kg", ["2851.875"]),
+    ("Có 1 250 kg gạo, bán 3/5", ["1250", "3/5"]),
+    ("1863m2", ["1863"]),                   # m2 = mét vuông, không phải số 2
+    ("diện tích 84 cm2 và 5 dm3", ["84", "5"]),
+    ("5 x 2", ["5", "2"]),                  # không gộp nhầm
+    ("lớp 4, 125 bạn", ["4", "125"]),
+    ("12 000 đồng", ["12000"]),
+])
+def test_so_co_khoang_trang_va_don_vi_mu(text, expected):
+    assert vn.extract_numbers(text) == expected

@@ -137,6 +137,15 @@ def words_to_digits(text: str) -> str:
 
 
 _NUM_RE = re.compile(r"(?<![\d/])(\d+(?:[.,]\d+)*)(?:\s*/\s*(\d+))?(?![\d/])")
+# "1 863" – sách giáo khoa VN cách hàng nghìn bằng khoảng trắng → một số 1863 (không phải 1 và 863)
+_THOUSANDS_SPACE = re.compile(r"(?<![\d.,/])(\d{1,3})((?: \d{3})+)(?![\d/])")
+# "m2", "cm2", "dm3" – số mũ của đơn vị, không phải một số
+_UNIT_POWER = re.compile(r"(?<![^\W\d_])(mm|cm|dm|m|km|hm|dam)([23])(?!\w)")
+
+
+def _prep_numbers(t: str) -> str:
+    t = _UNIT_POWER.sub(lambda m: m.group(1) + ("²" if m.group(2) == "2" else "³"), t)
+    return _THOUSANDS_SPACE.sub(lambda m: m.group(1) + m.group(2).replace(" ", ""), t)
 
 
 def _canon_number(raw: str) -> str:
@@ -158,7 +167,7 @@ def _canon_number(raw: str) -> str:
 
 def extract_numbers(text: str, *, convert_words: bool = True) -> list[str]:
     """Trích mọi số (dạng chuẩn) theo thứ tự xuất hiện. Phân số giữ dạng 'a/b'."""
-    t = words_to_digits(text) if convert_words else norm(text)
+    t = _prep_numbers(words_to_digits(text) if convert_words else norm(text))
     out: list[str] = []
     for m in _NUM_RE.finditer(t):
         a, b = m.group(1), m.group(2)

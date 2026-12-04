@@ -79,8 +79,9 @@ def rule_leak(candidate: str, nums: list[str], words: list[str]) -> bool:
     return False
 
 
-def needs_llm_check(candidate: str, problem: dict) -> bool:
-    """GUARD_MODE=smart: với đáp án là số, câu không chứa số nào thì khó lộ → bỏ qua AI giám khảo (tiết kiệm)."""
+def needs_llm_check(candidate: str, problem: dict, child_said: str = "") -> bool:
+    """GUARD_MODE=smart: với đáp án là số, câu không chứa số nào thì khó lộ → bỏ qua AI giám khảo (tiết kiệm).
+    Số bé vừa nói ([child_said]) được nhắc lại cũng không làm lộ gì (đáp án thì rule_leak đã chặn trước)."""
     if settings.guard_mode == "always":
         return True
     if problem.get("mode") == "discovery":
@@ -95,8 +96,9 @@ def needs_llm_check(candidate: str, problem: dict) -> bool:
         # Số có sẵn trong đề (vd "15 quả, cho 6 quả") không làm lộ gì; đáp án thì rule_leak đã chặn trước.
         # Chỉ hỏi AI giám khảo khi câu có SỐ MỚI (có thể là kết quả trung gian).
         given = set(vn.extract_numbers(str(problem.get("text", ""))))
-        given.update(str(k) for k in problem.get("key_numbers") or [])
-        if any(n not in given for n in nums):
+        given.update(n for k in problem.get("key_numbers") or [] for n in vn.extract_numbers(str(k)))
+        given.update(vn.extract_numbers(child_said))
+        if any(not any(vn.same_number(n, g) for g in given) for n in nums):
             return True
         # Đáp án nằm sẵn trong đề (vd "So sánh 12 và 15") mà câu lại nhắc tới số đó → để AI giám khảo xét.
         if vn.numeric_value(str(problem.get("answer", ""))) in nums:
@@ -125,10 +127,10 @@ def llm_leak(candidate: str, problem: dict, prompts: dict[str, str], provider_na
 
 
 def is_leak(candidate: str, problem: dict, prompts: dict[str, str], provider_name: str | None = None,
-            tier: str | None = None) -> bool:
+            tier: str | None = None, child_said: str = "") -> bool:
     nums, words = rule_variants(problem)
     if rule_leak(candidate, nums, words):
         return True
-    if needs_llm_check(candidate, problem):
+    if needs_llm_check(candidate, problem, child_said):
         return llm_leak(candidate, problem, prompts, provider_name, tier)
     return False

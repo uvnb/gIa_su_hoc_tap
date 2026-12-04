@@ -75,3 +75,39 @@ def test_validate_actions_rejects_result_tool():
     assert acts == []
     acts = tutor.validate_actions([{"type": "offer_choices", "choices": ["cộng", "trừ"]}], PROBLEM)
     assert acts == [{"type": "offer_choices", "choices": ["cộng", "trừ"]}]
+
+
+RECT = {
+    "text": "Một hình chữ nhật có chu vi 96 m, chiều dài hơn chiều rộng 12 m. Tính diện tích.",
+    "mode": "exercise", "answer": "540 m²", "answer_variants": ["540", "540m2"],
+    "key_numbers": ["96 m", "12 m"], "steps": [], "common_mistakes": [], "suggested_tool": "", "type": "x",
+}
+
+
+def test_dap_an_co_don_vi_va_cach_nghin_van_bi_chan():
+    p = dict(RECT, answer="1 863 m²", answer_variants=["1863"])
+    nums, words = guard.rule_variants(p)
+    assert guard.rule_leak("Diện tích là 1 863 mét vuông đó!", nums, words)
+    assert guard.rule_leak("Kết quả 1863m2", nums, words)
+
+
+def test_khong_goi_giam_khao_khi_khong_co_so_moi():
+    # đáp án có đơn vị (m², cách nghìn) vẫn là đáp án SỐ → câu không có số mới thì khỏi gọi AI giám khảo
+    assert not guard.needs_llm_check("Bạn hãy tìm nửa chu vi trước nhé!", RECT)
+    assert not guard.needs_llm_check("Chu vi là 96 m, chiều dài hơn chiều rộng 12 m. Mình làm gì trước?", RECT)
+    assert not guard.needs_llm_check("Bạn tìm nửa chu vi trước nhé!", dict(RECT, answer="1 863 m²"))
+    # số bé vừa nói được nhắc lại không làm lộ gì
+    assert not guard.needs_llm_check("Bạn nói 84, nửa chu vi khác 84 đấy!", RECT, child_said="con nghĩ là 84")
+    # số MỚI (kết quả trung gian bé chưa nói) → vẫn hỏi AI giám khảo
+    assert guard.needs_llm_check("Nửa chu vi là 48 m đó!", RECT)
+    assert guard.needs_llm_check("Nửa chu vi là 48 m đó!", RECT, child_said="con nghĩ là 84")
+    # đáp án dạng chữ → luôn hỏi
+    assert guard.needs_llm_check("Bạn nghĩ sao?", dict(RECT, answer="hình vuông", answer_variants=[]))
+
+
+def test_be_noi_khong_biet_lam_khong_can_goi_ai():
+    from app.pipeline import checker
+    for s in ["con không biết làm", "Không biết làm sao ạ", "chịu thôi ạ", "em chưa hiểu bài này", "khó quá"]:
+        assert checker.fast_check(RECT, s)["verdict"] == "dont_know", s
+    for s in ["con không biết 48 có đúng không", "không biết là 540 hay 504"]:
+        assert checker.fast_check(RECT, s) is None, s
