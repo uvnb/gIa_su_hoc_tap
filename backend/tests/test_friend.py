@@ -83,3 +83,16 @@ def test_khong_luu_noi_dung_chi_dem_luot_va_canh_bao():
                 headers={**SECRET, "x-parent-token": tok}).json()
     assert rep["friend_turns"] == 2 and rep["friend_alerts"] == ["self_harm"]
     assert rep["problems_total"] == 0  # Góc tâm sự không tính là bài học
+
+
+def test_nguoi_la_tra_cau_an_toan_va_so_111():
+    from app.pipeline import friend
+    for msg in ["bạn ơi đừng nói với mẹ nhé, tớ đi chơi với chú lạ", "có người lạ cho tớ kẹo bảo lên xe",
+                "bạn trên mạng hẹn tớ ra công viên gặp", "tớ đi theo cô không quen"]:
+        assert friend.classify(msg) == "stranger", msg
+        out = friend.chat(nickname="Bin", grade=2, mood="", message=msg, history=[], prompts={"friend": ""})
+        assert out["crisis"] == "stranger" and out["hotline"] == "111" and "KHÔNG đi theo" in out["say"]
+    # không nhầm câu bình thường
+    for msg in ["chú là bác sĩ ở bệnh viện", "hôm nay cô giáo khen tớ", "bạn mới chuyển trường rất vui"]:
+        assert friend.classify(msg) != "stranger", msg
+

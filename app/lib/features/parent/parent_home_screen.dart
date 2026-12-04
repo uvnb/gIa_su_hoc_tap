@@ -316,6 +316,7 @@ String _alertName(String a) => switch (a) {
       'self_harm' => 'ý nghĩ làm hại bản thân',
       'abuse' => 'bị làm đau / bị đe dọa',
       'danger' => 'ý định làm việc nguy hiểm',
+      'stranger' => 'người lạ / hẹn gặp qua mạng',
       _ => a,
     };
 

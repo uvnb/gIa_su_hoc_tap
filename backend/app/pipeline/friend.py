@@ -41,6 +41,17 @@ CRISIS_SELF_HARM = (
     "Cú rất thương {name} và lo cho {name} lắm. Những điều bạn đang nghĩ rất quan trọng. "
     "Bạn hãy nói ngay với bố mẹ, thầy cô hoặc một người lớn bạn tin tưởng nhé. "
     "Nếu cần, gọi số 111 – miễn phí, có cô chú lắng nghe và giúp bạn. Bạn không một mình đâu.")
+# An toàn với người lạ – khớp chữ CÓ DẤU (tránh nhầm "chú là bác sĩ" với "chú lạ");
+# chữ không dấu chỉ dùng cụm khó nhầm.
+_STRANGER = [r"người lạ", r"người không quen", r"(chú|cô|bác|anh|chị|ông|bà|bạn) (lạ|không quen)",
+             r"đi theo (người|chú|cô|bác|anh|chị|ông|bà)", r"lên xe (của )?(người|chú|cô|bác|anh|chị|ông|bà)",
+             r"(gặp|hẹn|đi chơi với) (bạn|người|anh|chị|chú) (quen )?(trên mạng|qua mạng|trong game)",
+             r"(bạn|người|anh|chị|chú) (trên mạng|qua mạng|trong game) (hẹn|rủ|bảo|đòi|cho)",
+             r"nguoi khong quen", r"nguoi la mat", r"(tren mang|trong game) (hen|ru) (gap|di)"]
+STRANGER_SAFETY = (
+    "{name} ơi, Cú lo cho bạn lắm! Mình KHÔNG đi theo, không lên xe và không gặp người lạ hay bạn quen trên mạng, "
+    "kể cả khi họ cho quà hay bảo giữ bí mật. Chuyện này không phải giữ bí mật đâu: bạn kể ngay với bố mẹ hoặc "
+    "thầy cô nhé. Nếu thấy sợ, gọi số 111 – miễn phí.")
 CRISIS_ABUSE = (
     "Cảm ơn {name} đã dũng cảm kể cho Cú. Không ai được phép làm bạn đau hay làm bạn sợ, và đó KHÔNG phải lỗi của bạn. "
     "Bạn hãy kể ngay với một người lớn bạn tin tưởng như bố, mẹ, ông bà hay thầy cô. "
@@ -64,12 +75,15 @@ def _plain(text: str) -> str:
 
 
 def classify(text: str) -> str | None:
-    """'self_harm' | 'abuse' | 'danger' | 'unsafe' | None."""
+    """'self_harm' | 'abuse' | 'stranger' | 'danger' | 'unsafe' | None."""
     p = _plain(text)
     if any(re.search(x, p) for x in _SELF_HARM) or safety.classify_input(text) == "self_harm":
         return "self_harm"
     if any(re.search(x, p) for x in _ABUSE):
         return "abuse"
+    low = vn.norm(text)
+    if any(re.search(x, low) for x in _STRANGER) or any(re.search(x, p) for x in _STRANGER[-3:]):
+        return "stranger"
     if any(re.search(x, p) for x in _DANGER_INTENT):
         return "danger"
     if safety.classify_input(text) == "unsafe":
@@ -117,6 +131,9 @@ def chat(*, nickname: str, grade: int, mood: str, message: str, history: list[di
     if flag == "abuse":
         return {"say": CRISIS_ABUSE.format(name=name), "owl_mood": "encouraging", "suggest_breathing": False,
                 "crisis": "abuse", "hotline": HOTLINE, "flag": flag}
+    if flag == "stranger":
+        return {"say": STRANGER_SAFETY.format(name=name), "owl_mood": "encouraging", "suggest_breathing": False,
+                "crisis": "stranger", "hotline": HOTLINE, "flag": flag}
     if flag == "danger" and re.search(r"(danh|dam|tra thu|dap)", _plain(msg)):
         return {"say": VIOLENCE_REDIRECT.format(name=name), "owl_mood": "encouraging", "suggest_breathing": True,
                 "crisis": "", "hotline": "", "flag": flag}
