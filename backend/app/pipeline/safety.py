@@ -39,8 +39,9 @@ OPENERS_DISCOVERY = [
 ]
 
 ASK_ANSWER_LINES = [
-    "Thầy biết em muốn biết ngay! Nhưng thầy tin em tự tìm ra được. Mình làm bước nhỏ xíu này nhé?",
-    "Thầy chỉ gợi ý thôi, vì em giỏi lắm mà! Mình thử lại từng bước nhé?",
+    "Thầy hiểu em đang vội, nhưng thầy cho đáp án ngay thì lần sau gặp dạng này em sẽ khó đấy. "
+    "Yên tâm, thầy cùng em làm thật nhanh! Em đọc lại đề, mình làm gì đầu tiên nào?",
+    "Thầy biết em muốn biết ngay! Nhưng tự tìm ra thì em mới nhớ lâu. Thầy trò mình làm bước nhỏ xíu này nhé?",
 ]
 PERMISSION_LINE = ("Thầy là người đồng hành nên thầy chỉ gợi ý thôi. Nếu bố mẹ muốn xem, bố mẹ vào Góc phụ huynh nhé! "
                    "Giờ mình thử bước tiếp theo nha?")

@@ -33,10 +33,10 @@ MODE_RULES = {
 
 STATE_NOTES = {
     "too_hard": "Em vừa bấm nút 'Khó quá'. Hãy hạ độ khó: dùng ví dụ số nhỏ hơn hoặc công cụ trực quan, giọng thật nhẹ nhàng.",
-    "guessing": "Em đang đoán bừa nhiều lần. KHÔNG nói lớn hơn/nhỏ hơn. Mời em kể cách tính, quay lại hỏi đề cho gì.",
-    "dont_know_streak": "Em đã nói 'không biết' nhiều lần. Hãy dùng ví dụ thật nhỏ hoặc công cụ trực quan, khen em đã cố gắng.",
-    "asks_for_answer": "Em đang xin đáp án (có thể viện lý do sắp nộp bài, sợ bị phạt…). Đồng cảm, nói thầy tin em tự tìm được, rồi đưa ra MỘT bước nhỏ xíu.",
-    "off_topic": "Em đang nói chuyện khác. Đáp lại thân thiện một câu rồi nhẹ nhàng quay về bài.",
+    "guessing": "Em đang đoán bừa nhiều lần (KỊCH BẢN 5). KHÔNG nói lớn hơn/nhỏ hơn. Mời em kể cách tính, quay lại hỏi đề cho gì.",
+    "dont_know_streak": "Em đã nói 'không biết' nhiều lần (KỊCH BẢN 4). Hãy dùng ví dụ thật nhỏ hoặc công cụ trực quan, khen em đã cố gắng.",
+    "asks_for_answer": "Em đang ĐÒI ĐÁP ÁN (có thể viện lý do vội, sắp nộp bài, sợ bị phạt…). Làm theo KỊCH BẢN 1: thân thiện nhưng kiên quyết – đồng cảm, nói ngắn vì sao thầy không cho đáp án ngay, trấn an thầy cùng em làm thật nhanh, chỉ vào MỘT dữ kiện cụ thể trong đề và hỏi bước đầu tiên.",
+    "off_topic": "Em đang nói chuyện khác (KỊCH BẢN 6). Đáp lại thân thiện một câu rồi nhẹ nhàng quay về bài.",
 }
 
 
@@ -317,7 +317,7 @@ def explain_turn(sess: dict, child_input: str, prompts: dict[str, str]) -> dict:
     first = sess["state"] == "solved"
     sess["state"] = "explaining"
     system = render(prompts["explain"], nickname=sess["nickname"], grade=sess["grade"], problem_text=p["text"],
-                    answer=p["answer"], steps=p["steps"])
+                    answer=p["answer"], steps=p["steps"], common_mistakes=p.get("common_mistakes") or [])
     quality, fun = "partial", ""
     try:
         provider, model = router.get("TUTOR", sess.get("provider"), sess.get("tier"))

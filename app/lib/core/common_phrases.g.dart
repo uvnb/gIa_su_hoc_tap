@@ -2,7 +2,7 @@
 // Các câu cố định Einstein nói: app tạo sẵn giọng ở nền để chữ và tiếng ra cùng lúc.
 
 const kCommonPhrases = <String>[
-  'Em giữ nút micro rồi đọc câu hỏi cho thầy nghe nhé!',
+  'Chào em! Hôm nay em cần thầy giúp bài gì nào? Em giữ nút micro rồi đọc câu hỏi cho thầy nghe nhé!',
   'Thầy chưa nghe rõ, em nói lại nhé!',
   'Hóa thân thành phi hành gia nào! Em nhìn vào camera, đưa mặt vào trong mũ nhé.',
   'Đã xóa ảnh phi hành gia.',

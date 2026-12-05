@@ -27,7 +27,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(ttsProvider).say('Em giữ nút micro rồi đọc câu hỏi cho thầy nghe nhé!');
+    ref.read(ttsProvider).say('Chào em! Hôm nay em cần thầy giúp bài gì nào? Em giữ nút micro rồi đọc câu hỏi cho thầy nghe nhé!');
   }
 
   @override
