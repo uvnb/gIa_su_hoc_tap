@@ -257,7 +257,7 @@ class _BalloonGameScreenState extends ConsumerState<BalloonGameScreen>
         _celebrateText = '🎁 Đạt mục tiêu hôm nay!';
         _celebrate++;
       });
-      parentVoiceOrSay(ref, 'praise', 'Bạn đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
+      parentVoiceOrSay(ref, 'praise', 'Em đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
     }
   }
 
@@ -279,10 +279,10 @@ class _BalloonGameScreenState extends ConsumerState<BalloonGameScreen>
       _level++;
       if (_childId.isNotEmpty) await _store.setGameLevel(_childId, 'balloon', _level);
       ref.read(soundProvider).tada();
-      ref.read(ttsProvider).say('Hết giờ! Bạn bắn trúng $_hits quả bóng. Giỏi quá, lên cấp $_level!');
+      ref.read(ttsProvider).say('Hết giờ! Em bắn trúng $_hits quả bóng. Giỏi quá, lên cấp $_level!');
     } else {
       parentVoiceOrSay(ref, 'encourage',
-          'Hết giờ! Bạn bắn trúng $_hits quả bóng. Cần ${_cfg.passScore} điểm để lên cấp, mình thử lại nhé!');
+          'Hết giờ! Em bắn trúng $_hits quả bóng. Cần ${_cfg.passScore} điểm để lên cấp, em thử lại nhé!');
     }
   }
 

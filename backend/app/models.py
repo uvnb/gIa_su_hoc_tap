@@ -132,7 +132,7 @@ class TtsRequest(BaseModel):
 class FriendRequest(BaseModel):
     device_id: str = Field("", max_length=64)
     child_id: str = Field("", max_length=64)
-    nickname: str = Field("bạn", max_length=30)
+    nickname: str = Field("em", max_length=30)
     grade: int = Field(1, ge=1, le=5)
     mood: str = Field("", max_length=10)
     message: str = Field(..., min_length=1, max_length=400)

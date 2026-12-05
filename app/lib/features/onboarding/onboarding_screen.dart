@@ -29,7 +29,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 600), () {
-      ref.read(ttsProvider).say('Xin chào! Chào mừng đến với Albert Einstein. Tớ là Einstein. Bố mẹ giúp tớ cài đặt một chút nhé!');
+      ref.read(ttsProvider).say('Xin chào! Chào mừng đến với Albert Einstein. Mình là thầy Einstein. Bố mẹ giúp mình cài đặt một chút nhé!');
     });
   }
 
@@ -88,7 +88,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 8),
                 SizedBox(
                   width: 460,
-                  child: Text('Tớ không nói đáp án đâu – tớ giúp bạn TỰ tìm ra!', style: bodyStyle(26)),
+                  child: Text('Thầy không nói đáp án đâu – thầy giúp em TỰ tìm ra!', style: bodyStyle(26)),
                 ),
                 const SizedBox(height: 28),
                 ElevatedButton(onPressed: _next, child: const Text('Bắt đầu  ➜')),
@@ -180,7 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
 }
 
-const _consentText = '''Albert Einstein là ứng dụng gia sư AI (bạn Einstein) cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
+const _consentText = '''Albert Einstein là ứng dụng gia sư AI (thầy Einstein) cho học sinh tiểu học. Để bé dùng an toàn, xin bố mẹ đọc kỹ:
 
 • Einstein KHÔNG BAO GIỜ nói đáp án. Einstein chỉ hỏi gợi mở để bé tự tìm ra. Đáp án tham khảo chỉ xem được trong Góc phụ huynh.
 • Dữ liệu thu thập tối thiểu: biệt danh, lớp, lịch sử học. KHÔNG thu tên thật, ngày sinh, ảnh khuôn mặt, vị trí.

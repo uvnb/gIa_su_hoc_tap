@@ -262,7 +262,7 @@ class _BlockGameScreenState extends ConsumerState<BlockGameScreen>
         _celebrate++;
       });
       ref.read(soundProvider).tada();
-      parentVoiceOrSay(ref, 'praise', 'Bạn đạt mục tiêu hôm nay rồi! Ra Góc trò chơi để viết điều ước gửi bố mẹ nhé!');
+      parentVoiceOrSay(ref, 'praise', 'Em đạt mục tiêu hôm nay rồi! Ra Góc trò chơi để viết điều ước gửi bố mẹ nhé!');
     }
   }
 
@@ -339,7 +339,7 @@ class _BlockGameScreenState extends ConsumerState<BlockGameScreen>
     final bonus = _game.unlockBonus(tries);
     _game.unlock(i);
     ref.read(soundProvider).unlock();
-    _say(tries <= 1 ? 'Đúng ngay lần đầu! Thưởng $bonus điểm!' : 'Bạn tự tìm ra rồi! Thưởng $bonus điểm!',
+    _say(tries <= 1 ? 'Đúng ngay lần đầu! Thưởng $bonus điểm!' : 'Em tự tìm ra rồi! Thưởng $bonus điểm!',
         speak: false);
     setState(() {});
     await _addPoints(bonus);
@@ -704,8 +704,8 @@ class _MathQuestionDialogState extends ConsumerState<MathQuestionDialog> {
       setState(() => _wrong.add(o));
       ref.read(soundProvider).oops();
       const msgs = [
-        'Chưa đúng rồi, bạn thử lại nhé!',
-        'Gần rồi! Bạn nghĩ thêm chút nữa nhé!',
+        'Chưa đúng rồi, em thử lại nhé!',
+        'Gần rồi! Em nghĩ thêm chút nữa nhé!',
         'Bình tĩnh, mình tính lại nào!'
       ];
       ref.read(ttsProvider).say(msgs[(_tries - 1) % msgs.length]);

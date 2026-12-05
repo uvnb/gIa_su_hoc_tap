@@ -175,7 +175,7 @@ def _new_session(device_id: str, child_id: str, nickname: str, grade: int, subje
     now = time.time()
     sess = {
         "id": sid, "device_id": device_id or "anon", "child_id": child_id or "default",
-        "nickname": (nickname or "bạn").strip()[:20], "grade": grade, "subject": subject,
+        "nickname": (nickname or "em").strip()[:20], "grade": grade, "subject": subject,
         "provider": provider, "tier": tier, "problems": problems, "problem": None,
         "state": "selecting", "hint_level": 0, "max_hint_level": 0, "stuck": 0, "turns": 0,
         "history": [], "stars": 0, "max_turns": settings.max_turns_per_problem,
@@ -295,7 +295,7 @@ def register_device():
 
 
 @app.post("/v1/session/start", response_model=StartResponse, dependencies=[Depends(require_app)])
-def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: str = Form("bạn"),
+def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: str = Form("em"),
           question_text: str = Form(""), provider: Optional[str] = Form(None), tier: Optional[str] = Form(None),
           device_id: str = Form(""), child_id: str = Form(""), image: Optional[UploadFile] = File(None)):
     if not 1 <= grade <= 5:
@@ -305,7 +305,7 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
     provider = provider if router.configured(provider) else None
     tier = tier if tier in TIERS else None
     if device_id and store.count_sessions_today(device_id) >= settings.max_sessions_per_day:
-        return JSONResponse(status_code=429, content={"detail": "Hôm nay bạn học nhiều lắm rồi! Mai mình học tiếp nhé."})
+        return JSONResponse(status_code=429, content={"detail": "Hôm nay em học nhiều lắm rồi! Mai thầy trò mình học tiếp nhé."})
     if safety.classify_input(question_text):
         return StartResponse(readable=False, state="unreadable",
                              owl=Owl(say=safety.UNSAFE_LINE, mood="encouraging"))
@@ -316,13 +316,13 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
         result = solver.solve(jpeg, question_text, grade, subject, PROMPTS, provider, tier)
     except ProviderRefusal:
         return StartResponse(readable=False, state="unreadable",
-                             owl=Owl(say="Einstein chưa giúp được bài này. Bạn hỏi bố mẹ hoặc thầy cô nhé!", mood="encouraging"))
+                             owl=Owl(say="Thầy chưa giúp được bài này. Em hỏi bố mẹ hoặc thầy cô ở lớp nhé!", mood="encouraging"))
     except (ProviderError, ValueError) as e:
         log.error("solver lỗi: %s", e)
-        raise HTTPException(503, "Einstein đang bận, thử lại sau nhé")
+        raise HTTPException(503, "Thầy Einstein đang bận, em thử lại sau nhé")
     if not result.get("readable") or not result.get("problems"):
-        say = ("Ảnh hơi mờ, Einstein chưa đọc được. Mình chụp lại gần hơn và sáng hơn nhé!" if jpeg
-               else "Einstein chưa hiểu câu hỏi này. Bạn đọc lại rõ hơn, hoặc nhờ bố mẹ gõ giúp nhé!")
+        say = ("Ảnh hơi mờ, thầy chưa đọc được. Em chụp lại gần hơn và sáng hơn nhé!" if jpeg
+               else "Thầy chưa hiểu câu hỏi này. Em đọc lại rõ hơn, hoặc nhờ bố mẹ gõ giúp nhé!")
         return StartResponse(readable=False, state="unreadable", owl=Owl(say=say, mood="encouraging"))
     problems = result["problems"]
     sid, sess = _new_session(device_id, child_id, child_nickname, grade, subject, provider, tier, problems)
@@ -336,7 +336,7 @@ def start(grade: int = Form(...), subject: str = Form("math"), child_nickname: s
     store.save(sid, sess)
     return StartResponse(session_id=sid, readable=True, problems_found=len(problems), problems=briefs,
                          needs_selection=True, subject=subject, state="selecting",
-                         owl=Owl(say=f"Trang này có {len(problems)} câu. Bạn muốn làm câu nào? Bạn chạm vào câu đó nhé!",
+                         owl=Owl(say=f"Trang này có {len(problems)} câu. Em muốn làm câu nào? Em chạm vào câu đó nhé!",
                                  mood="asking"))
 
 
@@ -402,7 +402,7 @@ def challenge(body: SessionRef):
         raise HTTPException(409, "Chưa có bài gốc")
     prob = solver.generate_challenge(old["problem"], old["grade"], PROMPTS, old.get("provider"), old.get("tier"))
     if not prob:
-        raise HTTPException(503, "Einstein chưa nghĩ ra thử thách, thử lại sau nhé")
+        raise HTTPException(503, "Thầy chưa nghĩ ra thử thách, em thử lại sau nhé")
     sid, sess = _new_session(old["device_id"], old["child_id"], old["nickname"], old["grade"], old["subject"],
                              old.get("provider"), old.get("tier"), [prob])
     sess["problem"] = prob
@@ -465,7 +465,7 @@ def stt(audio: UploadFile = File(...), lang: str = Form("vi")) -> dict:
         text = speech.transcribe(data, audio.filename or "speech.wav", lang)
     except Exception as e:  # noqa: BLE001
         log.warning("STT lỗi: %s", e)
-        raise HTTPException(503, "Einstein chưa nghe được, bạn nói lại nhé") from e
+        raise HTTPException(503, "Thầy chưa nghe được, em nói lại nhé") from e
     return {"text": text[:500]}
 
 
@@ -512,7 +512,7 @@ def exam_new(body: exam_service.ExamNewRequest) -> dict:
         raise HTTPException(400, str(e)) from e
     except (ProviderError, RuntimeError) as e:
         log.warning("soạn đề lỗi: %s", e)
-        raise HTTPException(503, "Einstein đang bận soạn đề, bạn thử lại sau ít phút nhé") from e
+        raise HTTPException(503, "Thầy đang bận soạn đề, em thử lại sau ít phút nhé") from e
 
 
 @app.post("/v1/exam/submit", dependencies=[Depends(require_app)])

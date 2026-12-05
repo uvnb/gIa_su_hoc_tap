@@ -62,7 +62,7 @@ const voyagePlanets = [
       'Trái Đất là ngôi nhà của chúng ta, hành tinh duy nhất có sự sống mà con người biết. Gần ba phần tư bề mặt là nước!',
       tilt: 0.41, spin: 0.012, glow: Color(0xFF6EC6FF)),
   PlanetInfo('moon', 'Mặt Trăng',
-      'Mặt Trăng không tự phát sáng, nó hắt lại ánh sáng Mặt Trời. Trên Mặt Trăng, bạn nhảy cao gấp khoảng sáu lần!',
+      'Mặt Trăng không tự phát sáng, nó hắt lại ánh sáng Mặt Trời. Trên Mặt Trăng, em nhảy cao gấp khoảng sáu lần!',
       tilt: 0.1, spin: 0.008),
   PlanetInfo('venus', 'Sao Kim',
       'Sao Kim là hành tinh nóng nhất Hệ Mặt Trời, còn nóng hơn cả lò nướng bánh!',

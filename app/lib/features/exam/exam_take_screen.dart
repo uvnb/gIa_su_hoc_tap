@@ -56,12 +56,12 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
       } else if (widget.draft.answers.isEmpty) {
         // câu cố định (không ghép biến) → có sẵn giọng, Einstein nói ngay
         if (_exam.minutes == 35) {
-          _tts.say('Bắt đầu làm bài! Bạn có 35 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
+          _tts.say('Bắt đầu làm bài! Em có 35 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
         } else {
-          _tts.say('Bắt đầu làm bài! Bạn có 40 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
+          _tts.say('Bắt đầu làm bài! Em có 40 phút. Đọc kĩ đề, làm câu dễ trước nhé. Cố lên!');
         }
       } else {
-        _tts.say('Làm tiếp nào! Bạn còn ${_left.inMinutes} phút.');
+        _tts.say('Làm tiếp nào! Em còn ${_left.inMinutes} phút.');
       }
     });
   }
@@ -83,7 +83,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
     final s = _left.inSeconds;
     if (!_warned5 && s <= 300) {
       _warned5 = true;
-      _tts.say('Còn 5 phút nữa. Bạn xem lại các câu chưa làm nhé!');
+      _tts.say('Còn 5 phút nữa. Em xem lại các câu chưa làm nhé!');
     } else if (!_warned1 && s <= 60) {
       _warned1 = true;
       _tts.say('Còn 1 phút!');
@@ -150,8 +150,8 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
           title: Text('Nộp bài?', style: titleStyle(30)),
           content: Text(
               missing > 0
-                  ? 'Bạn còn $missing câu chưa làm. Vẫn còn ${_left.inMinutes} phút để làm tiếp đó!'
-                  : 'Bạn đã làm hết các câu. Kiểm tra lại lần nữa hay nộp bài luôn?',
+                  ? 'Em còn $missing câu chưa làm. Vẫn còn ${_left.inMinutes} phút để làm tiếp đó!'
+                  : 'Em đã làm hết các câu. Em kiểm tra lại lần nữa hay nộp bài luôn?',
               style: bodyStyle(22)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Làm tiếp', style: bodyStyle(22))),
@@ -165,7 +165,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
       );
       if (ok != true || !mounted) return;
     } else {
-      _tts.say('Hết giờ! Einstein thu bài nhé.');
+      _tts.say('Hết giờ! Thầy thu bài nhé.');
     }
     setState(() => _submitting = true);
     _tick?.cancel();
@@ -195,7 +195,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      const msg = 'Chưa nộp được bài (mạng chập chờn). Bài làm vẫn được giữ nguyên, bạn bấm Nộp bài lại nhé!';
+      const msg = 'Chưa nộp được bài (mạng chập chờn). Bài làm vẫn được giữ nguyên, em bấm Nộp bài lại nhé!';
       _tts.say(msg);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg, style: bodyStyle(20, Colors.white))));
     }
@@ -207,7 +207,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
       builder: (c) => AlertDialog(
         title: Text('Tạm dừng làm bài?', style: titleStyle(30)),
         content: Text(
-            'Bài làm được giữ lại, lát nữa bạn vào Luyện thi để làm tiếp.\n'
+            'Bài làm được giữ lại, lát nữa em vào Luyện thi để làm tiếp.\n'
             'Đồng hồ vẫn chạy như thi thật nhé!',
             style: bodyStyle(22)),
         actions: [
@@ -537,7 +537,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
             onChanged: _setAnswer,
             onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             decoration: InputDecoration(
-              hintText: _english ? 'Write your answer…' : 'Viết câu trả lời của bạn…',
+              hintText: _english ? 'Write your answer…' : 'Viết câu trả lời của em…',
               filled: true,
               fillColor: AppColors.cream,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -551,7 +551,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
           english: _english,
           onFinal: (t) {
             if (t.trim().isEmpty) {
-              _tts.say('Einstein chưa nghe rõ, bạn giữ nút rồi nói lại nhé!');
+              _tts.say('Thầy chưa nghe rõ, em giữ nút rồi nói lại nhé!');
               return;
             }
             final cur = _text.text.trim();
@@ -599,7 +599,7 @@ class _ExamTakeScreenState extends ConsumerState<ExamTakeScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('🦉📝', style: TextStyle(fontSize: 64)),
             const SizedBox(height: 8),
-            Text('Einstein đang chấm bài…', style: titleStyle(30)),
+            Text('Thầy Einstein đang chấm bài…', style: titleStyle(30)),
             const SizedBox(height: 14),
             const LinearProgressIndicator(minHeight: 12, color: AppColors.orange),
           ]),

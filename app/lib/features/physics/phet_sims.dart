@@ -25,7 +25,7 @@ const phetSims = [
   PhetSim('energy-skate-park-basics', '🛹', 'Trượt ván năng lượng',
       'Thả bạn trượt ván xuống dốc, xem bạn ấy lên cao được bao nhiêu nhé!'),
   PhetSim('gravity-and-orbits', '🌍', 'Trái Đất quanh Mặt Trời',
-      'Xem Trái Đất quay quanh Mặt Trời. Bạn thử tắt lực hấp dẫn xem chuyện gì xảy ra nhé!'),
+      'Xem Trái Đất quay quanh Mặt Trời. Em thử tắt lực hấp dẫn xem chuyện gì xảy ra nhé!'),
   PhetSim('my-solar-system', '🪐', 'Hệ Mặt Trời của em', 'Tạo các hành tinh và xem chúng bay quanh ngôi sao nhé!'),
   PhetSim('states-of-matter-basics', '🧊', 'Rắn, lỏng, khí', 'Đun nóng rồi làm lạnh, xem các hạt chuyển động thế nào nhé!'),
   PhetSim('color-vision', '🌈', 'Trộn màu ánh sáng', 'Bật đèn đỏ, xanh lá, xanh dương để trộn ra màu mới nhé!'),

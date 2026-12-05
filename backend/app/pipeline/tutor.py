@@ -11,6 +11,7 @@ from ..config import settings
 from ..providers import router
 from ..providers.base import ProviderError
 from . import checker, guard, safety, schemas, vn_numbers as vn
+from .solver import SUBJECT_NAMES
 from .jsonutil import parse_json, render
 
 log = logging.getLogger("cutomo.tutor")
@@ -19,23 +20,23 @@ MODE_RULES = {
     "exercise": "",
     "open_ended": (
         "\n## BÀI VIẾT (tập làm văn / đặt câu)\n"
-        "Giúp bạn nhỏ lập dàn ý bằng câu hỏi gợi mở; bạn nhỏ tự nghĩ từng ý, tự nói từng câu.\n"
-        "Không viết câu mẫu hoàn chỉnh để chép. Khen ý hay của bạn nhỏ, gợi ý thêm giác quan (nhìn, nghe, sờ).\n"
-        "Khi bạn nhỏ đã có đủ 3-4 ý, khen và gợi ý bạn nhỏ tự viết vào vở."
+        "Giúp em lập dàn ý bằng câu hỏi gợi mở (cảm xúc, ý tưởng); em tự nghĩ từng ý, tự nói từng câu.\n"
+        "Không viết câu mẫu hoàn chỉnh để chép. Khen ý hay của em, gợi ý thêm giác quan (nhìn, nghe, sờ).\n"
+        "Khi em đã có đủ 3-4 ý, khen và gợi ý em tự viết vào vở; em viết xong đọc cho thầy nghe để thầy nhận xét."
     ),
     "discovery": (
         "\n## CÂU HỎI KHÁM PHÁ\n"
-        "Lượt đầu: hỏi bạn nhỏ đoán trước. Khi bạn nhỏ đã đoán hoặc nói không biết, bạn ĐƯỢC giải thích ngắn gọn "
-        "(tối đa 3 câu, dùng hình ảnh quen thuộc), rồi hỏi 1 câu nhỏ để bạn nhỏ tự nói lại bằng lời của mình."
+        "Lượt đầu: hỏi em đoán trước. Khi em đã đoán hoặc nói không biết, thầy ĐƯỢC giải thích ngắn gọn "
+        "(tối đa 3 câu, dùng hình ảnh quen thuộc), rồi hỏi 1 câu nhỏ để em tự nói lại bằng lời của mình."
     ),
 }
 
 STATE_NOTES = {
-    "too_hard": "Bạn nhỏ vừa bấm nút 'Khó quá'. Hãy hạ độ khó: dùng ví dụ số nhỏ hơn hoặc công cụ trực quan, giọng thật nhẹ nhàng.",
-    "guessing": "Bạn nhỏ đang đoán bừa nhiều lần. KHÔNG nói lớn hơn/nhỏ hơn. Mời bạn nhỏ kể cách tính, quay lại hỏi đề cho gì.",
-    "dont_know_streak": "Bạn nhỏ đã nói 'không biết' nhiều lần. Hãy dùng ví dụ thật nhỏ hoặc công cụ trực quan, khen bạn đã cố gắng.",
-    "asks_for_answer": "Bạn nhỏ đang xin đáp án. Đồng cảm, nói Einstein tin bạn tự tìm được, rồi đưa ra MỘT bước nhỏ xíu.",
-    "off_topic": "Bạn nhỏ đang nói chuyện khác. Đáp lại thân thiện một câu rồi nhẹ nhàng quay về bài.",
+    "too_hard": "Em vừa bấm nút 'Khó quá'. Hãy hạ độ khó: dùng ví dụ số nhỏ hơn hoặc công cụ trực quan, giọng thật nhẹ nhàng.",
+    "guessing": "Em đang đoán bừa nhiều lần. KHÔNG nói lớn hơn/nhỏ hơn. Mời em kể cách tính, quay lại hỏi đề cho gì.",
+    "dont_know_streak": "Em đã nói 'không biết' nhiều lần. Hãy dùng ví dụ thật nhỏ hoặc công cụ trực quan, khen em đã cố gắng.",
+    "asks_for_answer": "Em đang xin đáp án (có thể viện lý do sắp nộp bài, sợ bị phạt…). Đồng cảm, nói thầy tin em tự tìm được, rồi đưa ra MỘT bước nhỏ xíu.",
+    "off_topic": "Em đang nói chuyện khác. Đáp lại thân thiện một câu rồi nhẹ nhàng quay về bài.",
 }
 
 
@@ -108,7 +109,7 @@ def _history_text(sess: dict, limit: int = 6) -> str:
     lines = []
     for h in sess.get("history", [])[-limit:]:
         if h.get("child"):
-            lines.append(f"Bạn nhỏ: {h['child']}")
+            lines.append(f"Em: {h['child']}")
         if h.get("owl"):
             lines.append(f"Einstein: {h['owl']}")
     return "\n".join(lines) or "(chưa có)"
@@ -125,6 +126,7 @@ def tutor_system(sess: dict, prompts: dict[str, str]) -> str:
     p = sess["problem"]
     return render(
         prompts["tutor"], nickname=sess["nickname"], grade=sess["grade"], age_hint=int(sess["grade"]) + 5,
+        subject_name=SUBJECT_NAMES.get(sess.get("subject", ""), sess.get("subject", "")),
         problem_text=p["text"], problem_type=p["type"], steps=p["steps"], answer=p["answer"],
         common_mistakes=p["common_mistakes"], key_numbers=p["key_numbers"], suggested_tool=p["suggested_tool"],
         mode_rules=MODE_RULES.get(p.get("mode", "exercise"), ""),
@@ -141,7 +143,7 @@ def _tutor_user(sess: dict, child_input: str, verdict: dict, notes: list[str], r
     if notes:
         parts.append("Lưu ý: " + " ".join(notes))
     parts += ["", "## HỘI THOẠI GẦN ĐÂY", _history_text(sess), "", "## LƯỢT MỚI",
-              f'Bạn nhỏ nói: "{child_input}"']
+              f'Em nói: "{child_input}"']
     if retry_note:
         parts.append(retry_note)
     return "\n".join(parts)
@@ -213,7 +215,7 @@ def run_turn(sess: dict, child_input: str, input_mode: str, prompts: dict[str, s
         return owl(say, "encouraging", sess, ui_actions=acts)
 
     if sess["state"] == "parked":
-        return owl("Câu này mình để dành hỏi thầy cô rồi. Bạn muốn làm câu khác không?", "encouraging", sess)
+        return owl("Câu này mình để dành hỏi thầy cô ở lớp rồi. Em muốn làm câu khác không?", "encouraging", sess)
     if sess["state"] in ("solved", "explaining"):
         return explain_turn(sess, child_input, prompts)
 
@@ -225,10 +227,10 @@ def run_turn(sess: dict, child_input: str, input_mode: str, prompts: dict[str, s
         _bump(sess, 3 if sess["hint_level"] < 3 else sess["hint_level"] + 1)
         verdict = {"verdict": "dont_know", "detected_value": "", "mistake_hint": ""}
         notes.append(STATE_NOTES["too_hard"])
-        child_input = child_input or "(Bạn nhỏ bấm nút 'Khó quá')"
+        child_input = child_input or "(Em bấm nút 'Khó quá')"
     else:
         if not child_input:
-            return owl("Einstein chưa nghe rõ. Bạn nói lại giúp Einstein nhé?", "encouraging", sess)
+            return owl("Thầy chưa nghe rõ. Em nói lại giúp thầy nhé?", "encouraging", sess)
         verdict = checker.check(p, child_input, _last_owl(sess), prompts, sess.get("provider"), sess.get("tier"))
 
     v = verdict["verdict"]
@@ -244,9 +246,9 @@ def run_turn(sess: dict, child_input: str, input_mode: str, prompts: dict[str, s
         sess["last_verdict"] = v
         value = verdict.get("detected_value") or "vậy"
         if p.get("mode") == "discovery":
-            say = "Đúng rồi, bạn giỏi quá! 🎉 Bạn kể lại cho Einstein nghe bằng lời của bạn nhé?"
+            say = "Đúng rồi, em giỏi quá! 🎉 Em kể lại cho thầy nghe bằng lời của em nhé?"
         else:
-            say = f"Bạn tự tìm ra rồi! 🎉 Bạn kể Einstein nghe vì sao lại là {value} nhé?"
+            say = f"Em tự tìm ra rồi! 🎉 Em kể thầy nghe vì sao lại là {value} nhé?"
         sess["history"].append({"child": child_input, "owl": say})
         return owl(say, "celebrating", sess, state="solved", stars=stars, ui_actions=[{"type": "celebrate"}])
 
@@ -319,7 +321,7 @@ def explain_turn(sess: dict, child_input: str, prompts: dict[str, str]) -> dict:
     quality, fun = "partial", ""
     try:
         provider, model = router.get("TUTOR", sess.get("provider"), sess.get("tier"))
-        out = parse_json(provider.complete(system, f'Bạn nhỏ giải thích: "{child_input}"', model=model,
+        out = parse_json(provider.complete(system, f'Em giải thích: "{child_input}"', model=model,
                                            role="EXPLAIN", max_tokens=1000, temperature=0.6,
                                            json_schema=schemas.EXPLAIN, effort=settings.effort_for("TUTOR")))
         say = str(out.get("say", "")).strip()
@@ -330,7 +332,7 @@ def explain_turn(sess: dict, child_input: str, prompts: dict[str, str]) -> dict:
             raise ValueError("say rỗng")
     except (ProviderError, ValueError) as e:
         log.warning("explain lỗi: %s", e)
-        say, mood = "Bạn giải thích hay lắm! Bạn muốn làm câu tiếp hay thử thách khó hơn?", "celebrating"
+        say, mood = "Em giải thích hay lắm, thầy rất khen sự kiên trì của em! Em muốn làm câu tiếp hay thử thách khó hơn?", "celebrating"
     stars = 0
     if first:
         stars = {"good": 2, "partial": 1}.get(quality, 0)  # sao cho việc tự giải thích (FR-40)
@@ -349,10 +351,10 @@ def scratch_review(sess: dict, image: bytes, media_type: str, prompts: dict[str,
     p = sess["problem"]
     system = render(prompts["scratch"], nickname=sess["nickname"], grade=sess["grade"], problem_text=p["text"],
                     steps=p["steps"], answer=p["answer"])
-    fallback = owl("Einstein thấy bạn đã viết nháp rồi! Bạn kể Einstein nghe bạn đã làm bước nào nhé?", "encouraging", sess)
+    fallback = owl("Thầy thấy em đã viết nháp rồi! Em kể thầy nghe em đã làm bước nào nhé?", "encouraging", sess)
     try:
         provider, model = router.get("TUTOR", sess.get("provider"), sess.get("tier"))
-        out = parse_json(provider.complete(system, "Đây là bảng nháp của bạn nhỏ.", model=model, role="SCRATCH",
+        out = parse_json(provider.complete(system, "Đây là bảng nháp của em.", model=model, role="SCRATCH",
                                            image_bytes=image, image_media_type=media_type, max_tokens=1000,
                                            temperature=0.4, json_schema=schemas.SCRATCH,
                                            effort=settings.effort_for("TUTOR")))
@@ -363,7 +365,7 @@ def scratch_review(sess: dict, image: bytes, media_type: str, prompts: dict[str,
     if not say or not safety.output_ok(say) or guard.is_leak(say, p, prompts, sess.get("provider"), sess.get("tier")):
         return fallback
     if out.get("child_wrote_final") and sess["state"] == "tutoring":
-        say = say.rstrip() + " Bạn đọc to kết quả cho Einstein nghe nhé?"
+        say = say.rstrip() + " Em đọc to kết quả cho thầy nghe nhé?"
     mood = out.get("mood") if out.get("mood") in schemas.MOODS else "encouraging"
     sess["history"].append({"child": "(gửi bảng nháp)", "owl": say})
     return owl(say, mood, sess)

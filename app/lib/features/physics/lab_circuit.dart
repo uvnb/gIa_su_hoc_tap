@@ -12,7 +12,7 @@ import 'physics_logic.dart';
 const circuitMissions = [
   LabMission('light', 'Làm đèn sáng', 'Lắp pin, bóng đèn, công tắc vào bảng rồi bật công tắc nhé!',
       'Đèn sáng vì mạch điện kín: điện chạy từ pin, qua dây, qua bóng đèn rồi về pin.'),
-  LabMission('switch', 'Tắt đèn', 'Bạn chạm vào công tắc để tắt đèn nhé!',
+  LabMission('switch', 'Tắt đèn', 'Em chạm vào công tắc để tắt đèn nhé!',
       'Công tắc mở làm mạch hở, điện không chạy được nên đèn tắt.'),
   LabMission('conduct', 'Vật nào dẫn điện?', 'Thay dây đồng bằng chìa khóa, cục tẩy, bút chì. Vật nào làm đèn sáng?',
       'Kim loại như chìa khóa, dây đồng cho điện đi qua, gọi là vật dẫn điện. Cao su, gỗ thì không, gọi là vật cách điện.'),
@@ -110,7 +110,7 @@ class _CircuitLabState extends ConsumerState<CircuitLab> with SingleTickerProvid
 
   void _toggle() {
     if (_slots['switch'] == null) {
-      say('Bạn lắp công tắc trước đã nhé!');
+      say('Em lắp công tắc trước đã nhé!');
       return;
     }
     final wasLit = _lit;

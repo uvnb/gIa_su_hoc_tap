@@ -30,7 +30,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> with WidgetsBindi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _init();
-    ref.read(ttsProvider).say('Bạn đặt trang vở vào trong khung nhé!');
+    ref.read(ttsProvider).say('Em đặt trang vở vào trong khung nhé!');
   }
 
   Future<void> _init() async {
@@ -58,7 +58,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> with WidgetsBindi
       }
       setState(() => _cam = c);
     } catch (e) {
-      setState(() => _error = 'Không mở được camera. Bạn thử lại nhé!');
+      setState(() => _error = 'Không mở được camera. Em thử lại nhé!');
     }
   }
 
@@ -116,7 +116,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> with WidgetsBindi
     } catch (e) {
       setState(() {
         _busy = false;
-        _error = 'Chụp chưa được. Bạn thử lại nhé!';
+        _error = 'Chụp chưa được. Em thử lại nhé!';
       });
     }
   }

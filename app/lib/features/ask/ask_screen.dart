@@ -27,7 +27,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(ttsProvider).say('Bạn giữ nút micro rồi đọc câu hỏi cho Einstein nghe nhé!');
+    ref.read(ttsProvider).say('Em giữ nút micro rồi đọc câu hỏi cho thầy nghe nhé!');
   }
 
   @override
@@ -128,9 +128,9 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                                 onFinal: (t) {
                                   setState(() => _text.text = t);
                                   if (t.isNotEmpty) {
-                                    ref.read(ttsProvider).say('Einstein nghe được: $t. Đúng chưa nào?');
+                                    ref.read(ttsProvider).say('Thầy nghe được: $t. Đúng chưa em?');
                                   } else {
-                                    ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn nói lại nhé!');
+                                    ref.read(ttsProvider).say('Thầy chưa nghe rõ, em nói lại nhé!');
                                   }
                                 },
                               ),

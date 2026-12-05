@@ -47,7 +47,7 @@ class _AstronautScreenState extends ConsumerState<AstronautScreen> with WidgetsB
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _init();
-    ref.read(ttsProvider).say('Hóa thân thành phi hành gia nào! Bạn nhìn vào camera, đưa mặt vào trong mũ nhé.');
+    ref.read(ttsProvider).say('Hóa thân thành phi hành gia nào! Em nhìn vào camera, đưa mặt vào trong mũ nhé.');
   }
 
   Future<void> _init() async {
@@ -74,7 +74,7 @@ class _AstronautScreenState extends ConsumerState<AstronautScreen> with WidgetsB
         _error = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = 'Không mở được camera. Bạn thử lại nhé!');
+      if (mounted) setState(() => _error = 'Không mở được camera. Em thử lại nhé!');
     }
   }
 
@@ -131,13 +131,13 @@ class _AstronautScreenState extends ConsumerState<AstronautScreen> with WidgetsB
         _celebrate++;
       });
       ref.read(soundProvider).ting();
-      final name = ref.read(activeChildProvider)?.nickname ?? 'bạn';
+      final name = ref.read(activeChildProvider)?.nickname ?? 'em';
       ref.read(ttsProvider).say('Tuyệt quá! Phi hành gia $name đã sẵn sàng bay vào vũ trụ!');
     } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Chụp chưa được. Bạn thử lại nhé!';
+          _error = 'Chụp chưa được. Em thử lại nhé!';
         });
         _init();
       }

@@ -167,7 +167,7 @@ class TutorController extends StateNotifier<TutorState> {
         questionText: l.questionText,
         grade: child?.grade ?? 1,
         subject: l.subject,
-        nickname: child?.nickname ?? 'bạn',
+        nickname: child?.nickname ?? 'em',
         deviceId: deviceId,
         childId: child?.id ?? '',
         provider: settings.provider,
@@ -181,13 +181,13 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       await _offline();
     } on ApiError catch (e) {
-      final msg = e.status == 429 ? e.message : 'Einstein đang bận một chút. Mình thử lại sau nhé!';
+      final msg = e.status == 429 ? e.message : 'Thầy đang bận một chút. Em thử lại sau nhé!';
       await _owlSay(msg, 'encouraging', phase: TutorPhase.error);
     }
   }
 
   Future<void> _offline() async {
-    const msg = 'Ối, mạng đang nghỉ mất rồi! Mình luyện tập với Einstein không cần mạng nhé?';
+    const msg = 'Ối, mạng đang nghỉ mất rồi! Em luyện tập với thầy không cần mạng nhé?';
     await _owlSay(msg, 'encouraging', phase: TutorPhase.offline);
   }
 
@@ -248,7 +248,7 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       await _offline();
     } on ApiError {
-      _owl('Einstein chưa mở được câu này, bạn chọn lại nhé!', 'encouraging');
+      _owl('Thầy chưa mở được câu này, em chọn lại nhé!', 'encouraging');
     }
   }
 
@@ -262,13 +262,13 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       await _offline();
     } on ApiError {
-      _owl('Einstein hơi chậm một chút. Bạn bấm lại nhé!', 'encouraging', phase: TutorPhase.confirming);
+      _owl('Thầy hơi chậm một chút. Em bấm lại nhé!', 'encouraging', phase: TutorPhase.confirming);
     }
   }
 
   /// "Chưa đúng" → chụp lại hoặc nói lại đề.
   void rejectProblem() {
-    const msg = 'Không sao! Mình chụp lại hoặc đọc đề cho Einstein nghe nhé.';
+    const msg = 'Không sao! Em chụp lại hoặc đọc đề cho thầy nghe nhé.';
     _owlSay(msg, 'encouraging', phase: TutorPhase.unreadable);
   }
 
@@ -293,10 +293,10 @@ class TutorController extends StateNotifier<TutorState> {
       await _applyTurn(r);
       debugPrint('⏱ lượt gia sư: máy chủ trả lời $tNet ms · chuẩn bị tiếng + hiện ${sw.elapsedMilliseconds - tNet} ms');
     } on ApiOffline {
-      const msg = 'Ối, mạng hơi chậm. Bạn nói lại giúp Einstein nhé!';
+      const msg = 'Ối, mạng hơi chậm. Em nói lại giúp thầy nhé!';
       await _owlSay(msg, 'encouraging');
     } on ApiError {
-      const msg = 'Einstein nghe chưa rõ. Bạn nói lại giúp Einstein nhé!';
+      const msg = 'Thầy nghe chưa rõ. Em nói lại giúp thầy nhé!';
       await _owlSay(msg, 'encouraging');
     }
   }
@@ -309,13 +309,13 @@ class TutorController extends StateNotifier<TutorState> {
     final sid = state.sessionId;
     if (sid == null || state.busy) return;
     state = state.copyWith(
-        bubbles: [...state.bubbles, const Bubble(false, '✏️ (Bạn gửi bảng nháp)')], busy: true, mood: 'thinking');
+        bubbles: [...state.bubbles, const Bubble(false, '✏️ (Em gửi bảng nháp)')], busy: true, mood: 'thinking');
     try {
       await _applyTurn(await _api.scratch(sid, png));
     } on ApiOffline {
       await _offline();
     } on ApiError {
-      _owl('Einstein chưa xem được nháp. Bạn kể Einstein nghe cách làm nhé?', 'encouraging');
+      _owl('Thầy chưa xem được nháp. Em kể thầy nghe cách làm nhé?', 'encouraging');
     }
   }
 
@@ -392,7 +392,7 @@ class TutorController extends StateNotifier<TutorState> {
     } on ApiOffline {
       await _offline();
     } on ApiError {
-      _owl('Einstein chưa nghĩ ra thử thách. Mình làm câu khác nhé!', 'encouraging');
+      _owl('Thầy chưa nghĩ ra thử thách. Mình làm câu khác nhé!', 'encouraging');
     }
   }
 
@@ -404,7 +404,7 @@ class TutorController extends StateNotifier<TutorState> {
       await pickProblem(remaining.first.id);
     } else {
       state = state.copyWith(phase: TutorPhase.picking, funQuestion: '', clearTool: true, mood: 'asking');
-      _say('Bạn muốn làm câu nào tiếp theo?');
+      _say('Em muốn làm câu nào tiếp theo?');
     }
     return true;
   }

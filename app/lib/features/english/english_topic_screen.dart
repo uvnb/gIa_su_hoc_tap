@@ -68,8 +68,8 @@ class _EnglishTopicScreenState extends ConsumerState<EnglishTopicScreen> {
     ref.read(soundProvider).tada();
     await ref.read(ttsProvider).sayEnglish(score >= 0.7 ? 'Great job!' : 'Good try!');
     await ref.read(ttsProvider).say(score >= 0.7
-        ? 'Giỏi quá! Bạn được $stars ngôi sao!'
-        : 'Bạn cố gắng lắm! Được $stars ngôi sao. Mình luyện thêm nhé!');
+        ? 'Giỏi quá! Em được $stars ngôi sao!'
+        : 'Em cố gắng lắm! Được $stars ngôi sao. Thầy trò mình luyện thêm nhé!');
   }
 
   Future<void> _learnedAll(int n) async {
@@ -762,7 +762,7 @@ class _SpellViewState extends ConsumerState<_SpellView> {
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) setState(() => _shake = false);
       });
-      ref.read(ttsProvider).say('Gần đúng rồi! Các chữ đúng được giữ lại, bạn thử tiếp nhé.');
+      ref.read(ttsProvider).say('Gần đúng rồi! Các chữ đúng được giữ lại, em thử tiếp nhé.');
     }
   }
 
@@ -907,7 +907,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
     final q = _qs[_i];
     setState(() => _heard = t);
     if (t.isEmpty) {
-      ref.read(ttsProvider).say('Einstein chưa nghe rõ. Bạn giữ nút micro rồi nói to hơn nhé!');
+      ref.read(ttsProvider).say('Thầy chưa nghe rõ. Em giữ nút micro rồi nói to hơn nhé!');
       return;
     }
     _tries++;
@@ -925,7 +925,7 @@ class _SpeakViewState extends ConsumerState<_SpeakView> {
         _passed = true;
         _mood = 'encouraging';
       });
-      await ref.read(ttsProvider).say('Không sao! Nghe Einstein đọc lại nhé.');
+      await ref.read(ttsProvider).say('Không sao! Em nghe thầy đọc lại nhé.');
       await ref.read(ttsProvider).sayEnglish(q.en, slow: true);
       _advance();
     } else {

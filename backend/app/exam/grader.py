@@ -81,7 +81,7 @@ def _grade_text(stored: dict, todo: list[tuple[str, dict, str]]) -> dict[str, tu
               f"{pub['grade']} môn {pub['title'].split(' lớp')[0].replace('Đề kiểm tra ', '')}. Chấm công bằng, "
               "khuyến khích: chấp nhận cách diễn đạt khác đáp án mẫu nếu đúng ý; lỗi chính tả nhỏ không trừ điểm "
               "(trừ khi câu hỏi kiểm tra chính tả); bài để trống hoặc lạc đề được 0 điểm. Điểm là bội số của 0,25, "
-              "không vượt quá điểm tối đa của câu. feedback: 1 câu nhận xét ngắn, thân thiện, gọi học sinh là \"con\""
+              "không vượt quá điểm tối đa của câu. feedback: 1 câu nhận xét ngắn, thân thiện, xưng \"thầy\", gọi học sinh là \"em\""
               + (" (viết bằng tiếng Việt)" if english else "") + ".")
     lines = []
     if pub.get("passage"):
@@ -145,7 +145,7 @@ def grade(stored: dict, answers: dict[str, str]) -> dict[str, Any]:
                 r["partial"] = 0 < r["got"] < k["points"]
             else:
                 r["ungraded"] = True
-                r["feedback"] = "Einstein chưa chấm được câu này – con nhờ bố mẹ xem giúp nhé."
+                r["feedback"] = "Thầy chưa chấm được câu này – em nhờ bố mẹ xem giúp nhé."
     raw = round(sum(r["got"] for r in results.values()), 2)
     levels = {}
     for r in results.values():

@@ -54,7 +54,7 @@ class SubjectsScreen extends ConsumerWidget {
       default:
         // Toán / Tiếng Việt / Khám phá: chọn môn rồi về trang chủ để Chụp bài hoặc Hỏi Einstein
         ref.read(currentSubjectProvider.notifier).state = s.key;
-        ref.read(ttsProvider).say('Môn ${s.title} nhé! Bạn bấm Chụp bài hoặc Hỏi Einstein.');
+        ref.read(ttsProvider).say('Môn ${s.title} nhé! Em bấm Chụp bài hoặc Hỏi Einstein.');
         context.pop();
     }
   }

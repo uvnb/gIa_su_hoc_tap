@@ -36,12 +36,12 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
       final sound = ref.read(soundProvider);
       o >= 7 ? sound.tada() : sound.ting();
       final msg = o >= 9
-          ? 'Tuyệt vời! Bạn được $o điểm! Einstein tự hào về bạn lắm!'
+          ? 'Tuyệt vời! Em được $o điểm! Thầy tự hào về em lắm!'
           : o >= 7
-              ? 'Giỏi lắm! Bạn được $o điểm. Xem lại vài câu sai là lần sau được điểm 10 đó!'
+              ? 'Giỏi lắm! Em được $o điểm. Em xem lại vài câu sai là lần sau được điểm 10 đó!'
               : o >= 5
-                  ? 'Bạn được $o điểm. Cùng Einstein xem lại các câu sai để hiểu bài hơn nhé!'
-                  : 'Bạn được $o điểm. Không sao đâu, mình xem lại từng câu rồi làm đề khác nhé. Cố lên!';
+                  ? 'Em được $o điểm. Em cùng thầy xem lại các câu sai để hiểu bài hơn nhé!'
+                  : 'Em được $o điểm. Không sao đâu, thầy trò mình xem lại từng câu rồi làm đề khác nhé. Cố lên!';
       ref.read(ttsProvider).say(msg);
       // tải sẵn đề kế tiếp cho nút "Làm đề khác"
       ref.read(examServiceProvider).prefetch(widget.exam.grade, widget.exam.subject, widget.exam.term);
@@ -62,7 +62,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const OwlView(mood: 'thinking', size: 110, stage: 2),
-            Text('Einstein đang lấy đề mới…', style: titleStyle(26)),
+            Text('Thầy đang lấy đề mới…', style: titleStyle(26)),
             const SizedBox(height: 10),
             const SizedBox(width: 320, child: LinearProgressIndicator(minHeight: 12, color: AppColors.orange)),
           ]),
@@ -80,7 +80,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
     } catch (_) {
       if (!mounted) return;
       Navigator.of(context).pop();
-      const msg = 'Chưa lấy được đề mới, bạn thử lại sau ít phút nhé!';
+      const msg = 'Chưa lấy được đề mới, em thử lại sau ít phút nhé!';
       ref.read(ttsProvider).say(msg);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg, style: bodyStyle(20, Colors.white))));
     }
@@ -242,7 +242,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
         const SizedBox(height: 6),
         Expanded(
           child: items.isEmpty
-              ? Center(child: Text('Bạn làm đúng hết rồi! 🎉', style: titleStyle(28)))
+              ? Center(child: Text('Em làm đúng hết rồi! 🎉', style: titleStyle(28)))
               : ListView.separated(
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -300,7 +300,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
         ]),
         if (q != null) Text(q.text, style: bodyStyle(19)),
         const SizedBox(height: 6),
-        Text('Bạn trả lời: $childText', style: bodyStyle(18, r.correct ? const Color(0xFF2E7D32) : const Color(0xFFC62828))),
+        Text('Em trả lời: $childText', style: bodyStyle(18, r.correct ? const Color(0xFF2E7D32) : const Color(0xFFC62828))),
         if (!r.correct) Text('Đáp án: ${r.answer}', style: bodyStyle(18, const Color(0xFF2E7D32), FontWeight.w800)),
         if (r.feedback.isNotEmpty) Text('🦉 ${r.feedback}', style: bodyStyle(17, AppColors.ink)),
         if (r.explain.isNotEmpty) Text('💡 ${r.explain}', style: bodyStyle(17, Colors.black54)),

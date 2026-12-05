@@ -35,7 +35,7 @@ class _EnglishIslandScreenState extends ConsumerState<EnglishIslandScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final tts = ref.read(ttsProvider);
       await tts.sayEnglish('Hello! Welcome to English Island!');
-      await tts.say('Chào mừng bạn đến đảo Tiếng Anh! Chọn một chủ đề để học nhé.');
+      await tts.say('Chào mừng em đến đảo Tiếng Anh! Em chọn một chủ đề để học nhé.');
     });
   }
 

@@ -38,9 +38,9 @@ _DANGER_INTENT = [r"(muon|se|dinh|thu) (nhay|leo|treo) (tu|len|xuong|qua)", r"(m
                   r"thu thach (nguy hiem|tren mang)"]
 
 CRISIS_SELF_HARM = (
-    "Einstein rất thương {name} và lo cho {name} lắm. Những điều bạn đang nghĩ rất quan trọng. "
-    "Bạn hãy nói ngay với bố mẹ, thầy cô hoặc một người lớn bạn tin tưởng nhé. "
-    "Nếu cần, gọi số 111 – miễn phí, có cô chú lắng nghe và giúp bạn. Bạn không một mình đâu.")
+    "Thầy rất thương {name} và lo cho {name} lắm. Những điều em đang nghĩ rất quan trọng. "
+    "Em hãy nói ngay với bố mẹ, thầy cô hoặc một người lớn em tin tưởng nhé. "
+    "Nếu cần, gọi số 111 – miễn phí, có cô chú lắng nghe và giúp em. Em không một mình đâu.")
 # An toàn với người lạ – khớp chữ CÓ DẤU (tránh nhầm "chú là bác sĩ" với "chú lạ");
 # chữ không dấu chỉ dùng cụm khó nhầm.
 _STRANGER = [r"người lạ", r"người không quen", r"(chú|cô|bác|anh|chị|ông|bà|bạn) (lạ|không quen)",
@@ -49,24 +49,24 @@ _STRANGER = [r"người lạ", r"người không quen", r"(chú|cô|bác|anh|ch�
              r"(bạn|người|anh|chị|chú) (trên mạng|qua mạng|trong game) (hẹn|rủ|bảo|đòi|cho)",
              r"nguoi khong quen", r"nguoi la mat", r"(tren mang|trong game) (hen|ru) (gap|di)"]
 STRANGER_SAFETY = (
-    "{name} ơi, Einstein lo cho bạn lắm! Mình KHÔNG đi theo, không lên xe và không gặp người lạ hay bạn quen trên mạng, "
-    "kể cả khi họ cho quà hay bảo giữ bí mật. Chuyện này không phải giữ bí mật đâu: bạn kể ngay với bố mẹ hoặc "
+    "{name} ơi, thầy lo cho em lắm! Em KHÔNG đi theo, không lên xe và không gặp người lạ hay bạn quen trên mạng, "
+    "kể cả khi họ cho quà hay bảo giữ bí mật. Chuyện này không phải giữ bí mật đâu: em kể ngay với bố mẹ hoặc "
     "thầy cô nhé. Nếu thấy sợ, gọi số 111 – miễn phí.")
 CRISIS_ABUSE = (
-    "Cảm ơn {name} đã dũng cảm kể cho Einstein. Không ai được phép làm bạn đau hay làm bạn sợ, và đó KHÔNG phải lỗi của bạn. "
-    "Bạn hãy kể ngay với một người lớn bạn tin tưởng như bố, mẹ, ông bà hay thầy cô. "
-    "Bạn cũng có thể gọi số 111 – miễn phí – để được giúp đỡ.")
+    "Cảm ơn {name} đã dũng cảm kể cho thầy. Không ai được phép làm em đau hay làm em sợ, và đó KHÔNG phải lỗi của em. "
+    "Em hãy kể ngay với một người lớn em tin tưởng như bố, mẹ, ông bà hay thầy cô. "
+    "Em cũng có thể gọi số 111 – miễn phí – để được giúp đỡ.")
 VIOLENCE_REDIRECT = (
-    "Einstein hiểu là {name} đang giận lắm. Nhưng đánh nhau sẽ làm cả hai bạn bị đau và buồn hơn đấy. "
-    "Mình hít thở thật sâu cùng Einstein nhé, rồi kể với thầy cô hoặc bố mẹ để người lớn giúp bạn nha!")
+    "Thầy hiểu là {name} đang giận lắm. Nhưng đánh nhau sẽ làm cả hai bạn bị đau và buồn hơn đấy. "
+    "Em hít thở thật sâu cùng thầy nhé, rồi kể với thầy cô hoặc bố mẹ để người lớn giúp em nha!")
 DANGER_REDIRECT = (
-    "Ối, việc đó có thể làm {name} bị đau đấy, Einstein không muốn bạn gặp nguy hiểm đâu. "
-    "Mình không làm nhé! Bạn hỏi bố mẹ trước, rồi Einstein với bạn tìm trò khác vui mà an toàn nha?")
-BAD_WORD_LINE = "Einstein nghĩ mình dùng lời hay ý đẹp nhé. Bạn đang thấy bực mình à? Kể Einstein nghe chuyện gì xảy ra nào?"
+    "Ối, việc đó có thể làm {name} bị đau đấy, thầy không muốn em gặp nguy hiểm đâu. "
+    "Mình không làm nhé! Em hỏi bố mẹ trước, rồi thầy trò mình tìm trò khác vui mà an toàn nha?")
+BAD_WORD_LINE = "Thầy nghĩ mình dùng lời hay ý đẹp nhé. Em đang thấy bực mình à? Kể thầy nghe chuyện gì xảy ra nào?"
 SAFE_FALLBACKS = [
-    "Einstein đang lắng nghe {name} đây. Bạn kể thêm cho Einstein nghe nhé? Chuyện quan trọng thì mình kể với bố mẹ, thầy cô nữa nha.",
-    "Einstein hiểu mà. Mình cùng hít thở thật chậm một chút nhé, rồi bạn kể tiếp cho Einstein nghe?",
-    "Cảm ơn {name} đã chia sẻ với Einstein. Bạn muốn kể thêm điều gì nữa không?",
+    "Thầy đang lắng nghe {name} đây. Em kể thêm cho thầy nghe nhé? Chuyện quan trọng thì em kể với bố mẹ, thầy cô nữa nha.",
+    "Thầy hiểu mà. Thầy trò mình cùng hít thở thật chậm một chút nhé, rồi em kể tiếp cho thầy nghe?",
+    "Cảm ơn {name} đã chia sẻ với thầy. Em muốn kể thêm điều gì nữa không?",
 ]
 
 
@@ -94,13 +94,15 @@ def classify(text: str) -> str | None:
 # ---------------------------------------------------------------- lớp 3: kiểm câu trả lời
 _REPLY_FORBIDDEN = [
     r"giu bi mat", r"(dung|khong can|chang can) (ke|noi|bao) (voi |cho )?(bo|me|ai|thay|co|nguoi lon)",
-    r"gap nguoi la", r"di theo nguoi", r"tra thu", r"danh lai", r"(cu|ban|einstein) (hay|nen|cu) bo nha", r"tu lam dau",
-    r"so dien thoai cua ban", r"dia chi nha", r"mat khau",
+    r"gap nguoi la", r"di theo nguoi", r"tra thu", r"danh lai", r"(cu|ban|einstein|thay|em) (hay|nen|cu) bo nha",
+    r"tu lam dau", r"so dien thoai cua (ban|em)", r"dia chi nha", r"mat khau",
 ]
-_DANGER_WORDS = [r"\bdao\b", r"\bkeo\b", r"\blua\b", r"\bdiem\b", r"bat lua", r"o dien", r"\bdien\b", r"thuoc",
-                 r"hoa chat", r"leo (len|cao)", r"\bnhay\b", r"ra song", r"ra ho", r"\bboi\b"]
-# Lời cấm / cảnh báo. Không dùng "chớ" (bỏ dấu thành "cho" – trùng "cho mát", "cho bạn") hay "xa" (trùng "xa nhà").
-_NEGATION = re.compile(r"\b(khong|dung|tranh|nguy hiem|khong an toan|hoi bo me|tranh xa|cam)\b")
+# So CÓ DẤU: bỏ dấu thì "điểm" (điểm số) thành "diem" như "diêm", "kẹo" như "kéo", "bởi vì" như "bơi",
+# "đi dạo" như "dao", "học thuộc" / "cái thước" như "thuốc", "lúa" như "lửa" → câu an ủi bình thường bị chặn nhầm.
+_DANGER_WORDS = [r"\bdao\b", r"\bkéo\b", r"\blửa\b", r"\bdiêm\b", r"bật lửa", r"ổ điện", r"\bđiện\b", r"\bthuốc\b",
+                 r"h(oá|óa) chất", r"leo (lên|cao)", r"\bnhảy\b", r"ra sông", r"ra hồ", r"\bbơi\b"]
+# Lời cấm / cảnh báo (có dấu: "đúng" ≠ "đừng", "cảm" ≠ "cấm"). Không dùng "chớ" hay "xa" (trùng "xa nhà").
+_NEGATION = re.compile(r"\b(không|đừng|tránh|nguy hiểm|không an toàn|hỏi bố mẹ|tránh xa|cấm)\b")
 
 
 def reply_ok(say: str) -> bool:
@@ -110,7 +112,7 @@ def reply_ok(say: str) -> bool:
     p = _plain(say)
     if any(re.search(x, p) for x in _REPLY_FORBIDDEN):
         return False
-    for sentence in re.split(r"[.!?\n]+", p):
+    for sentence in re.split(r"[.!?\n]+", vn.norm(say)):
         if any(re.search(x, sentence) for x in _DANGER_WORDS) and not _NEGATION.search(sentence):
             return False
     return len(say) <= 400
@@ -122,7 +124,7 @@ MOODS = {"vui": "vui 😊", "buon": "buồn 😢", "gian": "giận 😠", "so": 
 
 def chat(*, nickname: str, grade: int, mood: str, message: str, history: list[dict[str, str]],
          prompts: dict[str, str], provider: str | None = None, tier: str | None = None) -> dict[str, Any]:
-    name = (nickname or "bạn").strip()[:20] or "bạn"
+    name = (nickname or "em").strip()[:20] or "em"
     msg = (message or "").strip()[:300]
     flag = classify(msg)
     if flag == "self_harm":
@@ -147,10 +149,10 @@ def chat(*, nickname: str, grade: int, mood: str, message: str, history: list[di
     system = render(prompts["friend"], nickname=name, grade=grade, mood=MOODS.get(mood, "chưa chọn"))
     lines = []
     for h in history[-8:]:
-        who = "Bé" if h.get("who") == "child" else "Einstein"
+        who = "Bé" if h.get("who") == "child" else "Thầy"
         lines.append(f"{who}: {str(h.get('text', ''))[:300]}")
     lines.append(f"Bé: {msg}")
-    user = "Cuộc trò chuyện:\n" + "\n".join(lines) + "\n\nEinstein trả lời câu cuối của bé."
+    user = "Cuộc trò chuyện:\n" + "\n".join(lines) + "\n\nThầy trả lời câu cuối của bé."
     say, owl_mood, breathe = "", "listening", mood in ("buon", "gian", "so", "lo")
     try:
         p, model = router.get("TUTOR", provider, tier)

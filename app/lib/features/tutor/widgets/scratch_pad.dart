@@ -192,7 +192,7 @@ class _ScratchPadScreenState extends State<ScratchPadScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                           onPressed: _sending ? null : _send,
-                          child: Text(_sending ? 'Einstein đang xem…' : '🧑‍🔬 Einstein xem giúp'),
+                          child: Text(_sending ? 'Einstein đang xem…' : '🧑‍🔬 Nhờ thầy xem giúp'),
                         ),
                       ],
                     ),

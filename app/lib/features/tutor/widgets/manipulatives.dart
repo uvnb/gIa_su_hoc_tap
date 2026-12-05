@@ -421,7 +421,7 @@ class _FractionToolState extends ConsumerState<FractionTool> {
             children: [
               Text('🍰 $n phần bằng nhau', style: bodyStyle(19)),
               const SizedBox(height: 8),
-              Text('Bạn đã tô ${_on.length} phần.', style: titleStyle(24, AppColors.sky)),
+              Text('Em đã tô ${_on.length} phần.', style: titleStyle(24, AppColors.sky)),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: () => setState(_on.clear), child: const Text('🔁 Xóa màu')),
             ],

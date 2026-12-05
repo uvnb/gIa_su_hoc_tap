@@ -305,7 +305,7 @@ class ApiClient {
     required String message,
     required List<Map<String, String>> history,
     String mood = '',
-    String nickname = 'bạn',
+    String nickname = 'em',
     int grade = 1,
     String deviceId = '',
     String childId = '',

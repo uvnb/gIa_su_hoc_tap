@@ -152,9 +152,9 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with GameSe
     if (_childId.isNotEmpty) await _store.setGameLevel(_childId, 'memory', _level);
     _saveBest();
     if (stars == 3) {
-      parentVoiceOrSay(ref, 'praise', 'Tuyệt vời! Bạn nhớ giỏi quá, được ba ngôi sao!');
+      parentVoiceOrSay(ref, 'praise', 'Tuyệt vời! Em nhớ giỏi quá, được ba ngôi sao!');
     } else {
-      ref.read(ttsProvider).say('Xong bàn rồi! Bạn được $stars ngôi sao. Thưởng $bonus điểm!');
+      ref.read(ttsProvider).say('Xong bàn rồi! Em được $stars ngôi sao. Thưởng $bonus điểm!');
     }
   }
 
@@ -165,7 +165,7 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with GameSe
         _celebrateText = '🎁 Đạt mục tiêu hôm nay!';
         _celebrate++;
       });
-      parentVoiceOrSay(ref, 'praise', 'Bạn đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
+      parentVoiceOrSay(ref, 'praise', 'Em đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
     }
   }
 

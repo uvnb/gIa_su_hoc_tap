@@ -101,7 +101,7 @@ mixin LabProgress<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       mission++;
     });
     if (allDone) {
-      say('${m.explain} Bạn hoàn thành hết rồi, giỏi quá!');
+      say('${m.explain} Em hoàn thành hết rồi, giỏi quá!');
     } else {
       onMissionStart();
       say('${m.explain} Tiếp nhé: ${current.say}');

@@ -7,7 +7,7 @@ import '../../../theme/app_theme.dart';
 /// Pháo giấy + sao bay khi bé tự tìm ra đáp án (mục 3.4). Chạy mỗi khi `tick` tăng.
 /// Hiệu ứng đơn giản (không blur) để mượt trên GPU yếu.
 class CelebrationOverlay extends StatefulWidget {
-  const CelebrationOverlay({super.key, required this.tick, this.text = 'Bạn tự tìm ra rồi! 🎉'});
+  const CelebrationOverlay({super.key, required this.tick, this.text = 'Em tự tìm ra rồi! 🎉'});
   final int tick;
   final String text;
 

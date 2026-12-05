@@ -11,7 +11,7 @@ import 'lab_common.dart';
 import 'physics_logic.dart';
 
 const rampMissions = [
-  LabMission('build', 'Lắp dốc và xe', 'Kéo tấm dốc vào giá, rồi đặt xe lên đỉnh dốc nhé!', 'Bạn lắp xong dốc nghiêng rồi!'),
+  LabMission('build', 'Lắp dốc và xe', 'Kéo tấm dốc vào giá, rồi đặt xe lên đỉnh dốc nhé!', 'Em lắp xong dốc nghiêng rồi!'),
   LabMission('far', 'Xe chạy xa hơn 5 m', 'Chỉnh độ dốc và mặt đường để xe chạy thật xa, hơn 5 mét nhé!',
       'Dốc càng cao, mặt càng trơn thì xe chạy càng xa.'),
   LabMission('near', 'Xe dừng trước 1 m', 'Giờ cho xe lăn xuống nhưng dừng lại trước 1 mét trên sàn nhé!',
@@ -91,7 +91,7 @@ class _RampLabState extends ConsumerState<RampLab> with SingleTickerProviderStat
 
   void _go() {
     if (!_hasRamp || !_hasCar) {
-      say('Bạn lắp dốc và đặt xe lên đã nhé!');
+      say('Em lắp dốc và đặt xe lên đã nhé!');
       return;
     }
     setState(() {

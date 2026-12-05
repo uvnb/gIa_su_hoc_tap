@@ -51,7 +51,7 @@ class _PhysicsIslandScreenState extends ConsumerState<PhysicsIslandScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(ttsProvider).say('Chào mừng bạn đến phòng thí nghiệm! Chọn một thí nghiệm để tự lắp ráp nhé.'));
+        (_) => ref.read(ttsProvider).say('Chào mừng em đến phòng thí nghiệm! Em chọn một thí nghiệm để tự lắp ráp nhé.'));
   }
 
   @override

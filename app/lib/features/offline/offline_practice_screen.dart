@@ -83,13 +83,13 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
     final a = _p.a, b = _p.b;
     switch (level) {
       case 1:
-        return 'Đề bài cho mình những số nào? Bạn đọc lại đề cùng Einstein nhé.';
+        return 'Đề bài cho những số nào? Em đọc lại đề cùng thầy nhé.';
       case 2:
         return switch (_p.op) {
           '+' => 'Được thêm vào thì nhiều lên hay ít đi nhỉ?',
           '-' => 'Bớt đi thì còn lại nhiều hơn hay ít hơn $a?',
           '×' => 'Có $a nhóm, mỗi nhóm $b. Mình cộng $b bao nhiêu lần nhỉ?',
-          _ => 'Chia đều $a cho $b bạn. Mỗi bạn được mấy? Bạn thử nghĩ phép nhân ngược lại xem.',
+          _ => 'Chia đều $a cho $b bạn. Mỗi bạn được mấy? Em thử nghĩ phép nhân ngược lại xem.',
         };
       case 3:
         return switch (_p.op) {
@@ -99,7 +99,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
           _ => 'Thử bài nhỏ hơn: 6 chia đều cho 2 bạn thì mỗi bạn mấy? Bài này cũng vậy!',
         };
       case 4:
-        return 'Mình dùng que tính nhé! Bạn chạm từng cái để đếm cùng Einstein.';
+        return 'Mình dùng que tính nhé! Em chạm từng cái để đếm cùng thầy.';
       default:
         return switch (_p.op) {
           '+' => 'Mình đếm thêm từ $a nhé: $a, rồi tiếp theo là số mấy?',
@@ -114,7 +114,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
     if (_solved) return;
     final v = parseChildNumber(input);
     if (v == null) {
-      _owl('Einstein chưa nghe ra số. Bạn bấm bàn phím số nhé!', 'encouraging');
+      _owl('Thầy chưa nghe ra số. Em bấm bàn phím số nhé!', 'encouraging');
       return;
     }
     if (_p.check(v)) {
@@ -126,20 +126,20 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
       });
       ref.read(profilesProvider.notifier).addStars(stars);
       ref.read(soundProvider).tada();
-      _parentVoice(_owl('Bạn tự tìm ra rồi! 🎉 Giỏi quá!', 'celebrating'), 'praise');
+      _parentVoice(_owl('Em tự tìm ra rồi! 🎉 Giỏi quá!', 'celebrating'), 'praise');
       return;
     }
     _wrong++;
     if (_wrong >= 6) {
       setState(() => _solved = true);
       _parentVoice(
-          _owl('Bạn cố gắng nhiều lắm rồi! Mình để dành câu này hỏi thầy cô nhé. Làm câu khác nha!', 'encouraging'),
+          _owl('Em cố gắng nhiều lắm rồi! Mình để dành câu này hỏi thầy cô ở lớp nhé. Em làm câu khác nha!', 'encouraging'),
           'encourage');
       return;
     }
     if (_wrong % 2 == 0 || _level == 0) _level = _level >= 5 ? 5 : _level + 1;
     if (_level >= 4) setState(() => _showTool = true);
-    final spoken = _owl('Bạn tính thế nào ra $v? ${_hint(_level)}', 'encouraging');
+    final spoken = _owl('Em tính thế nào ra $v? ${_hint(_level)}', 'encouraging');
     if (_wrong == 3) _parentVoice(spoken, 'encourage');
   }
 
@@ -225,7 +225,7 @@ class _OfflinePracticeScreenState extends ConsumerState<OfflinePracticeScreen> {
                                 const SizedBox(height: 10),
                                 if (_pending != null)
                                   Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                                    Text('Bạn nói: "$_pending"', style: bodyStyle(20)),
+                                    Text('Em nói: "$_pending"', style: bodyStyle(20)),
                                     ElevatedButton(
                                       onPressed: () {
                                         final t = _pending!;

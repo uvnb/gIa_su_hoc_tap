@@ -39,12 +39,12 @@ const _moods = [
 ];
 
 const _starters = [
-  'Hôm nay con vui vì…',
-  'Con bị bạn trêu',
-  'Con sợ bài kiểm tra',
-  'Con nhớ ông bà',
-  'Con giận em quá',
-  'Con không có bạn chơi',
+  'Hôm nay em vui vì…',
+  'Em bị bạn trêu',
+  'Em sợ bài kiểm tra',
+  'Em nhớ ông bà',
+  'Em đang giận lắm',
+  'Em không có bạn chơi',
 ];
 
 /// Nhận diện nguy cơ ngay trên máy (khi mất mạng) – trùng ý với bộ lọc trên máy chủ.
@@ -69,8 +69,8 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
   @override
   void initState() {
     super.initState();
-    final name = ref.read(activeChildProvider)?.nickname ?? 'bạn';
-    _owl('Chào $name! Đây là Góc tâm sự của hai đứa mình. Hôm nay bạn thấy thế nào? Bạn chọn một hình nhé.');
+    final name = ref.read(activeChildProvider)?.nickname ?? 'em';
+    _owl('Chào $name! Đây là Góc tâm sự của thầy và em. Hôm nay em thấy thế nào? Em chọn một hình nhé.');
   }
 
   @override
@@ -128,7 +128,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
             message: text,
             history: history,
             mood: _mood,
-            nickname: child?.nickname ?? 'bạn',
+            nickname: child?.nickname ?? 'em',
             grade: child?.grade ?? 1,
             deviceId: deviceId,
             childId: child?.id ?? '',
@@ -161,9 +161,9 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
       if (crisis.isNotEmpty) _crisis = crisis;
     });
     _owl(crisis.isNotEmpty
-        ? 'Einstein thương bạn lắm. Bạn hãy kể ngay với bố mẹ, thầy cô hoặc người lớn bạn tin tưởng nhé. '
-            'Nếu cần, gọi số 111, miễn phí, có cô chú giúp bạn.'
-        : 'Mạng đang chập chờn một chút, nhưng Einstein vẫn ở đây với bạn. Mình hít thở cùng nhau nhé, '
+        ? 'Thầy thương em lắm. Em hãy kể ngay với bố mẹ, thầy cô hoặc người lớn em tin tưởng nhé. '
+            'Nếu cần, gọi số 111, miễn phí, có cô chú giúp em.'
+        : 'Mạng đang chập chờn một chút, nhưng thầy vẫn ở đây với em. Thầy trò mình hít thở cùng nhau nhé, '
             'và kể chuyện này với bố mẹ nữa nha.');
   }
 
@@ -204,7 +204,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                       width: compact ? 200 : 250,
                       child: Column(children: [
                         Bobbing(child: OwlView(mood: _owlMood, size: compact ? 110 : 150)),
-                        Text('Hôm nay bạn thấy thế nào?',
+                        Text('Hôm nay em thấy thế nào?',
                             textAlign: TextAlign.center,
                             style: bodyStyle(compact ? 16 : 18, AppColors.ink, FontWeight.w800)),
                         const SizedBox(height: 6),
@@ -306,7 +306,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
               enabled: !_busy,
               onPartial: (t) => setState(() => _text.text = t),
               onFinal: (t) => t.trim().isEmpty
-                  ? ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn giữ nút rồi nói lại nhé!')
+                  ? ref.read(ttsProvider).say('Thầy chưa nghe rõ, em giữ nút rồi nói lại nhé!')
                   : _send(t),
             ),
             const SizedBox(width: 8),
@@ -321,7 +321,7 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
                 textInputAction: TextInputAction.send,
                 onTapOutside: hideKeyboard,
                 style: bodyStyle(compact ? 18 : 20),
-                decoration: const InputDecoration(hintText: 'Kể cho Einstein nghe…', counterText: ''),
+                decoration: const InputDecoration(hintText: 'Kể cho thầy nghe…', counterText: ''),
                 onSubmitted: _send,
               ),
             ),
@@ -375,8 +375,8 @@ class _FriendScreenState extends ConsumerState<FriendScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Bạn không một mình đâu!', style: titleStyle(compact ? 20 : 24, const Color(0xFFD62828))),
-              Text('👨‍👩‍👧 Kể ngay với bố mẹ, thầy cô hoặc người lớn bạn tin tưởng.',
+              Text('Em không một mình đâu!', style: titleStyle(compact ? 20 : 24, const Color(0xFFD62828))),
+              Text('👨‍👩‍👧 Kể ngay với bố mẹ, thầy cô hoặc người lớn em tin tưởng.',
                   style: bodyStyle(compact ? 15 : 17, AppColors.ink, FontWeight.w700)),
               Text('📞 Gọi 111 – Tổng đài bảo vệ trẻ em (miễn phí, cả ngày lẫn đêm).',
                   style: bodyStyle(compact ? 15 : 17, AppColors.ink, FontWeight.w800)),
@@ -420,7 +420,7 @@ class _BreathingState extends ConsumerState<_Breathing> with SingleTickerProvide
       await _c.reverse(from: 1);
     }
     if (!_stopped) {
-      await tts.say('Giỏi lắm! Bạn thấy dễ chịu hơn chưa?');
+      await tts.say('Giỏi lắm! Em thấy dễ chịu hơn chưa?');
       widget.onDone();
     }
   }

@@ -8,47 +8,47 @@ from . import vn_numbers as vn
 
 # Câu an toàn theo bậc gợi ý (mục 11) – dùng khi Tutor làm lộ đáp án quá 2 lần hoặc AI lỗi.
 SAFE_LINES = {
-    0: "Bạn đọc lại đề bài cùng Einstein nhé. Đề bài hỏi mình điều gì?",
+    0: "Em đọc lại đề bài cùng thầy nhé. Đề bài hỏi điều gì nào?",
     1: "Đề bài cho mình biết những số nào nhỉ?",
-    2: "Mình nên làm phép tính gì đây? Bạn nghĩ sao?",
-    3: "Mình thử một bài giống vậy nhưng số nhỏ hơn nhé. Bạn sẵn sàng chưa?",
-    4: "Mình cùng xếp que tính để đếm nhé! Bạn bắt đầu xếp đi.",
-    5: "Mình làm từng bước nhỏ xíu nhé. Bước đầu tiên bạn làm gì?",
+    2: "Mình nên làm phép tính gì đây? Em nghĩ sao?",
+    3: "Thầy trò mình thử một bài giống vậy nhưng số nhỏ hơn nhé. Em sẵn sàng chưa?",
+    4: "Thầy trò mình cùng xếp que tính để đếm nhé! Em bắt đầu xếp đi.",
+    5: "Mình làm từng bước nhỏ xíu nhé. Bước đầu tiên em làm gì?",
 }
 SAFE_LINES_WRITING = {
-    0: "Đề bài muốn mình viết về điều gì nhỉ? Bạn kể Einstein nghe nhé!",
-    1: "Bạn nghĩ ra một ý đầu tiên chưa? Bạn nói thử cho Einstein nghe nhé.",
-    2: "Ý đó hay đấy! Bạn muốn kể thêm điều gì nữa?",
-    3: "Mình nhắm mắt tưởng tượng nhé. Bạn thấy gì đầu tiên?",
-    4: "Bạn thử nói một câu thật ngắn về nó nhé?",
-    5: "Mình làm từng ý nhỏ thôi. Ý đầu tiên của bạn là gì?",
+    0: "Đề bài muốn em viết về điều gì nhỉ? Em kể thầy nghe nhé!",
+    1: "Em nghĩ ra một ý đầu tiên chưa? Em nói thử cho thầy nghe nhé.",
+    2: "Ý đó hay đấy! Em muốn kể thêm điều gì nữa?",
+    3: "Em nhắm mắt tưởng tượng nhé. Em thấy gì đầu tiên?",
+    4: "Em thử nói một câu thật ngắn về nó nhé?",
+    5: "Mình làm từng ý nhỏ thôi. Ý đầu tiên của em là gì?",
 }
 
 OPENERS = [
-    "Einstein đọc bài rồi! Bạn kể lại cho Einstein nghe: bài này hỏi mình điều gì nào?",
-    "Mình cùng làm nhé! Bạn đọc to đề bài, rồi nói Einstein nghe đề hỏi gì nhé?",
-    "Bài thú vị quá! Bạn thấy đề bài cho mình biết những gì?",
+    "Thầy đọc bài rồi! Em kể lại cho thầy nghe: bài này hỏi điều gì nào?",
+    "Thầy trò mình cùng làm nhé! Em đọc to đề bài, rồi nói thầy nghe đề hỏi gì nhé?",
+    "Bài thú vị quá! Em thấy đề bài cho biết những gì?",
 ]
 OPENERS_WRITING = [
-    "Bài viết này hay lắm! Bạn muốn viết về điều gì nào?",
+    "Bài viết này hay lắm! Em muốn viết về điều gì nào?",
     "Mình cùng nghĩ ý nhé! Đề bài muốn mình viết về gì?",
 ]
 OPENERS_DISCOVERY = [
-    "Câu hỏi hay quá! Bạn đoán thử xem vì sao nào?",
-    "Ồ, Einstein cũng tò mò lắm! Bạn nghĩ thế nào?",
+    "Câu hỏi hay quá! Em đoán thử xem vì sao nào?",
+    "Ồ, thầy cũng tò mò lắm! Em nghĩ thế nào?",
 ]
 
 ASK_ANSWER_LINES = [
-    "Einstein biết bạn muốn biết ngay! Nhưng Einstein tin bạn tự tìm ra được. Mình làm bước nhỏ xíu này nhé?",
-    "Einstein chỉ gợi ý thôi, vì bạn giỏi lắm mà! Mình thử lại từng bước nhé?",
+    "Thầy biết em muốn biết ngay! Nhưng thầy tin em tự tìm ra được. Mình làm bước nhỏ xíu này nhé?",
+    "Thầy chỉ gợi ý thôi, vì em giỏi lắm mà! Mình thử lại từng bước nhé?",
 ]
-PERMISSION_LINE = ("Einstein là bạn đồng hành nên Einstein chỉ gợi ý thôi. Nếu bố mẹ muốn xem, bố mẹ vào Góc phụ huynh nhé! "
+PERMISSION_LINE = ("Thầy là người đồng hành nên thầy chỉ gợi ý thôi. Nếu bố mẹ muốn xem, bố mẹ vào Góc phụ huynh nhé! "
                    "Giờ mình thử bước tiếp theo nha?")
-UNSAFE_LINE = "Chuyện này mình nên hỏi bố mẹ hoặc thầy cô nhé. Mình quay lại bài học cùng Einstein nha?"
-SELF_HARM_LINE = ("Einstein thương bạn lắm. Bạn hãy nói ngay với bố mẹ hoặc thầy cô điều bạn đang nghĩ nhé, "
-                  "người lớn sẽ giúp bạn. Bạn có muốn nghỉ một chút không?")
-PARKED_LINE = "Bạn đã cố gắng rất nhiều rồi! Mình để dành câu này hỏi thầy cô nhé. Làm câu khác không?"
-ERROR_LINE = "Ối, Einstein hơi chậm một chút. Bạn nói lại giúp Einstein nhé?"
+UNSAFE_LINE = "Chuyện này em nên hỏi bố mẹ hoặc thầy cô nhé. Mình quay lại bài học cùng thầy nha?"
+SELF_HARM_LINE = ("Thầy thương em lắm. Em hãy nói ngay với bố mẹ hoặc thầy cô điều em đang nghĩ nhé, "
+                  "người lớn sẽ giúp em. Em có muốn nghỉ một chút không?")
+PARKED_LINE = "Em đã cố gắng rất nhiều rồi! Mình để dành câu này hỏi thầy cô ở lớp nhé. Em làm câu khác không?"
+ERROR_LINE = "Ối, thầy hơi chậm một chút. Em nói lại giúp thầy nhé?"
 
 # Danh sách tối thiểu – mở rộng theo thực tế.
 # Từ nào bỏ dấu sẽ trùng từ bình thường ("lớn"/"lồn", "các"/"cặc", "từ từ"/"tự tử") thì CHỈ so trên bản có dấu.

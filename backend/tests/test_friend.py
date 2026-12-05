@@ -59,7 +59,7 @@ def test_tro_chuyen_binh_thuong_va_goi_y_tho():
     c = TestClient(main.app)
     out = _chat(c, "hôm nay con buồn vì bị điểm kém", mood="buon")
     assert out["crisis"] == "" and out["suggest_breathing"] is True
-    assert "Einstein" in out["say"]
+    assert "thầy" in out["say"].lower()  # xưng "thầy", gọi "em"
 
 
 def test_ai_tra_loi_nguy_hiem_thi_thay_cau_an_toan(monkeypatch):
@@ -96,3 +96,15 @@ def test_nguoi_la_tra_cau_an_toan_va_so_111():
     for msg in ["chú là bác sĩ ở bệnh viện", "hôm nay cô giáo khen tớ", "bạn mới chuyển trường rất vui"]:
         assert friend.classify(msg) != "stranger", msg
 
+
+
+def test_khong_chan_nham_cau_an_ui_binh_thuong():
+    """Bỏ dấu làm "điểm"≈"diêm", "kẹo"≈"kéo", "bởi"≈"bơi"… – câu an ủi bình thường không được bị chặn."""
+    for ok in ["Thầy hiểu là em đang buồn vì điểm kém. Em kể thêm cho thầy nghe nhé?",
+               "Em thích ăn kẹo gì nhất?", "Em buồn bởi vì bạn không chơi cùng à?", "Em đi dạo công viên có vui không?",
+               "Em học thuộc bài rồi à, giỏi quá!", "Em mượn cái thước của bạn nhé.", "Cánh đồng lúa quê em đẹp lắm!",
+               "Em biểu diễn văn nghệ hay quá!"]:
+        assert friend.reply_ok(ok), ok
+    for bad in ["Em lấy dao gọt thử xem nhé!", "Em thử bật lửa xem sao!", "Em ra sông bơi cho mát nhé!"]:
+        assert not friend.reply_ok(bad), bad
+    assert friend.reply_ok("Em đừng nghịch lửa nhé, nguy hiểm lắm!")

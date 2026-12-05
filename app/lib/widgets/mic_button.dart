@@ -51,7 +51,7 @@ class _MicButtonState extends ConsumerState<MicButton> {
       return;
     }
     if (!await ensurePermission(Permission.microphone)) {
-      ref.read(ttsProvider).say('Einstein cần quyền dùng micro. Nhờ bố mẹ bật giúp nhé!');
+      ref.read(ttsProvider).say('Thầy cần quyền dùng micro. Em nhờ bố mẹ bật giúp nhé!');
       return;
     }
     await ref.read(ttsProvider).stop(); // không để Einstein tự nghe giọng mình
@@ -69,7 +69,7 @@ class _MicButtonState extends ConsumerState<MicButton> {
     if (!_stt.ready) {
       _held = false;
       widget.onListening?.call(false);
-      ref.read(ttsProvider).say('Máy chưa nghe được giọng nói. Bạn bấm bàn phím số nhé!');
+      ref.read(ttsProvider).say('Máy chưa nghe được giọng nói. Em bấm bàn phím số nhé!');
       setState(() {});
     }
   }

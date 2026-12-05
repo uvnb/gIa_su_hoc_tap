@@ -45,7 +45,7 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
     _subject = _subjects.first;
     _term = currentTerm(_subject.terms);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(ttsProvider).say('Luyện thi nào! Bạn chọn môn rồi bấm Bắt đầu làm bài nhé.');
+      ref.read(ttsProvider).say('Luyện thi nào! Em chọn môn rồi bấm Bắt đầu làm bài nhé.');
       _schedulePrefetch();
     });
   }
@@ -102,7 +102,7 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
     if (child == null) return;
     setState(() => _loading = true);
     final ready = _svc.isReady(_grade, _subject.key, _term);
-    if (!ready) ref.read(ttsProvider).say('Einstein đang soạn đề cho bạn, chờ một chút nhé!');
+    if (!ready) ref.read(ttsProvider).say('Thầy đang soạn đề cho em, em chờ một chút nhé!');
     try {
       final exam = await _svc.take(_grade, _subject.key, _term, fresh: fresh);
       if (!mounted) return;
@@ -118,8 +118,8 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
       setState(() => _loading = false);
       final offline = e is ApiOffline;
       final msg = offline
-          ? 'Chưa có mạng nên Einstein chưa lấy được đề. Bạn kiểm tra Wi-Fi rồi thử lại nhé!'
-          : 'Einstein đang bận soạn đề, bạn thử lại sau ít phút nhé!';
+          ? 'Chưa có mạng nên thầy chưa lấy được đề. Em kiểm tra Wi-Fi rồi thử lại nhé!'
+          : 'Thầy đang bận soạn đề, em thử lại sau ít phút nhé!';
       ref.read(ttsProvider).say(msg);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg, style: bodyStyle(20, Colors.white))));
     }
@@ -200,7 +200,7 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
                 child: Text(
                   over
                       ? 'Bài ${d.exam.title.replaceFirst('Đề kiểm tra ', '')} đã hết giờ – bấm để nộp bài'
-                      : 'Bạn đang làm dở: ${d.exam.title.replaceFirst('Đề kiểm tra ', '')} '
+                      : 'Em đang làm dở: ${d.exam.title.replaceFirst('Đề kiểm tra ', '')} '
                           '(còn ${left.inMinutes} phút)',
                   style: bodyStyle(20, AppColors.ink, FontWeight.w800),
                 ),
@@ -318,7 +318,7 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
         if (history.isEmpty)
           Expanded(
             child: Center(
-              child: Text('Chưa có bài nào.\nBạn làm đề đầu tiên nhé! 💪',
+              child: Text('Chưa có bài nào.\nEm làm đề đầu tiên nhé! 💪',
                   textAlign: TextAlign.center, style: bodyStyle(20, Colors.black54)),
             ),
           )
@@ -378,9 +378,9 @@ class _ExamHomeScreenState extends ConsumerState<ExamHomeScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const OwlView(mood: 'thinking', size: 130, stage: 2),
             const SizedBox(height: 10),
-            Text('Einstein đang soạn đề…', style: titleStyle(30)),
+            Text('Thầy Einstein đang soạn đề…', style: titleStyle(30)),
             const SizedBox(height: 6),
-            Text('Đề mới đúng cấu trúc bài kiểm tra của Bộ GD&ĐT,\nEinstein còn tự giải lại để kiểm tra đáp án.',
+            Text('Đề mới đúng cấu trúc bài kiểm tra của Bộ GD&ĐT,\nthầy còn tự giải lại để kiểm tra đáp án.',
                 textAlign: TextAlign.center, style: bodyStyle(18, Colors.black54)),
             const SizedBox(height: 16),
             const _Elapsed(),

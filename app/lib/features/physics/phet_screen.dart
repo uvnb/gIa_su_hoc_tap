@@ -57,7 +57,7 @@ class _PhetScreenState extends ConsumerState<PhetScreen> {
         ..loadRequest(Uri.parse('file:///android_asset/flutter_assets/${_sim.asset}?screens=1&allowLinks=false'));
     }
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(ttsProvider).say('${_sim.title}! Phòng thí nghiệm đang mở, bạn chờ Einstein một chút nhé!'));
+        (_) => ref.read(ttsProvider).say('${_sim.title}! Phòng thí nghiệm đang mở, em chờ thầy một chút nhé!'));
   }
 
   @override

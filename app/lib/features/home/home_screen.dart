@@ -280,7 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return PressBounce(
       child: GestureDetector(
         onTap: () {
-          ref.read(ttsProvider).say('Bạn có biết? ${f.fact}');
+          ref.read(ttsProvider).say('Em có biết? ${f.fact}');
           context.push('/vietnam', extra: topicOf(f).id);
         },
         child: Container(
@@ -294,7 +294,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Text(f.emoji, style: const TextStyle(fontSize: 26)),
             const SizedBox(width: 8),
             // Ít chữ: chỉ nhãn ngắn – chạm vào là Einstein đọc cho bé nghe.
-            Text('💡 Bạn có biết?', style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
+            Text('💡 Em có biết?', style: bodyStyle(18, AppColors.ink, FontWeight.w800)),
             const SizedBox(width: 6),
             const Text('🔊', style: TextStyle(fontSize: 18)),
           ]),

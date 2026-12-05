@@ -26,7 +26,7 @@ class ChildProfile {
 
   factory ChildProfile.fromMap(Map<dynamic, dynamic> m) => ChildProfile(
         id: m['id'] as String,
-        nickname: (m['nickname'] as String?) ?? 'bạn',
+        nickname: (m['nickname'] as String?) ?? 'em',
         grade: (m['grade'] as int?) ?? 1,
         avatar: (m['avatar'] as String?) ?? '🐱',
         stars: (m['stars'] as int?) ?? 0,

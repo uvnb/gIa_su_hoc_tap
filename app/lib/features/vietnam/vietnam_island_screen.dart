@@ -33,7 +33,7 @@ class _VietnamIslandScreenState extends ConsumerState<VietnamIslandScreen> {
     _timer = ref.read(studyTimerProvider.notifier);
     _timer.enter();
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(ttsProvider).say('Chào mừng bạn đến đảo Việt Nam quê em! Chọn một thẻ để Einstein kể chuyện nhé.'));
+        (_) => ref.read(ttsProvider).say('Chào mừng em đến đảo Việt Nam quê hương! Em chọn một thẻ để thầy kể chuyện nhé.'));
   }
 
   @override
@@ -278,7 +278,7 @@ class _StoryDialogState extends ConsumerState<_StoryDialog> {
 
   void _toQuiz() {
     setState(() => _quiz = true);
-    ref.read(ttsProvider).say('Einstein đố bạn nhé: ${widget.card.question}');
+    ref.read(ttsProvider).say('Thầy đố em nhé: ${widget.card.question}');
   }
 
   Future<void> _pick(String o) async {
@@ -291,7 +291,7 @@ class _StoryDialogState extends ConsumerState<_StoryDialog> {
     } else {
       setState(() => _wrong.add(o));
       ref.read(soundProvider).oops();
-      ref.read(ttsProvider).say('Chưa đúng rồi. Bạn nghe lại câu chuyện rồi thử tiếp nhé!');
+      ref.read(ttsProvider).say('Chưa đúng rồi. Em nghe lại câu chuyện rồi thử tiếp nhé!');
     }
   }
 
@@ -325,7 +325,7 @@ class _StoryDialogState extends ConsumerState<_StoryDialog> {
                         child: Text(c.story, style: bodyStyle(compact ? 20 : 23, AppColors.ink, FontWeight.w600)),
                       ),
                       const SizedBox(height: 14),
-                      ElevatedButton(onPressed: _toQuiz, child: const Text('🧑‍🔬 Einstein đố bạn nè!')),
+                      ElevatedButton(onPressed: _toQuiz, child: const Text('🧑‍🔬 Thầy đố em nè!')),
                     ])
                   : Column(key: const ValueKey('quiz'), children: [
                       Text(c.question, textAlign: TextAlign.center, style: titleStyle(compact ? 26 : 30)),

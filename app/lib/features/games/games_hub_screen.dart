@@ -37,13 +37,13 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
     final unseen = ref.read(wishesProvider).where((w) => w.childId == child.id && !w.pending && !w.replySeen).toList();
     if (unseen.isEmpty) {
       final st = ref.read(gameTimerProvider);
-      ref.read(ttsProvider).say(st.canPlay ? 'Góc trò chơi! Bạn muốn chơi trò nào?' : (st.blockedReason ?? ''));
+      ref.read(ttsProvider).say(st.canPlay ? 'Góc trò chơi! Em muốn chơi trò nào?' : (st.blockedReason ?? ''));
       return;
     }
     final w = unseen.first;
     final ok = w.status == 'approved';
     final msg = ok
-        ? 'Bố mẹ đồng ý điều ước của bạn rồi!${w.reply.isEmpty ? '' : ' Bố mẹ nhắn: ${w.reply}'}'
+        ? 'Bố mẹ đồng ý điều ước của em rồi!${w.reply.isEmpty ? '' : ' Bố mẹ nhắn: ${w.reply}'}'
         : 'Bố mẹ hẹn dịp khác nhé.${w.reply.isEmpty ? '' : ' Bố mẹ nhắn: ${w.reply}'}';
     for (final u in unseen) {
       await ref.read(wishesProvider.notifier).save(u.copyWith(replySeen: true));
@@ -183,7 +183,7 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
           const SizedBox(width: 12),
           Expanded(child: Text(t.blockedReason ?? '', style: titleStyle(22))),
           if (t.studyNeededSeconds > 0)
-            ElevatedButton(onPressed: () => context.go('/home'), child: const Text('📚 Đi học với Einstein')),
+            ElevatedButton(onPressed: () => context.go('/home'), child: const Text('📚 Đi học với thầy Einstein')),
           if (t.timeUp && t.enabled && !t.bedtime)
             OutlinedButton(
               onPressed: () async {

@@ -70,7 +70,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
         return;
       }
       setState(() => _silenceHint = true);
-      ref.read(ttsProvider).say('Bạn cứ từ từ suy nghĩ nhé! Muốn dùng que tính, hay nghỉ một chút?');
+      ref.read(ttsProvider).say('Em cứ từ từ suy nghĩ nhé! Em muốn dùng que tính, hay nghỉ một chút?');
     });
   }
 
@@ -316,7 +316,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
     if (_pending != null) {
       return Column(
         children: [
-          Text('Bạn nói: "$_pending"', style: bodyStyle(24, AppColors.ink, FontWeight.w800)),
+          Text('Em nói: "$_pending"', style: bodyStyle(24, AppColors.ink, FontWeight.w800)),
           const SizedBox(height: 8),
           row([
             ElevatedButton(
@@ -360,7 +360,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Chạm vào câu bạn muốn làm:', style: titleStyle(24)),
+            Text('Chạm vào câu em muốn làm:', style: titleStyle(24)),
             const SizedBox(height: 6),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 300),
@@ -405,7 +405,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
               onPressed: () => context.pushReplacement('/capture', extra: s.subject), child: const Text('📸 Chụp lại')),
           OutlinedButton(
               onPressed: () => context.pushReplacement('/ask', extra: s.subject),
-              child: const Text('🎤 Đọc đề cho Einstein')),
+              child: const Text('🎤 Đọc đề cho thầy')),
           OutlinedButton(onPressed: () => context.go('/home'), child: const Text('🏠 Về nhà')),
         ]);
       case TutorPhase.offline:
@@ -480,7 +480,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
                 _partial = '';
                 _pending = t.isEmpty ? null : t;
               });
-              if (t.isEmpty) ref.read(ttsProvider).say('Einstein chưa nghe rõ, bạn nói lại nhé!');
+              if (t.isEmpty) ref.read(ttsProvider).say('Thầy chưa nghe rõ, em nói lại nhé!');
             },
           ),
           ToolButton(
@@ -516,7 +516,7 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('💡 Bạn có biết…', style: titleStyle(24)),
+              Text('💡 Em có biết…', style: titleStyle(24)),
               const SizedBox(height: 4),
               Row(
                 children: [

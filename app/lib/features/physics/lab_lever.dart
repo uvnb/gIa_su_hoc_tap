@@ -10,9 +10,9 @@ import 'physics_logic.dart';
 const leverMissions = [
   LabMission('tilt', 'Làm bập bênh nghiêng', 'Kéo một khối đặt lên bập bênh xem điều gì xảy ra nhé!',
       'Bên nặng hơn chúi xuống, bên nhẹ hơn bị nâng lên.'),
-  LabMission('balance', 'Làm thăng bằng', 'Bên trái có khối 2 ký. Bạn đặt khối bên phải cho bập bênh thăng bằng nhé!',
+  LabMission('balance', 'Làm thăng bằng', 'Bên trái có khối 2 ký. Em đặt khối bên phải cho bập bênh thăng bằng nhé!',
       'Thăng bằng khi nặng nhân xa bên trái bằng nặng nhân xa bên phải.'),
-  LabMission('lever', 'Khối 1 ký nâng khối 3 ký', 'Chỉ có khối 1 ký. Bạn làm sao nâng được khối 3 ký?',
+  LabMission('lever', 'Khối 1 ký nâng khối 3 ký', 'Chỉ có khối 1 ký. Em làm sao nâng được khối 3 ký?',
       'Đặt xa điểm tựa thì vật nhẹ cũng nâng được vật nặng. Đó chính là đòn bẩy!'),
 ];
 
@@ -89,7 +89,7 @@ class _LeverLabState extends ConsumerState<LeverLab> with SingleTickerProviderSt
 
   void _put(int kg, int pos) {
     if (_locked.contains(pos)) {
-      say('Chỗ này có khối rồi. Bạn đặt chỗ khác nhé!');
+      say('Chỗ này có khối rồi. Em đặt chỗ khác nhé!');
       return;
     }
     setState(() => _placed[pos] = kg);
@@ -103,7 +103,7 @@ class _LeverLabState extends ConsumerState<LeverLab> with SingleTickerProviderSt
     final pos = _positions;
     final i = nearestSlot(scene, [for (final p in pos) _posPoint(p)], local, maxPx: 90);
     if (i == null) {
-      say('Bạn thả khối lên tấm ván nhé!');
+      say('Em thả khối lên tấm ván nhé!');
       return;
     }
     _put(kg, pos[i]);
@@ -197,7 +197,7 @@ class _LeverLabState extends ConsumerState<LeverLab> with SingleTickerProviderSt
         ),
         LabButton('🔄 Làm lại', () {
           setState(onMissionStart);
-          say(allDone ? 'Bạn thử tự do nhé!' : current.say);
+          say(allDone ? 'Em thử tự do nhé!' : current.say);
         }, color: const Color(0xFF5C6BC0)),
       ],
     );

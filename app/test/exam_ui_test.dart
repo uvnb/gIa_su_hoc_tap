@@ -251,7 +251,7 @@ void main() {
     await _pump(tester, ExamResultScreen(exam: exam, result: res, answers: const {}), tts);
     expect(find.text('7'), findsOneWidget);
     expect(find.textContaining('6,5/10'), findsOneWidget);
-    expect(find.text('Bạn trả lời: B. Mẹ'), findsOneWidget);
+    expect(find.text('Em trả lời: B. Mẹ'), findsOneWidget);
     expect(find.text('Đáp án: A. Bà nội của Quân'), findsOneWidget);
     expect(find.textContaining('30 phút 30 giây'), findsOneWidget);
     expect(tts.said.first, contains('7 điểm'));

@@ -482,7 +482,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton(
-            onPressed: () => ref.read(ttsProvider).say('Xin chào! Chào mừng đến Albert Einstein. Mình cùng học nhé!'),
+            onPressed: () => ref.read(ttsProvider).say('Chào em! Thầy là Einstein. Thầy trò mình cùng học nhé!'),
             child: const Text('▶️ Nghe thử'),
           ),
         ),
@@ -646,7 +646,7 @@ class _SafetyTab extends StatelessWidget {
                 'Giọng nói được nhận dạng ngay trên máy. Bố mẹ có thể xóa dữ liệu của từng bé ở thẻ "Hồ sơ bé".'),
         item(
             '💛 Góc tâm sự – nguyên tắc an toàn',
-            'Einstein là người bạn lắng nghe: gọi tên cảm xúc, an ủi, gợi ý cách lành mạnh (hít thở, vẽ, nghỉ ngơi, kể với người lớn). '
+            'Thầy Einstein là người lắng nghe: gọi tên cảm xúc, an ủi, gợi ý cách lành mạnh (hít thở, vẽ, nghỉ ngơi, kể với người lớn). '
                 'Einstein KHÔNG BAO GIỜ xúi bé làm việc nguy hiểm, không bảo bé giữ bí mật với bố mẹ, không hỏi địa chỉ, số điện thoại, '
                 'không khuyên dùng thuốc. Có 3 lớp an toàn: (1) câu bé nói có dấu hiệu nguy hiểm (muốn làm hại bản thân, bị đánh, '
                 'bị xâm hại, định làm việc nguy hiểm) → Einstein trả lời bằng câu soạn sẵn, hướng bé kể ngay với bố mẹ, thầy cô và gọi '

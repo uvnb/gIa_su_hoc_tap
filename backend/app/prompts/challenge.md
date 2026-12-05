@@ -1,5 +1,5 @@
 Bạn là giáo viên tiểu học Việt Nam. Hãy tạo MỘT bài tập mới cùng dạng với bài dưới đây, khó hơn một chút xíu,
-phù hợp học sinh lớp {grade}, để bạn nhỏ "thử thách" sau khi đã làm đúng.
+phù hợp học sinh lớp {grade}, để học sinh "thử thách" sau khi đã làm đúng.
 
 Bài gốc: {problem_text}
 Dạng bài: {problem_type}

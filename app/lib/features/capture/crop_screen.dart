@@ -53,7 +53,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
           questionText: '',
           grade: child?.grade ?? 1,
           subject: widget.subject,
-          nickname: child?.nickname ?? 'bạn',
+          nickname: child?.nickname ?? 'em',
           deviceId: deviceId,
           childId: child?.id ?? '',
           provider: settings.provider,
@@ -79,7 +79,7 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     } else if (q.blurry) {
       tts.say('Ảnh hơi mờ, mình chụp lại nhé!');
     } else {
-      tts.say('Bạn kéo khung để chọn câu muốn làm, rồi bấm Gửi cho Einstein nhé!');
+      tts.say('Em kéo khung để chọn câu muốn làm, rồi bấm Gửi cho thầy nhé!');
     }
   }
 

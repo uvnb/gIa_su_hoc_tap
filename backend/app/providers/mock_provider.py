@@ -54,7 +54,7 @@ def _solve_text(text: str) -> dict:
     if len(re.findall(r"[^\W\d_]{2,}", t)) >= 4:
         # Đề bằng chữ mà giả lập không giải được → vẫn cho trò chuyện (AI thật mới giải đúng).
         return {"mode": "discovery", "type": "kham_pha",
-                "answer": "Einstein đang ở chế độ giả lập nên chưa giải được câu này.", "variants": [],
+                "answer": "Thầy đang ở chế độ giả lập nên chưa giải được câu này.", "variants": [],
                 "steps": ["Đọc kỹ đề", "Tìm thông tin đề cho"], "tool": "none"}
     return {"mode": "exercise", "type": "khac", "answer": "?", "variants": [], "steps": [], "tool": "none"}
 
@@ -88,7 +88,7 @@ def _solver(system: str, user: str, image: Optional[bytes]) -> dict:
 
 
 def _checker(system: str, user: str, image: Optional[bytes]) -> dict:
-    child = _grab(r'Câu bạn nhỏ vừa nói[^"]*"(.*)"', user)
+    child = _grab(r'Câu học sinh vừa nói[^"]*"(.*)"', user)
     answer = _grab(r"Đáp án đúng:\s*(.+?)\s*\(", user)
     mode = _grab(r"Kiểu bài:\s*(\S+)", user, "exercise")
     c = vn.norm(child)
@@ -112,12 +112,12 @@ def _checker(system: str, user: str, image: Optional[bytes]) -> dict:
 
 
 _TUTOR_LINES = {
-    0: "Bạn kể lại cho Einstein nghe nhé: đề bài nói gì nào?",
+    0: "Em kể lại cho thầy nghe nhé: đề bài nói gì nào?",
     1: "Lúc đầu có bao nhiêu? Rồi chuyện gì xảy ra tiếp theo?",
     2: "Được thêm vào thì nhiều lên hay ít đi nhỉ?",
-    3: "Mình thử bài nhỏ hơn nhé: 2 thêm 1 là mấy?",
-    4: "Mình cùng xếp que tính rồi đếm nhé! Bạn bắt đầu xếp đi?",
-    5: "Mình làm từng bước nhỏ xíu nhé. Bước đầu tiên bạn làm gì?",
+    3: "Thầy trò mình thử bài nhỏ hơn nhé: 2 thêm 1 là mấy?",
+    4: "Thầy trò mình cùng xếp que tính rồi đếm nhé! Em bắt đầu xếp đi?",
+    5: "Mình làm từng bước nhỏ xíu nhé. Bước đầu tiên em làm gì?",
 }
 
 
@@ -177,8 +177,8 @@ def _friend(system, user_text, image):
     """Góc tâm sự (giả lập): lắng nghe, gọi tên cảm xúc, hỏi mở."""
     last = user_text.lower().rsplit("bé:", 1)[-1]
     sad = any(w in last for w in ("buồn", "sợ", "giận", "lo"))
-    say = ("Einstein hiểu là bạn đang thấy không vui. Bạn kể thêm cho Einstein nghe nhé?" if sad
-           else "Nghe vui quá! Điều gì làm bạn thích nhất vậy?")
+    say = ("Thầy hiểu là em đang thấy không vui. Em kể thêm cho thầy nghe nhé?" if sad
+           else "Nghe vui quá! Điều gì làm em thích nhất vậy?")
     return {"say": say, "owl_mood": "encouraging" if sad else "celebrating", "suggest_breathing": sad}
 
 

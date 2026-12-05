@@ -12,7 +12,7 @@ import 'physics_logic.dart';
 const floatMissions = [
   LabMission('predict3', 'Đoán đúng 3 lần', 'Kéo một vật vào bể nước rồi đoán: nổi hay chìm?',
       'Gỗ, táo, quả bóng nhẹ hơn nước nên nổi. Đá, sắt, đồng xu nặng hơn nước nên chìm.'),
-  LabMission('all', 'Thả hết 7 vật', 'Bạn thả nốt các vật còn lại xem nhé!',
+  LabMission('all', 'Thả hết 7 vật', 'Em thả nốt các vật còn lại xem nhé!',
       'Nước đá cũng nổi vì nước đá nhẹ hơn nước. Vì vậy núi băng nổi trên biển!'),
 ];
 

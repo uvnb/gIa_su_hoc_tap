@@ -32,7 +32,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(ttsProvider).say('Hôm nay bạn giỏi quá! Bạn muốn bố mẹ thưởng gì? Chọn hình hoặc tự viết nhé!');
+      ref.read(ttsProvider).say('Hôm nay em giỏi quá! Em muốn bố mẹ thưởng gì? Em chọn hình hoặc tự viết nhé!');
     });
   }
 
@@ -59,7 +59,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
     final text = _text.text.trim();
     if (child == null || _sent) return;
     if (text.isEmpty) {
-      ref.read(ttsProvider).say('Bạn chọn một hình, hoặc viết điều ước vào ô nhé!');
+      ref.read(ttsProvider).say('Em chọn một hình, hoặc viết điều ước vào ô nhé!');
       return;
     }
     setState(() {
@@ -76,7 +76,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
     );
     await ref.read(wishesProvider.notifier).save(w);
     ref.read(soundProvider).tada();
-    await ref.read(ttsProvider).say('Einstein đã gửi điều ước tới bố mẹ rồi! Chờ bố mẹ trả lời nhé!');
+    await ref.read(ttsProvider).say('Thầy đã gửi điều ước tới bố mẹ rồi! Em chờ bố mẹ trả lời nhé!');
     if (mounted) context.go('/games');
   }
 
@@ -110,7 +110,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
                     ? Center(
                         child: Text(
                           already != null
-                              ? 'Hôm nay bạn đã gửi điều ước rồi. Mai mình viết tiếp nhé! 💌'
+                              ? 'Hôm nay em đã gửi điều ước rồi. Mai em viết tiếp nhé! 💌'
                               : 'Đạt $goal điểm trò chơi trong ngày để mở điều ước nhé!',
                           style: titleStyle(30),
                         ),
@@ -123,7 +123,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
-                              child: Text('Giỏi quá! Bạn muốn quà gì? 🎁',
+                              child: Text('Giỏi quá! Em muốn quà gì? 🎁',
                                   style: bodyStyle(isCompact(context) ? 18 : 21, AppColors.ink, FontWeight.w700)),
                             ),
                           ]),
@@ -167,7 +167,7 @@ class _WishScreenState extends ConsumerState<WishScreen> {
             ),
         ]),
         const SizedBox(height: 16),
-        Text('2️⃣ Điều ước của bạn', style: titleStyle(26)),
+        Text('2️⃣ Điều ước của em', style: titleStyle(26)),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(

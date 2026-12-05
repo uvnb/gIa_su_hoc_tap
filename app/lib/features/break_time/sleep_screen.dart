@@ -32,8 +32,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
       return;
     }
     ref.read(ttsProvider).say(widget.reason == 'bedtime'
-        ? 'Tới giờ đi ngủ rồi! Einstein đi ngủ đây. Chúc bạn ngủ ngon nhé!'
-        : 'Hôm nay bạn học chăm lắm rồi! Einstein đi ngủ đây, mai mình học tiếp nhé!');
+        ? 'Tới giờ đi ngủ rồi! Thầy đi ngủ đây. Chúc em ngủ ngon nhé!'
+        : 'Hôm nay em học chăm lắm rồi! Thầy đi ngủ đây, mai thầy trò mình học tiếp nhé!');
   }
 
   @override
@@ -53,7 +53,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(bedtime ? '🌙 Tới giờ ngủ rồi' : (game ? '🎮 Hết giờ chơi rồi' : '😴 Einstein buồn ngủ quá'),
+                  Text(bedtime ? '🌙 Tới giờ ngủ rồi' : (game ? '🎮 Hết giờ chơi rồi' : '😴 Thầy Einstein buồn ngủ quá'),
                       style: titleStyle(44, Colors.white)),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -62,8 +62,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                       bedtime
                           ? 'Mình ngủ thật ngon để mai học tiếp nhé!'
                           : (game
-                              ? 'Điểm của bạn đã được lưu. Mình nghỉ mắt, đi chơi với gia đình nhé! Mai chơi tiếp nha!'
-                              : 'Hôm nay bạn học chăm lắm rồi. Mai mình học tiếp nha!'),
+                              ? 'Điểm của em đã được lưu. Em nghỉ mắt, đi chơi với gia đình nhé! Mai chơi tiếp nha!'
+                              : 'Hôm nay em học chăm lắm rồi. Mai thầy trò mình học tiếp nha!'),
                       style: bodyStyle(26, Colors.white),
                     ),
                   ),

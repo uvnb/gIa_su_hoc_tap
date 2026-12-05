@@ -103,7 +103,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     _stt.listening.addListener(_onListeningChanged);
     startGameSession();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(ttsProvider).say('Einstein Từ Ngữ! Gặp chướng ngại vật, bạn đọc to từ trên màn hình để Einstein nhảy qua nhé!');
+      ref.read(ttsProvider).say('Einstein Từ Ngữ! Gặp chướng ngại vật, em đọc to từ trên màn hình để Einstein nhảy qua nhé!');
     });
   }
 
@@ -343,7 +343,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
     final goal = await ref.read(gamePointsProvider.notifier).add(pts);
     if (goal && mounted) {
       _showBanner('🎁 Đạt mục tiêu hôm nay!');
-      parentVoiceOrSay(ref, 'praise', 'Bạn đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
+      parentVoiceOrSay(ref, 'praise', 'Em đạt mục tiêu hôm nay rồi! Chơi xong nhớ viết điều ước gửi bố mẹ nhé!');
     }
   }
 
@@ -355,7 +355,7 @@ class _WordRunnerScreenState extends ConsumerState<WordRunnerScreen>
       _current = null;
     });
     Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted) parentVoiceOrSay(ref, 'encourage', 'Einstein mệt rồi! Bạn giỏi lắm, mình chơi lại nhé!');
+      if (mounted) parentVoiceOrSay(ref, 'encourage', 'Thầy mệt rồi! Em giỏi lắm, mình chơi lại nhé!');
     });
   }
 
