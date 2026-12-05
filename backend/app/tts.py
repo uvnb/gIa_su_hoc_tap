@@ -61,8 +61,9 @@ def parse_voice_id(v: str | None) -> tuple[str, int]:
 
 # ------------------------------------------------------------------ GIỌNG CHUẨN (OpenAI gpt-4o-mini-tts)
 # Mã giọng "o<tên>" (vd "oash"). Đo 05/12/2026: cho máy chép lại lời → lỗi chữ ash 1,2% (Piper nam 9,8%, nữ 9,1%),
-# tạo 1 câu ~1,7 giây. Dặn đọc tiếng Việt chuẩn miền Bắc như thầy giáo. Lỗi/hết hạn mức → giọng Piper nam (không
+# tạo 1 câu ~1,7 giây. Dặn đọc tiếng Việt chuẩn miền Bắc như thầy giáo. Lỗi/hết hạn mức → giọng Piper (không
 # cất vào bộ đệm của giọng chuẩn; app nhận ra nhờ tần số mẫu khác 24 kHz nên cũng không lưu).
+# Dự phòng là giọng NỮ vais1000 (CC BY 4.0, dùng thương mại được) – giọng nam vivos chỉ cho phi thương mại.
 OPENAI_VOICES = ("ash", "cedar", "verse", "echo", "onyx", "ballad")
 OPENAI_RATE = 24000  # response_format="pcm": 24 kHz, 16-bit, mono
 _OPENAI_INSTR = ("Giọng nam, nói tiếng Việt chuẩn miền Bắc (giọng Hà Nội), phát âm rõ ràng, đúng dấu thanh, "
@@ -108,7 +109,7 @@ def pcm_wav(pcm: bytes, sample_rate: int, lead_ms: int = 60) -> bytes:
 
 
 def _synth_openai(text: str, speed: float, pitch: float, vid: str, name: str) -> tuple[bytes, bool]:
-    """→ (WAV, True) giọng chuẩn; lỗi → (WAV giọng Piper nam, False)."""
+    """→ (WAV, True) giọng chuẩn; lỗi → (WAV giọng Piper nữ, False)."""
     from . import timing
 
     key = (text, round(speed, 2), round(pitch, 2), vid)
@@ -135,7 +136,7 @@ def _synth_openai(text: str, speed: float, pitch: float, vid: str, name: str) ->
                 wav = pcm_wav(_openai_pcm(text, name, speed), OPENAI_RATE)
         except Exception as e:  # noqa: BLE001 – mạng / hạn mức / khóa: bé vẫn phải nghe được
             log.warning("giọng chuẩn lỗi (%s) → giọng dự phòng", e)
-            return synth_wav(text, speed, 1.0, "m45"), False
+            return synth_wav(text, speed, 1.0, "f"), False
         with _lock:
             _cache[key] = wav
             while len(_cache) > _CACHE_MAX:

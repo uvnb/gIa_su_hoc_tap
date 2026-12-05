@@ -658,8 +658,9 @@ class _SafetyTab extends StatelessWidget {
                 'Nếu bé bí quá 12 lượt, Einstein đề nghị "để dành hỏi thầy cô" và ghi lại trong báo cáo để bố mẹ kèm bé.'),
         item(
             '🗣️ Giọng nói của Einstein',
-            'Tiếng Việt: giọng người thật tổng hợp bằng mô hình mã nguồn mở Piper (vais1000), chạy ngay trên máy tính bảng – '
-                'không cần mạng, không gửi câu chữ đi đâu, không cần cài thêm gì. Lần đầu mở app sau khi cài, Einstein cần vài giây để nạp giọng. '
+            'Tiếng Việt: giọng đọc do AI tạo ra (không phải giọng người thật) – máy chủ dùng dịch vụ đọc tiếng Việt chuẩn của OpenAI; '
+                'câu Einstein nói được gửi tới dịch vụ này để đọc. Mất mạng thì Einstein dùng giọng nữ mã nguồn mở Piper (vais1000) '
+                'chạy ngay trên máy tính bảng. '
                 'Tiếng Anh (đảo Tiếng Anh) dùng giọng tiếng Anh có sẵn của máy: nếu chưa có, vào Cài đặt → Ngôn ngữ & nhập liệu → '
                 'Chuyển văn bản thành giọng nói → Google → tải "English (United States)".'),
       ],

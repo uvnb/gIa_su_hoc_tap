@@ -9,7 +9,7 @@ import '../../widgets/space/space_art.dart';
 
 const _sample = 'Chào em! Thầy là Einstein. Hôm nay thầy trò mình cùng học nhé!';
 
-/// Chọn kiểu giọng Einstein (Góc phụ huynh → Cài đặt). Giọng tiếng Việt là giọng người thật chạy trên máy.
+/// Chọn kiểu giọng Einstein (Góc phụ huynh → Cài đặt). Giọng đọc do AI tạo (OpenAI) – phải báo rõ cho người dùng.
 class VoicePicker extends ConsumerStatefulWidget {
   const VoicePicker({super.key});
 
@@ -30,6 +30,8 @@ class _VoicePickerState extends ConsumerState<VoicePicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Giọng đọc (chạm để nghe thử)', style: bodyStyle(20, AppColors.ink, FontWeight.w800)),
+        Text('Giọng của thầy Einstein do AI tạo ra, không phải giọng người thật.',
+            style: bodyStyle(15, Colors.grey.shade700, FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,
@@ -77,8 +79,8 @@ class _VoicePickerState extends ConsumerState<VoicePicker> {
                     children: [
                       Text(
                         natural
-                            ? 'Einstein đang dùng giọng người thật (mất mạng thì tạm dùng giọng nữ trên máy)'
-                            : 'Đang nạp giọng người thật cho Einstein (vài giây ở lần mở đầu tiên)…',
+                            ? 'Einstein đang dùng giọng đọc do AI tạo (mất mạng thì tạm dùng giọng nữ trên máy)'
+                            : 'Đang nạp giọng đọc cho Einstein (vài giây ở lần mở đầu tiên)…',
                         style: bodyStyle(17, AppColors.ink, FontWeight.w800),
                       ),
                       const SizedBox(height: 4),

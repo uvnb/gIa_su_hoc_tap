@@ -181,11 +181,11 @@ class NeuralVoice {
   bool get male => id.startsWith('m') || id.startsWith('o');
 }
 
-/// "o…" = giọng chuẩn (OpenAI, đọc tiếng Việt chuẩn miền Bắc); "m45"/"f" = giọng Piper cũ (miễn phí, kém tự nhiên).
+/// "o…" = giọng chuẩn (OpenAI, đọc tiếng Việt chuẩn miền Bắc); "f" = giọng nữ Piper (miễn phí, chạy cả khi mất mạng).
+/// Giọng nam Piper "m45" (dữ liệu VIVOS, chỉ dùng phi thương mại) không còn cho chọn; máy chủ vẫn đọc được cho app cũ.
 const neuralVoices = [
   NeuralVoice('oash', '🧑‍🏫', 'Thầy chuẩn'),
   NeuralVoice('ocedar', '👨‍🏫', 'Thầy trầm ấm'),
   NeuralVoice('overse', '🧔', 'Thầy vui tươi'),
-  NeuralVoice('m45', '👨', 'Nam (cũ)'),
-  NeuralVoice('f', '👩', 'Nữ (cũ)'),
+  NeuralVoice('f', '👩', 'Nữ (miễn phí)'),
 ];

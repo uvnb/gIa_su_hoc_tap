@@ -15,8 +15,8 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 /// Mô hình chạy trong một isolate riêng để giao diện không bị giật. Câu đã đọc được lưu thành
 /// file WAV (bộ nhớ đệm) nên những câu hay lặp lại (lời khen, lời chào) phát ngay lập tức.
 class NeuralTts {
-  static const credit = 'Giọng đọc: Piper vi_VN vais1000 (nữ) & vivos (nam) · dữ liệu VAIS-1000 (CC BY 4.0), '
-      'VIVOS (CC BY-NC-SA 4.0) · sherpa-onnx';
+  static const credit = 'Giọng đọc do AI tạo: OpenAI gpt-4o-mini-tts · dự phòng khi mất mạng: Piper vi_VN vais1000 '
+      '(dữ liệu VAIS-1000, CC BY 4.0) · sherpa-onnx';
   static const _assetDir = 'assets/tts/vi';
   static const _version = 'vais1000-medium-2';
 

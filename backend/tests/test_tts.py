@@ -76,14 +76,14 @@ def test_giong_chuan_loi_thi_dung_giong_du_phong_khong_luu(monkeypatch):
     real = tts.synth_wav
 
     def fake_synth(text, speed=1.0, pitch=1.0, voice="f", background=False):
-        if voice == "m45":
+        if voice == "f":
             piper.append(text)
-            return tts.wav_bytes([0.1] * 50, 16000)
+            return tts.wav_bytes([0.1] * 50, 22050)
         return real(text, speed, pitch, voice, background)
 
     monkeypatch.setattr(tts, "synth_wav", fake_synth)
     wav, ok = tts.synth_wav_ex("Câu thử dự phòng.", 1.0, 1.0, "ocedar")
-    assert not ok and piper == ["Câu thử dự phòng."] and struct.unpack("<I", wav[24:28])[0] == 16000
+    assert not ok and piper == ["Câu thử dự phòng."] and struct.unpack("<I", wav[24:28])[0] == 22050
     assert ("Câu thử dự phòng.", 1.0, 1.0, "ocedar") not in tts._cache  # không lưu nhầm
 
 
