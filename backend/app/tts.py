@@ -59,6 +59,103 @@ def parse_voice_id(v: str | None) -> tuple[str, int]:
     return "f", 0
 
 
+# ------------------------------------------------------------------ GIỌNG CHUẨN (OpenAI gpt-4o-mini-tts)
+# Mã giọng "o<tên>" (vd "oash"). Đo 05/12/2026: cho máy chép lại lời → lỗi chữ ash 1,2% (Piper nam 9,8%, nữ 9,1%),
+# tạo 1 câu ~1,7 giây. Dặn đọc tiếng Việt chuẩn miền Bắc như thầy giáo. Lỗi/hết hạn mức → giọng Piper nam (không
+# cất vào bộ đệm của giọng chuẩn; app nhận ra nhờ tần số mẫu khác 24 kHz nên cũng không lưu).
+OPENAI_VOICES = ("ash", "cedar", "verse", "echo", "onyx", "ballad")
+OPENAI_RATE = 24000  # response_format="pcm": 24 kHz, 16-bit, mono
+_OPENAI_INSTR = ("Giọng nam, nói tiếng Việt chuẩn miền Bắc (giọng Hà Nội), phát âm rõ ràng, đúng dấu thanh, "
+                 "ấm áp, thân thiện như một thầy giáo tiểu học đang kèm học sinh.")
+_oa_client = None
+
+
+def openai_voice(voice: str | None) -> str | None:
+    """Tên giọng OpenAI nếu [voice] là giọng chuẩn và máy chủ có khóa OpenAI; ngược lại None."""
+    v = (voice or "").strip()
+    if len(v) > 1 and v[0] == "o" and v[1:] in OPENAI_VOICES and os.getenv("OPENAI_API_KEY"):
+        return v[1:]
+    return None
+
+
+def can_speak(voice: str | None) -> bool:
+    """Máy chủ đọc được giọng này không (giọng chuẩn cần khóa OpenAI; giọng Piper cần mô hình)."""
+    return openai_voice(voice) is not None or available()
+
+
+def _openai_pcm(text: str, name: str, speed: float) -> bytes:
+    global _oa_client
+    if _oa_client is None:
+        from openai import OpenAI
+
+        _oa_client = OpenAI(timeout=8.0, max_retries=1)
+    instr = _OPENAI_INSTR
+    if speed < 0.97:
+        instr += " Nói chậm rãi hơn bình thường một chút."
+    elif speed > 1.05:
+        instr += " Nói nhanh hơn bình thường một chút."
+    r = _oa_client.audio.speech.create(model=os.getenv("OPENAI_TTS_MODEL", "gpt-4o-mini-tts"), voice=name,
+                                       input=text, instructions=instr, response_format="pcm")
+    return r.read()
+
+
+def pcm_wav(pcm: bytes, sample_rate: int, lead_ms: int = 60) -> bytes:
+    """Bọc PCM 16-bit mono thành WAV (kèm chút lặng ở đầu như [wav_bytes])."""
+    data = bytes(sample_rate * lead_ms // 1000 * 2) + pcm[: len(pcm) // 2 * 2]
+    header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE", b"fmt ", 16, 1, 1,
+                         sample_rate, sample_rate * 2, 2, 16, b"data", len(data))
+    return header + data
+
+
+def _synth_openai(text: str, speed: float, pitch: float, vid: str, name: str) -> tuple[bytes, bool]:
+    """→ (WAV, True) giọng chuẩn; lỗi → (WAV giọng Piper nam, False)."""
+    from . import timing
+
+    key = (text, round(speed, 2), round(pitch, 2), vid)
+    for _ in range(3):
+        with _lock:
+            hit = _cache.get(key)
+            if hit is not None:
+                _cache.move_to_end(key)
+                timing.record("tts-hit", 0)
+                return hit, True
+            ev = _inflight.get(key)
+            if ev is None:
+                ev = threading.Event()
+                _inflight[key] = ev
+                break
+        t0 = time.perf_counter()
+        ev.wait(timeout=20)
+        timing.record("tts-wait", time.perf_counter() - t0)
+    else:
+        raise RuntimeError("tts: chờ quá lâu")
+    try:
+        try:
+            with timing.span("tts-openai", name):
+                wav = pcm_wav(_openai_pcm(text, name, speed), OPENAI_RATE)
+        except Exception as e:  # noqa: BLE001 – mạng / hạn mức / khóa: bé vẫn phải nghe được
+            log.warning("giọng chuẩn lỗi (%s) → giọng dự phòng", e)
+            return synth_wav(text, speed, 1.0, "m45"), False
+        with _lock:
+            _cache[key] = wav
+            while len(_cache) > _CACHE_MAX:
+                _cache.popitem(last=False)
+        return wav, True
+    finally:
+        with _lock:
+            _inflight.pop(key, None)
+        ev.set()
+
+
+def synth_wav_ex(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | None = "f",
+                 background: bool = False) -> tuple[bytes, bool]:
+    """Như [synth_wav] nhưng cho biết có đúng giọng được xin không (False = giọng dự phòng)."""
+    name = openai_voice(voice)
+    if name:
+        return _synth_openai(text, speed, pitch, f"o{name}", name)
+    return synth_wav(text, speed, pitch, voice, background), True
+
+
 _preloaded = False
 
 
@@ -228,6 +325,8 @@ def synth_wav(text: str, speed: float = 1.0, pitch: float = 1.0, voice: str | No
     """[background]=True (tạo sẵn ở nền): nhường các câu bé đang chờ nghe."""
     from . import timing
 
+    if openai_voice(voice):
+        return synth_wav_ex(text, speed, pitch, voice, background)[0]
     kind, sid = parse_voice_id(voice)
     key = (text, round(speed, 2), round(pitch, 2), "f" if kind == "f" else f"m{sid}")
     for _ in range(3):
@@ -371,7 +470,7 @@ def inline_first(say: str, timeout: float = 3.0) -> dict:
     Câu thứ hai vẫn tạo sẵn ở nền. Không có x-voice / lỗi / quá [timeout] → {} (app tự xin như cũ)."""
     global _INLINE_POOL
     voice = voice_ctx.get()
-    if not voice or not say or _failed or model_dir() is None:
+    if not voice or not say or not _speaks(voice[2]):
         return {}
     parts = speech_parts(say)
     if not parts:
@@ -384,20 +483,27 @@ def inline_first(say: str, timeout: float = 3.0) -> dict:
     import base64
     import contextvars
 
-    fut = _INLINE_POOL.submit(contextvars.copy_context().run, synth_wav, parts[0], speed, pitch, vid)
+    fut = _INLINE_POOL.submit(contextvars.copy_context().run, synth_wav_ex, parts[0], speed, pitch, vid)
     prefetch(say, skip=1, max_parts=6)  # các câu còn lại: tạo nền (nhường câu bé đang chờ)
     try:
-        wav = fut.result(timeout=timeout)
+        # giọng chuẩn (OpenAI) mất ~1,5 giây/câu → chờ lâu hơn một chút
+        wav, primary = fut.result(timeout=timeout + (1.5 if openai_voice(vid) else 0))
     except Exception as e:  # noqa: BLE001 – chậm/lỗi: app tự xin sau (câu này vẫn đang tạo → vào bộ đệm)
         log.info("inline tts bỏ qua: %s", e)
         return {}
+    if not primary:  # giọng dự phòng: không gửi kèm (app sẽ lưu nhầm vào chỗ của giọng chuẩn)
+        return {}
     return {"audio": base64.b64encode(wav).decode("ascii"), "audio_text": parts[0]}
+
+
+def _speaks(vid: str) -> bool:
+    return openai_voice(vid) is not None or (not _failed and model_dir() is not None)
 
 
 def prefetch(say: str, max_parts: int = 2, skip: int = 0) -> None:
     """Tạo sẵn giọng cho 1–2 câu đầu (chạy nền). Chỉ khi app có gửi x-voice và máy chủ có giọng."""
     voice = voice_ctx.get()
-    if not voice or not say or _failed or model_dir() is None:
+    if not voice or not say or not _speaks(voice[2]):
         return
     parts = speech_parts(say)[skip:max_parts]
     if not parts:

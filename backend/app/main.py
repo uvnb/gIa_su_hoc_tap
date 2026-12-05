@@ -416,7 +416,7 @@ def challenge(body: SessionRef):
 @app.post("/v1/tts", dependencies=[Depends(require_app)])
 def tts_say(req: TtsRequest) -> Response:
     """Giọng Einstein tự nhiên (Piper vais1000) cho một câu → WAV. App lưu lại, lần sau phát ngay."""
-    if not tts.available():
+    if not tts.can_speak(req.voice):
         raise HTTPException(503, "Máy chủ chưa có giọng tự nhiên")
     try:
         wav = tts.synth_wav(req.text.strip(), req.speed, req.pitch, req.voice)

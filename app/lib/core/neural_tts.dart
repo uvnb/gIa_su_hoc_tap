@@ -226,11 +226,17 @@ class NeuralTts {
         bytes = null;
       }
       if (bytes != null && bytes.length > 44 && String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF') {
-        final tmp = File('$path.tmp');
+        final rate = ByteData.sublistView(bytes, 24, 28).getUint32(0, Endian.little);
+        // Giọng chuẩn (24 kHz) bị máy chủ thay bằng giọng dự phòng khi OpenAI lỗi → phát thôi, không lưu vào
+        // chỗ của giọng chuẩn (kẻo câu này mãi đọc bằng giọng cũ).
+        final fallback = voice.startsWith('o') && rate != 24000;
+        final target = fallback ? '$_cacheDir/fallback_${DateTime.now().microsecondsSinceEpoch}.wav' : path;
+        final tmp = File('$target.tmp');
         tmp.writeAsBytesSync(bytes, flush: true);
-        tmp.renameSync(path);
-        debugPrint('Einstein giọng tự nhiên (máy chủ): ${((bytes.length - 44) / 44.1).round()} ms âm thanh, chờ ${sw.elapsedMilliseconds} ms');
-        return path;
+        tmp.renameSync(target);
+        final ms = rate > 0 ? ((bytes.length - 44) / (rate * 2 / 1000)).round() : 0;
+        debugPrint('Einstein giọng ${fallback ? 'dự phòng' : 'máy chủ'} ($voice): $ms ms âm thanh, chờ ${sw.elapsedMilliseconds} ms');
+        return target;
       }
       // không tới được máy chủ: 1 phút tới dùng bộ tạo giọng trên máy, khỏi chờ mạng mỗi câu
       _cloudDownUntil = DateTime.now().add(const Duration(minutes: 1));

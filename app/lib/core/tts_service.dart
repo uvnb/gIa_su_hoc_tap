@@ -38,7 +38,7 @@ class TtsService with WidgetsBindingObserver {
   double _rate = 0.42;
   double _pitch = 1.35;
   String _voice = '';
-  String _neuralVoice = 'm45'; // giọng người thật: m45 (nam) … | f (nữ)
+  String _neuralVoice = 'oash'; // giọng đọc: oash (giọng chuẩn) … | m45 (nam cũ) | f (nữ)
   bool _dirty = true; // cần áp lại giọng tiếng Việt dự phòng trước câu nói tới
   DateTime _appliedAt = DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _lock = Future.value(); // tuần tự hóa các lệnh nói / đổi giọng
@@ -54,7 +54,7 @@ class TtsService with WidgetsBindingObserver {
   /// Xong khi đã áp giọng đã lưu lần đầu.
   Future<void> get ready => _ready.future;
 
-  Future<void> init({double rate = 0.42, double pitch = 1.35, String voice = '', String neuralVoice = 'm45'}) async {
+  Future<void> init({double rate = 0.42, double pitch = 1.35, String voice = '', String neuralVoice = 'oash'}) async {
     _rate = rate;
     _pitch = pitch;
     _voice = voice;
@@ -168,7 +168,7 @@ class TtsService with WidgetsBindingObserver {
   /// Cao độ cho giọng tự nhiên – nâng nhẹ hơn giọng máy để không bị "the thé".
   /// Giọng nam chỉ nâng tối đa 5% (nâng nhiều nghe như giọng nam bị "méo").
   static double neuralPitchFor(double pitch, [String voice = 'f']) =>
-      (1 + (pitch - 1) * 0.3).clamp(0.9, voice.startsWith('m') ? 1.05 : 1.2).toDouble();
+      (1 + (pitch - 1) * 0.3).clamp(0.9, voice.startsWith('m') || voice.startsWith('o') ? 1.05 : 1.2).toDouble();
 
   double get _neuralSpeed => neuralSpeedFor(_rate);
   double get _neuralPitch => neuralPitchFor(_pitch, _neuralVoice);

@@ -56,10 +56,15 @@ void main() {
   });
 
   test('giọng nam: mặc định, không nâng cao độ quá 5%, đọc đúng tần số mẫu WAV', () {
-    expect(const AppSettings().neuralVoice, 'm45');
-    expect(AppSettings.fromMap({'ttsRate': 0.4}).neuralVoice, 'm45');
+    // mặc định là giọng chuẩn "Thầy chuẩn"; máy đang dùng giọng nam cũ mặc định (m45) được tự chuyển một lần
+    expect(const AppSettings().neuralVoice, 'oash');
+    expect(AppSettings.fromMap({'ttsRate': 0.4}).neuralVoice, 'oash');
+    expect(AppSettings.fromMap({'neuralVoice': 'm45'}).neuralVoice, 'oash');
+    expect(AppSettings.fromMap({'neuralVoice': 'm45', 'neuralVoiceV': 2}).neuralVoice, 'm45'); // bố mẹ tự chọn lại
     expect(AppSettings.fromMap({'neuralVoice': 'f'}).neuralVoice, 'f');
+    expect(AppSettings.fromMap(const AppSettings().toMap()).neuralVoice, 'oash');
     expect(TtsService.neuralPitchFor(1.35, 'm45'), 1.05);
+    expect(TtsService.neuralPitchFor(1.35, 'oash'), 1.05);
     expect(TtsService.neuralPitchFor(1.35, 'f'), closeTo(1.105, 1e-9));
     expect(TtsService.neuralPitchFor(0.88, 'm51'), closeTo(0.964, 1e-9));
     final dir = Directory.systemTemp.createTempSync('wav');

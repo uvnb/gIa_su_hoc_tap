@@ -7,7 +7,7 @@ import '../../models/app_settings.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/space/space_art.dart';
 
-const _sample = 'Xin chào! Chào mừng đến Albert Einstein. Hôm nay mình cùng học nhé!';
+const _sample = 'Chào em! Thầy là Einstein. Hôm nay thầy trò mình cùng học nhé!';
 
 /// Chọn kiểu giọng Einstein (Góc phụ huynh → Cài đặt). Giọng tiếng Việt là giọng người thật chạy trên máy.
 class VoicePicker extends ConsumerStatefulWidget {

@@ -12,7 +12,7 @@ class AppSettings {
   final String serverUrl; // "" = dùng API_BASE_URL lúc build
   final String voiceName; // giọng TTS tiếng Việt trên máy ("" = mặc định)
   final String voicePreset; // kiểu giọng: cu_con | co_giao | ban_nho | ong_cu | "" (tự chỉnh)
-  final String neuralVoice; // giọng người thật (máy chủ): m45 | m51 | m25 (nam) | f (nữ)
+  final String neuralVoice; // giọng đọc (máy chủ): oash | ocedar | overse (giọng chuẩn) | m45 (nam cũ) | f (nữ)
   final bool kioskMode; // 🔒 khóa máy: chỉ dùng được app này (ghim ứng dụng)
   // ---- Góc trò chơi (bố mẹ chỉnh) ----
   final bool gamesEnabled; // cho phép chơi trò chơi
@@ -34,7 +34,7 @@ class AppSettings {
     this.serverUrl = '',
     this.voiceName = '',
     this.voicePreset = 'cu_con',
-    this.neuralVoice = 'm45',
+    this.neuralVoice = 'oash',
     this.kioskMode = true,
     this.gamesEnabled = true,
     this.gameMinutes = 60,
@@ -100,6 +100,7 @@ class AppSettings {
         'voiceName': voiceName,
         'voicePreset': voicePreset,
         'neuralVoice': neuralVoice,
+        'neuralVoiceV': 2,
         'kioskMode': kioskMode,
         'gamesEnabled': gamesEnabled,
         'gameMinutes': gameMinutes,
@@ -124,7 +125,10 @@ class AppSettings {
       serverUrl: (m['serverUrl'] as String?) ?? d.serverUrl,
       voiceName: (m['voiceName'] as String?) ?? d.voiceName,
       voicePreset: (m['voicePreset'] as String?) ?? '',
-      neuralVoice: (m['neuralVoice'] as String?) ?? d.neuralVoice,
+      // 05/12/2026: giọng nam cũ mặc định (m45, chất lượng thấp) → tự chuyển sang giọng chuẩn "Thầy chuẩn"
+      neuralVoice: ((m['neuralVoiceV'] as int?) ?? 1) < 2 && ((m['neuralVoice'] as String?) ?? 'm45') == 'm45'
+          ? d.neuralVoice
+          : (m['neuralVoice'] as String?) ?? d.neuralVoice,
       kioskMode: (m['kioskMode'] as bool?) ?? d.kioskMode,
       gamesEnabled: (m['gamesEnabled'] as bool?) ?? d.gamesEnabled,
       gameMinutes: (m['gameMinutes'] as int?) ?? d.gameMinutes,
@@ -174,12 +178,14 @@ const voicePresets = [
 class NeuralVoice {
   final String id, emoji, label;
   const NeuralVoice(this.id, this.emoji, this.label);
-  bool get male => id.startsWith('m');
+  bool get male => id.startsWith('m') || id.startsWith('o');
 }
 
+/// "o…" = giọng chuẩn (OpenAI, đọc tiếng Việt chuẩn miền Bắc); "m45"/"f" = giọng Piper cũ (miễn phí, kém tự nhiên).
 const neuralVoices = [
-  NeuralVoice('m45', '👨', 'Nam trầm'),
-  NeuralVoice('m51', '🧔', 'Nam ấm'),
-  NeuralVoice('m25', '👦', 'Nam trẻ'),
-  NeuralVoice('f', '👩', 'Nữ'),
+  NeuralVoice('oash', '🧑‍🏫', 'Thầy chuẩn'),
+  NeuralVoice('ocedar', '👨‍🏫', 'Thầy trầm ấm'),
+  NeuralVoice('overse', '🧔', 'Thầy vui tươi'),
+  NeuralVoice('m45', '👨', 'Nam (cũ)'),
+  NeuralVoice('f', '👩', 'Nữ (cũ)'),
 ];
